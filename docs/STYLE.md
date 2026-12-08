@@ -4,6 +4,8 @@
 
 Indent with exactly 2 spaces, never tabs. Biome enforces this: run `pnpm format`.
 
+In JS and TS, write strings in single quotes (`'…'`), never double quotes. Use backticks only for template literals that interpolate a value (`` `${a}…` ``), and use them instead of joining strings with `+`. Biome enforces this too (`quoteStyle: "single"`, `noUnusedTemplateLiteral`, `useTemplate`), and `pnpm format` fixes it. JSON files keep double quotes, as JSON requires.
+
 ## Package descriptions
 
 A package for a specific standard or format describes itself generically, without promising a particular feature such as a parser: `Provides functions for convenient interactions with <standard or format>.`, for example `Provides functions for convenient interactions with ANSI X12 834 Benefit Enrollment and Maintenance transactions.`
