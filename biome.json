@@ -28,6 +28,12 @@
       "quoteStyle": "single"
     }
   },
+  "overrides": [
+    {
+      "includes": [".changeset/**"],
+      "formatter": { "enabled": false }
+    }
+  ],
   "assist": {
     "enabled": true,
     "actions": {
