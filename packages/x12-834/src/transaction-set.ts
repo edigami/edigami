@@ -1,4 +1,4 @@
-import { splitSegments } from "@edigami/x12-core";
+import { splitSegments } from '@edigami/x12-core';
 
 /**
  * Returns true when the first segment of the text is an `ST` header for a
@@ -6,5 +6,5 @@ import { splitSegments } from "@edigami/x12-core";
  */
 export function isBenefitEnrollment(text: string): boolean {
   const [first] = splitSegments(text);
-  return first?.startsWith("ST*834*") ?? false;
+  return first?.startsWith('ST*834*') ?? false;
 }

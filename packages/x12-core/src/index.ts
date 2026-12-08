@@ -7,5 +7,5 @@ export {
   exchangeSpec,
   parseEnvelopes,
   standardEnvelopeSpecs,
-} from "./envelopes.ts";
-export { parseSegment, type Segment, splitSegments } from "./segments.ts";
+} from './envelopes.ts';
+export { parseSegment, type Segment, splitSegments } from './segments.ts';

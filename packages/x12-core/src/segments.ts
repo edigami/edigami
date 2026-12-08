@@ -9,7 +9,7 @@ export interface Segment {
  * Splits raw X12 text into segments, dropping surrounding whitespace and
  * empty segments.
  */
-export function splitSegments(text: string, terminator = "~"): string[] {
+export function splitSegments(text: string, terminator = '~'): string[] {
   return text
     .split(terminator)
     .map((segment) => segment.trim())
@@ -17,7 +17,7 @@ export function splitSegments(text: string, terminator = "~"): string[] {
 }
 
 /** Splits the text of one segment into its ID and elements. */
-export function parseSegment(text: string, separator = "*"): Segment {
-  const [id = "", ...elements] = text.split(separator);
+export function parseSegment(text: string, separator = '*'): Segment {
+  const [id = '', ...elements] = text.split(separator);
   return { id, elements };
 }

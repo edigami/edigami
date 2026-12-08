@@ -16,12 +16,16 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "style": {
+        "noUnusedTemplateLiteral": { "level": "error", "fix": "safe" },
+        "useTemplate": { "level": "error", "fix": "safe" }
+      }
     }
   },
   "javascript": {
     "formatter": {
-      "quoteStyle": "double"
+      "quoteStyle": "single"
     }
   },
   "assist": {

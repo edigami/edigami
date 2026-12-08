@@ -1,4 +1,4 @@
-import type { Segment } from "./segments.ts";
+import type { Segment } from './segments.ts';
 
 /**
  * Describes one kind of envelope: the segment that opens it, the segment that
@@ -28,32 +28,32 @@ export interface Envelope {
 
 /** `ISA` … `IEA`: the outermost envelope, holding batches and exchange receipts. */
 export const exchangeSpec: EnvelopeSpec = {
-  name: "exchange",
-  opener: "ISA",
-  closer: "IEA",
+  name: 'exchange',
+  opener: 'ISA',
+  closer: 'IEA',
 };
 
 /** `GS` … `GE`: documents that share the same function. */
 export const batchSpec: EnvelopeSpec = {
-  name: "batch",
-  opener: "GS",
-  closer: "GE",
-  within: "exchange",
+  name: 'batch',
+  opener: 'GS',
+  closer: 'GE',
+  within: 'exchange',
 };
 
 /** `ST` … `SE`: the body of one document. */
 export const documentSpec: EnvelopeSpec = {
-  name: "document",
-  opener: "ST",
-  closer: "SE",
-  within: "batch",
+  name: 'document',
+  opener: 'ST',
+  closer: 'SE',
+  within: 'batch',
 };
 
 /** `TA1`: confirms receipt of an exchange; stands alone with no batch or document around it. */
 export const exchangeReceiptSpec: EnvelopeSpec = {
-  name: "exchange-receipt",
-  opener: "TA1",
-  within: "exchange",
+  name: 'exchange-receipt',
+  opener: 'TA1',
+  within: 'exchange',
 };
 
 /** The envelopes every X12 exchange uses. */
@@ -92,7 +92,7 @@ export function parseEnvelopes(
     if (spec) {
       if (spec.within !== current?.spec.name) {
         throw new Error(
-          `${segment.id} must sit ${spec.within ? `inside ${spec.within}` : "at the top level"}, found ${current ? `inside ${current.spec.name}` : "at the top level"}`,
+          `${segment.id} must sit ${spec.within ? `inside ${spec.within}` : 'at the top level'}, found ${current ? `inside ${current.spec.name}` : 'at the top level'}`,
         );
       }
       const envelope: DraftEnvelope = { spec, opener: segment, content: [] };
@@ -103,7 +103,7 @@ export function parseEnvelopes(
       open.pop();
     } else if (closers.has(segment.id)) {
       throw new Error(
-        `${segment.id} doesn't close ${current ? current.spec.name : "anything"}`,
+        `${segment.id} doesn't close ${current ? current.spec.name : 'anything'}`,
       );
     } else if (current) {
       current.content.push(segment);
