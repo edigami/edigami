@@ -4,10 +4,21 @@
 // `.build()` returns an `Enrollment834`, never X12 text; render.ts and
 // serialize.ts turn it into bytes.
 //
-// Version 1 has no seeded defaults yet (step 13): every member field the
-// profiles don't supply is given by the scenario.
-import type { PlainDate } from './dates.ts';
-import type { Coverage, Enrollment834, Header, Member } from './model.ts';
+// Member fields that neither the scenario nor the profiles give get seeded,
+// synthetic defaults (identity.ts). Each field path has its own random stream,
+// `rng(seed, 'member[0].dmg.birthDate')`, so giving or adding one field leaves
+// every other generated value unchanged.
+import { addDays, addMonths, type PlainDate } from './dates.ts';
+import { address, personName, ssn } from './identity.ts';
+import type {
+  Address,
+  Coverage,
+  Demographics,
+  Enrollment834,
+  Header,
+  Member,
+  PersonName,
+} from './model.ts';
 import { base } from './profiles/base.ts';
 import {
   type ProfileValues,
@@ -16,6 +27,7 @@ import {
   resolveProfile,
   type SenderProfile,
 } from './profiles/profile.ts';
+import { type Rng, rng } from './rng.ts';
 
 /** The profiles a builder stacks on `base`. Required: there is no default. */
 export interface BuilderProfiles<Sender extends string = string> {
@@ -37,15 +49,38 @@ export interface FileInput {
   readonly action: Header['action'];
 }
 
+/** Options for a builder. */
+export interface BuilderOptions {
+  /** The seed for every generated default. Default `0`. */
+  readonly seed?: number;
+}
+
 /**
  * A subscriber, without the parts the builder fills in: INS01 is `Y`, INS02
  * is `18` (self), coverages come from `addCoverage()`, and INS08 and REF*1L
- * come from the profiles unless given here.
+ * come from the profiles unless given here. The INS03–05 codes say what
+ * happens, so they're required; everything else has a seeded default.
  */
-export type SubscriberInput = Omit<
-  Member,
-  'subscriber' | 'relationship' | 'coverages'
->;
+export interface SubscriberInput
+  extends Pick<
+    Member,
+    'maintenanceType' | 'maintenanceReason' | 'benefitStatus'
+  > {
+  /** INS08. Default: the profiles' `employmentStatus`. */
+  readonly employmentStatus?: string;
+  /** REF*0F. Default: the SSN, or a generated one if `ssn` is `null`. */
+  readonly subscriberId?: string;
+  /** REF*1L. Default: the profiles' `groupNumber`. */
+  readonly groupNumber?: string;
+  /** NM103–105, used as given. Default: a generated `TEST`-marked name. */
+  readonly name?: PersonName;
+  /** NM109. Default: a generated 9xx SSN; `null` leaves NM108–109 out. */
+  readonly ssn?: string | null;
+  /** N3 and N4. Default: a generated WA address; `null` leaves them out. */
+  readonly address?: Address | null;
+  /** DMG. Each field given is kept; the rest are generated. */
+  readonly demographics?: Partial<Demographics>;
+}
 
 /** Adds coverage to one member. */
 export class MemberBuilder {
@@ -96,13 +131,25 @@ export class MemberBuilder {
 export class Transaction834Builder<Sender extends string = string> {
   readonly #profile: ResolvedProfile;
   readonly #receiver: ReceiverProfile;
+  readonly #seed: number;
   #file: FileInput | undefined;
   readonly #members: { input: SubscriberInput; builder: MemberBuilder }[] = [];
 
-  /** Stacks the profiles. Throws if the receiver belongs to another sender. */
-  constructor(profiles: BuilderProfiles<Sender>) {
+  /**
+   * Stacks the profiles. Throws if the receiver belongs to another sender, or
+   * if the seed isn't an integer from 0 to 2^32 - 1.
+   */
+  constructor(profiles: BuilderProfiles<Sender>, options: BuilderOptions = {}) {
     this.#profile = resolveProfile({ base, ...profiles });
     this.#receiver = profiles.receiver;
+    this.#seed = options.seed ?? 0;
+    // rng() validates the seed; fail here rather than inside build().
+    rng(this.#seed, '');
+  }
+
+  /** The seed for generated defaults. */
+  get seed(): number {
+    return this.#seed;
   }
 
   /** The resolved profile values and where each came from. */
@@ -169,18 +216,40 @@ export class Transaction834Builder<Sender extends string = string> {
         idQualifier: v.payerIdQualifier,
         id: v.payerId,
       },
-      members: this.#members.map(({ input, builder }) =>
-        subscriber(input, builder.coverages(), v),
+      members: this.#members.map(({ input, builder }, i) =>
+        subscriber(input, builder.coverages(), v, {
+          seed: this.#seed,
+          path: `member[${i}]`,
+          asOf: file.asOf,
+        }),
       ),
     };
   }
+}
+
+interface Generation {
+  readonly seed: number;
+  /** The member's path, for example `member[0]`. */
+  readonly path: string;
+  readonly asOf: PlainDate;
 }
 
 function subscriber(
   input: SubscriberInput,
   coverages: Coverage[],
   v: ProfileValues,
+  g: Generation,
 ): Member {
+  const stream = (field: string) => rng(g.seed, `${g.path}.${field}`);
+  const memberSsn = input.ssn === undefined ? ssn(stream('ssn')) : input.ssn;
+  const memberAddress =
+    input.address === undefined
+      ? address({
+          street: stream('address.street'),
+          place: stream('address.place'),
+        })
+      : input.address;
+  const dmg = input.demographics ?? {};
   return {
     subscriber: true,
     relationship: '18',
@@ -188,14 +257,34 @@ function subscriber(
     maintenanceReason: input.maintenanceReason,
     benefitStatus: input.benefitStatus,
     employmentStatus: input.employmentStatus ?? v.employmentStatus,
-    subscriberId: input.subscriberId,
+    subscriberId:
+      input.subscriberId ?? memberSsn ?? ssn(stream('subscriberId')),
     groupNumber: input.groupNumber ?? v.groupNumber,
-    name: { ...input.name },
-    ...(input.ssn === undefined ? {} : { ssn: input.ssn }),
-    ...(input.address === undefined
+    name:
+      input.name === undefined
+        ? personName({
+            first: stream('name.first'),
+            middle: stream('name.middle'),
+            last: stream('name.last'),
+          })
+        : { ...input.name },
+    ...(memberSsn === null ? {} : { ssn: memberSsn }),
+    ...(memberAddress === null
       ? {}
-      : { address: { ...input.address, lines: input.address.lines } }),
-    demographics: { ...input.demographics },
+      : { address: { ...memberAddress, lines: memberAddress.lines } }),
+    demographics: {
+      birthDate:
+        dmg.birthDate ?? adultBirthDate(stream('dmg.birthDate'), g.asOf),
+      gender: dmg.gender ?? stream('dmg.gender').pick(GENDERS),
+    },
     coverages,
   };
+}
+
+const GENDERS = ['F', 'M'] as const;
+
+/** A birth date for someone aged 22 to 64 on `asOf`. */
+function adultBirthDate(r: Rng, asOf: PlainDate): PlainDate {
+  const age = r.int(22, 64);
+  return addDays(addMonths(asOf, -12 * age), -r.int(0, 364));
 }

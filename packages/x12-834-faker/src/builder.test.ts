@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { Transaction834Builder } from './builder.ts';
-import { plainDate } from './dates.ts';
-import type { Coverage } from './model.ts';
+import { type SubscriberInput, Transaction834Builder } from './builder.ts';
+import { addMonths, compare, plainDate } from './dates.ts';
+import { isSyntheticSsn } from './identity.ts';
+import type { Coverage, Member } from './model.ts';
 import { hcaPebb } from './profiles/hca-pebb.ts';
 import type { ReceiverProfile, SenderProfile } from './profiles/profile.ts';
 import { ump } from './profiles/ump.ts';
@@ -121,11 +122,14 @@ describe('Transaction834Builder', () => {
     expect(model.members[1]?.coverages).toEqual([]);
   });
 
-  it('leaves out optional fields that are not given', () => {
-    const member = builder().file(file).addSubscriber(person).build()
-      .members[0];
+  it('leaves out the SSN and address when they are null', () => {
+    const member = builder()
+      .file(file)
+      .addSubscriber({ ...person, ssn: null, address: null })
+      .build().members[0];
     expect(member).not.toHaveProperty('ssn');
     expect(member).not.toHaveProperty('address');
+    expect(member?.subscriberId).toBe('900010002');
   });
 
   it('builds a model that survives a JSON round trip', () => {
@@ -205,5 +209,98 @@ describe('Transaction834Builder', () => {
       // @ts-expect-error: `ump` is typed to `hcaPebb`, not `other`.
       () => new Transaction834Builder({ sender: typed, receiver: ump }),
     ).toThrow();
+  });
+});
+
+describe('seeded defaults', () => {
+  const minimal = {
+    maintenanceType: '021',
+    maintenanceReason: '28',
+    benefitStatus: 'A',
+  } as const;
+
+  function build(
+    seed: number,
+    ...inputs: SubscriberInput[]
+  ): readonly Member[] {
+    const b = new Transaction834Builder(
+      { sender: hcaPebb, receiver: ump },
+      { seed },
+    ).file(file);
+    for (const input of inputs) b.addSubscriber(input);
+    return b.build().members;
+  }
+
+  it('fills every member field the scenario leaves out', () => {
+    const [member] = build(1, minimal);
+    expect(member?.name.first).toContain('TEST');
+    expect(member?.name.last).toContain('TEST');
+    expect(isSyntheticSsn(member?.ssn ?? '')).toBe(true);
+    expect(member?.subscriberId).toBe(member?.ssn);
+    expect(member?.address?.lines[0]).toContain('TEST');
+    expect(member?.address?.state).toBe('WA');
+    expect(['F', 'M']).toContain(member?.demographics.gender);
+  });
+
+  it('makes subscribers 22 to 64 years old on the file date', () => {
+    for (let seed = 0; seed < 300; seed++) {
+      const birth = build(seed, minimal)[0]?.demographics.birthDate;
+      if (birth === undefined) throw new Error('no member');
+      expect(compare(birth, addMonths(file.asOf, -12 * 65))).toBe(1);
+      expect(compare(birth, addMonths(file.asOf, -12 * 22))).toBeLessThan(1);
+    }
+  });
+
+  it('gives the same values for the same seed and others for another', () => {
+    expect(build(5, minimal)).toStrictEqual(build(5, minimal));
+    expect(build(6, minimal)).not.toStrictEqual(build(5, minimal));
+  });
+
+  it('changes only the field that is given', () => {
+    const [generated] = build(3, minimal);
+    const [named] = build(3, {
+      ...minimal,
+      name: { last: 'TESTGIVEN', first: 'TESTONLY' },
+    });
+    const [born] = build(3, {
+      ...minimal,
+      demographics: { birthDate: plainDate(1990, 1, 1) },
+    });
+    expect(named).toStrictEqual({
+      ...generated,
+      name: { last: 'TESTGIVEN', first: 'TESTONLY' },
+    });
+    expect(born?.demographics).toStrictEqual({
+      birthDate: plainDate(1990, 1, 1),
+      gender: generated?.demographics.gender,
+    });
+  });
+
+  it('leaves earlier members unchanged when one is added', () => {
+    const [alone] = build(9, minimal);
+    const [first, second] = build(9, minimal, minimal);
+    expect(first).toStrictEqual(alone);
+    expect(second?.ssn).not.toBe(first?.ssn);
+  });
+
+  it('generates a subscriber ID when the SSN is null', () => {
+    const [member] = build(2, { ...minimal, ssn: null });
+    expect(member).not.toHaveProperty('ssn');
+    expect(isSyntheticSsn(member?.subscriberId ?? '')).toBe(true);
+  });
+
+  it('builds a model with defaults that survives a JSON round trip', () => {
+    const members = build(4, minimal, minimal, minimal);
+    expect(JSON.parse(JSON.stringify(members))).toStrictEqual(members);
+  });
+
+  it('refuses a seed outside 0 to 2^32 - 1', () => {
+    expect(
+      () =>
+        new Transaction834Builder(
+          { sender: hcaPebb, receiver: ump },
+          { seed: -1 },
+        ),
+    ).toThrow(RangeError);
   });
 });
