@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "one-set-one-line",
+    "description": "One 834 in one group with the usual delimiters, every segment on one line.",
+    "tags": [
+      "one-group",
+      "one-set",
+      "usual-delimiters",
+      "one-line"
+    ]
+  },
+  "delimiters": {
+    "element": "*",
+    "component": ":",
+    "repetition": "^",
+    "segment": "~"
+  },
+  "layout": {
+    "newline": "none",
+    "bom": false
+  },
+  "interchange": {
+    "controlNumber": "000000102",
+    "date": "261210",
+    "time": "0800",
+    "senderId": "EDIGAMI-HCA",
+    "receiverId": "EDIGAMI-UMP"
+  },
+  "groups": [
+    {
+      "controlNumber": "1",
+      "functionalId": "BE",
+      "version": "005010X220A1",
+      "transactionSets": [
+        {
+          "controlNumber": "0001",
+          "code": "834",
+          "segmentCount": 14,
+          "scenario": "add-subscriber-alone"
+        }
+      ]
+    }
+  ]
+}

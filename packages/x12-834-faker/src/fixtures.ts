@@ -1,6 +1,8 @@
 // Every file `pnpm fixtures` writes under fixtures/: for each registered
 // scenario its `.x12` file and `.truth.json` sidecar, and the folder's
-// `SOURCES.md` listing them (RFC 00001, provenance).
+// `SOURCES.md` listing them (RFC 00001, provenance); then the envelope
+// fixtures (envelope-fixtures.ts).
+import { envelopeFixtures } from './envelope-fixtures.ts';
 import type { Fixture } from './fixture.ts';
 import type { Enrollment834 } from './model.ts';
 import { render834 } from './render.ts';
@@ -80,5 +82,6 @@ export function fixtures(): Fixture[] {
       return [scenarioFixture(s, model), truthFixture(s, model)];
     }),
     sourcesFixture(),
+    ...envelopeFixtures(),
   ];
 }
