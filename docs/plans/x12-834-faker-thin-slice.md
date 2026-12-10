@@ -114,10 +114,12 @@ The fixture from step 8 must stay byte-identical through this phase; the drift c
     - phones, emails and county codes aren't in the model yet (no PER or N406); the generators wait for the step that adds them
     - 40 files built from defaults only (3 subscribers each) pass pyx12; the registry test also checks every scenario's members with 4 seeds
     - the step 8 fixture is unchanged: its scenario still gives every field
-14. **Rule engine:**
-    - `rule(id, { source }, fn)`, run inside `.build()`
-    - the first 2–3 rules, for example the date rules from RFC 00002 decision 12 and the audit rule (`030`/`XN`)
-    - generated `docs/x12-834-faker/reference/rules.md`, added to the drift check
+14. **Rule engine.** Done 2026-12-10:
+    - `rule(id, { source, description, senders? }, check)` in `src/rules.ts`; `check` returns one message per problem. `.build()` runs every rule that applies to the sender, in order, and throws a `RuleViolationError` naming the rule id, its source and each problem
+    - `senders` limits a rule to the sender profiles whose guide states it (an HCA row is no rule for WAHBE); left out, a rule applies to every sender
+    - three rules: `audit-uses-030-xn` (HCA-4.12 #41, #70, #71, #190, `hcaPebb` only: an audit file uses only `030`/`XN` and HD01 `030`, a changes-only file never uses `030`), `coverage-ends-on-or-after-start` and `born-by-coverage-start` (both `(inferred)` from the DTP rows, every sender)
+    - "coverage starts on the first of a month" waits: a newborn’s coverage usually starts on the birth date, so the rule needs a cited exception first
+    - `pnpm fixtures` also writes `docs/x12-834-faker/reference/rules.md` (`src/reference.ts`); the CI drift check and the fixtures test cover it
 15. **Sidecars:** `.truth.json` (with G6's `schemaVersion`) and a generated `SOURCES.md`.
 
 ### D. Widen the corpus

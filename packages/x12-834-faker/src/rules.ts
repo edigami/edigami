@@ -1,0 +1,172 @@
+// Business rules (RFC 00002, decision 10A): Level 3 checks that neither the
+// X12 syntax nor pyx12 can make. Each rule is code with a citation, and
+// `.build()` runs every rule that applies to the sender on the finished
+// model. A violation fails the build and names the rule and its source.
+//
+// `docs/x12-834-faker/reference/rules.md` is generated from this list
+// (reference.ts), so a new rule shows up there through the drift check.
+//
+// Rule ids are stable: tests, docs and error messages name them. Add new
+// rules at the end of `rules`.
+import { compare, formatCcyymmdd } from './dates.ts';
+import type { Enrollment834 } from './model.ts';
+
+/** What a rule says about itself. */
+export interface RuleMeta {
+  /**
+   * Where the rule comes from, for example `HCA-4.12 #70` (the row in the
+   * guide's SORT column). `(inferred)` marks a rule the source implies but
+   * doesn't state.
+   */
+  readonly source: string;
+  /** One plain sentence: what must hold. */
+  readonly description: string;
+  /** The sender profiles it applies to. Leave out for every sender. */
+  readonly senders?: readonly string[];
+}
+
+/** One business rule. */
+export interface Rule extends RuleMeta {
+  /** Stable kebab-case id, for example `audit-uses-030-xn`. */
+  readonly id: string;
+  /** Returns one message per problem; an empty list means the model passes. */
+  readonly check: (model: Enrollment834) => readonly string[];
+}
+
+/** Makes a rule. `check` returns one message per problem it finds. */
+export function rule(
+  id: string,
+  meta: RuleMeta,
+  check: (model: Enrollment834) => readonly string[],
+): Rule {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) {
+    throw new Error(`rule id '${id}' isn't kebab-case`);
+  }
+  return {
+    id,
+    source: meta.source,
+    description: meta.description,
+    ...(meta.senders === undefined ? {} : { senders: [...meta.senders] }),
+    check,
+  };
+}
+
+/** Thrown by `.build()` when a model breaks a rule. */
+export class RuleViolationError extends Error {
+  readonly ruleId: string;
+  readonly source: string;
+  readonly problems: readonly string[];
+
+  constructor(broken: Rule, problems: readonly string[]) {
+    super(
+      `rule '${broken.id}' (${broken.source}) failed: ${problems.join('; ')}`,
+    );
+    this.name = 'RuleViolationError';
+    this.ruleId = broken.id;
+    this.source = broken.source;
+    this.problems = problems;
+  }
+}
+
+/** Whether a rule applies to files from `sender`. */
+export function appliesTo(r: Rule, sender: string): boolean {
+  return r.senders === undefined || r.senders.includes(sender);
+}
+
+/**
+ * Runs every rule in `list` that applies to `sender`, in order, and throws a
+ * `RuleViolationError` for the first one that fails.
+ */
+export function checkRules(
+  model: Enrollment834,
+  sender: string,
+  list: readonly Rule[] = rules,
+): void {
+  for (const r of list) {
+    if (!appliesTo(r, sender)) continue;
+    const problems = r.check(model);
+    if (problems.length > 0) throw new RuleViolationError(r, problems);
+  }
+}
+
+/** Every business rule, in the order `.build()` runs them. */
+export const rules: readonly Rule[] = [
+  rule(
+    'audit-uses-030-xn',
+    {
+      source: 'HCA-4.12 #41, #70, #71, #190',
+      description:
+        'A monthly audit file (BGN08 `4`) uses only INS03 `030`, INS04 `XN` and HD01 `030`; a changes-only file (BGN08 `2`) never uses `030`.',
+      senders: ['hcaPebb'],
+    },
+    (model) => {
+      const problems: string[] = [];
+      const audit = model.header.action === '4';
+      model.members.forEach((m, i) => {
+        const at = `member[${i}]`;
+        if (audit) {
+          if (m.maintenanceType !== '030') {
+            problems.push(`${at} INS03 is '${m.maintenanceType}', not '030'`);
+          }
+          if (m.maintenanceReason !== 'XN') {
+            problems.push(`${at} INS04 is '${m.maintenanceReason}', not 'XN'`);
+          }
+        } else if (m.maintenanceType === '030') {
+          problems.push(`${at} INS03 is '030' in a changes-only file`);
+        }
+        m.coverages.forEach((c, j) => {
+          const hd = `${at}.coverage[${j}] HD01`;
+          if (audit && c.maintenanceType !== '030') {
+            problems.push(`${hd} is '${c.maintenanceType}', not '030'`);
+          } else if (!audit && c.maintenanceType === '030') {
+            problems.push(`${hd} is '030' in a changes-only file`);
+          }
+        });
+      });
+      return problems;
+    },
+  ),
+  rule(
+    'coverage-ends-on-or-after-start',
+    {
+      source: 'HCA-4.12 #197, #199 (inferred)',
+      description:
+        'A coverage end date (`DTP*349`) is on or after its start date (`DTP*348`). Equal dates are a cancel: the coverage never started.',
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        m.coverages.forEach((c, j) => {
+          if (c.end !== undefined && compare(c.end, c.start) < 0) {
+            problems.push(
+              `member[${i}].coverage[${j}] ends ${formatCcyymmdd(c.end)}, before it starts ${formatCcyymmdd(c.start)}`,
+            );
+          }
+        });
+      });
+      return problems;
+    },
+  ),
+  rule(
+    'born-by-coverage-start',
+    {
+      source: 'HCA-4.12 #199 (inferred)',
+      description:
+        'A member is born on or before the start of each of their coverages (DMG02 ≤ `DTP*348`). A newborn may start on the birth date.',
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        const born = m.demographics.birthDate;
+        m.coverages.forEach((c, j) => {
+          if (compare(born, c.start) > 0) {
+            problems.push(
+              `member[${i}] is born ${formatCcyymmdd(born)}, after coverage[${j}] starts ${formatCcyymmdd(c.start)}`,
+            );
+          }
+        });
+      });
+      return problems;
+    },
+  ),
+];
