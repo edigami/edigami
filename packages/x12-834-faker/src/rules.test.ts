@@ -285,6 +285,51 @@ describe('incorrect-member-on-change', () => {
   });
 });
 
+describe('dependent-shares-subscriber-plan', () => {
+  const r = byId('dependent-shares-subscriber-plan');
+  const child = (...coverages: Coverage[]): Member => ({
+    ...first,
+    subscriber: false,
+    relationship: '19',
+    coverages,
+  });
+  const dental: Coverage = {
+    ...coverage,
+    insuranceLine: 'DEN',
+    plan: 'EDIGAMI-DELTA-PPO',
+  };
+  const family = (...members: Member[]): Enrollment834 => ({
+    ...sample,
+    members,
+  });
+
+  it('passes a dependent on the subscriber’s plan', () => {
+    expect(r.check(family(first, child(coverage)))).toEqual([]);
+  });
+
+  it('passes a dependent in fewer lines than the subscriber', () => {
+    const head = { ...first, coverages: [coverage, dental] };
+    expect(r.check(family(head, child(dental)))).toEqual([]);
+  });
+
+  it('flags a dependent on another plan or line', () => {
+    const other = { ...coverage, plan: 'EDIGAMI-OTHER' };
+    expect(r.check(family(first, child(other, dental)))).toEqual([
+      'member[1].coverage[0] is HLT EDIGAMI-OTHER, but subscriber member[0] has no such coverage',
+      'member[1].coverage[1] is DEN EDIGAMI-DELTA-PPO, but subscriber member[0] has no such coverage',
+    ]);
+  });
+
+  it('compares each dependent with its own subscriber', () => {
+    const dentalHead = { ...first, coverages: [dental] };
+    expect(
+      r.check(family(first, child(coverage), dentalHead, child(coverage))),
+    ).toEqual([
+      'member[3].coverage[0] is HLT EDIGAMI-UMP-CLASSIC, but subscriber member[2] has no such coverage',
+    ]);
+  });
+});
+
 describe('Transaction834Builder runs the rules', () => {
   const file = {
     asOf: plainDate(2026, 12, 10),
