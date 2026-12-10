@@ -179,6 +179,62 @@ describe('born-by-coverage-start', () => {
   });
 });
 
+describe('household-shares-coverage-level', () => {
+  const r = byId('household-shares-coverage-level');
+  const dependent: Member = {
+    ...first,
+    subscriber: false,
+    relationship: '19',
+    coverages: [{ ...coverage, coverageLevel: 'ECH' }],
+  };
+  const dental: Coverage = { ...coverage, insuranceLine: 'DEN' };
+  const family = (...members: Member[]): Enrollment834 => ({
+    ...sample,
+    members,
+  });
+  const head = (level: string, ...more: Coverage[]): Member => ({
+    ...first,
+    coverages: [{ ...coverage, coverageLevel: level }, ...more],
+  });
+
+  it('passes a household that shares HD05 in each line', () => {
+    expect(r.check(family(head('ECH'), dependent))).toEqual([]);
+  });
+
+  it('lets each line have its own level', () => {
+    const dep = {
+      ...dependent,
+      coverages: [{ ...dental, coverageLevel: 'FAM' }],
+    };
+    expect(
+      r.check(family(head('ECH', { ...dental, coverageLevel: 'FAM' }), dep)),
+    ).toEqual([]);
+  });
+
+  it('starts a new household at each subscriber', () => {
+    expect(r.check(family(head('ECH'), dependent, head('EMP')))).toEqual([]);
+  });
+
+  it('flags a dependent whose HD05 differs from the subscriber’s', () => {
+    expect(r.check(family(head('EMP'), dependent))).toEqual([
+      "member[1].coverage[0] HLT HD05 is 'ECH', but member[0].coverage[0] has 'EMP'",
+    ]);
+  });
+
+  it('compares dependents with each other when the subscriber has no coverage', () => {
+    const spouse = {
+      ...dependent,
+      relationship: '01',
+      coverages: [{ ...coverage, coverageLevel: 'ESP' }],
+    };
+    expect(
+      r.check(family({ ...first, coverages: [] }, dependent, spouse)),
+    ).toEqual([
+      "member[2].coverage[0] HLT HD05 is 'ESP', but member[1].coverage[0] has 'ECH'",
+    ]);
+  });
+});
+
 describe('Transaction834Builder runs the rules', () => {
   const file = {
     asOf: plainDate(2026, 12, 10),

@@ -139,7 +139,15 @@ One scenario or capability per pull request. Each adds its scenario, any new bui
     - a scratch run built `add-subscriber-alone` for all three carriers with 3 seeds; all 9 files pass pyx12. It caught `EDIGAMI-DELTACARE` overflowing ISA08 (15 characters), so a profile test now checks the ISA and GS ID widths. That test also caught the base profile's `EDIGAMI-RECEIVER` (16 characters), now `EDIGAMI-RCVR`; every receiver overrides it, so no fixture changes
     - the first real difference is known: the guide sends DeltaCare a master policy number (REF\*38, HCA-4.12 #45). Once the model has REF\*38, `deltaCare` sets it and its combinations start to differ
     - closes RFC 00002 section 15, Builder: "Fluent builder with sender `hcaPebb` and receivers `ump`, `deltaCare`, `eyeMed`; a dental carrier refuses `HLT`"
-17. `addDependent()` and the scenario "add a subscriber with dependents".
+17. `addDependent()` and the scenario "add a subscriber with dependents". Done 2026-12-10:
+    - `addDependent(input, coverages?)` adds a dependent of the subscriber added last, in file order, and throws if there is none. `DependentInput` requires INS02 (`01` spouse, `19` child, `10` foster child, `53` partner, HCA-4.12 #69) and INS03–05, like `SubscriberInput`
+    - a dependent repeats the subscriber's REF\*0F and REF\*1L (HCA-4.12 #81, #85) and carries no INS08. By default it takes the subscriber's last name and address and gets a generated `TEST` first name, middle initial and 9xx SSN. `ssn: null` and `address: null` leave them out; a given name is used whole
+    - generated birth dates: a spouse or partner is 22–64 on `asOf`; a child or foster child is 0–25, never after `asOf`, and at least 16 years younger than the subscriber (RFC 00002, decision 5). A subscriber under 16 can't get a generated child: the build says so. `daysBetween()` joins the date helpers
+    - new rule `household-shares-coverage-level` (HCA-4.12 #194, inferred: HD05 is FAM-COMPOSITION): in a household, every coverage in one line has the same HD05. Every sender
+    - scenario `add-subscriber-with-dependents`: employee, spouse and two children on `FAM`, in a changes-only file; the younger child has no SSN. Identities are seeded defaults, and the scenario is carrier-neutral: `deltaCare` and `eyeMed` come out `same`, so only `ump`'s file is committed (G3)
+    - pyx12 passes the fixture, the scenario for all three carriers with 3 seeds (with `add-subscriber-alone`, 18 files), and 40 seeds for `ump`
+    - open, for the user: HCA-4.12 #75 says INS08 is `AC` "on all records", which may mean dependents too; the model keeps INS08 for subscribers only. And INS04 `28` (initial enrollment, used by both scenarios) isn't in the guide's INS04 list (01, 02, 03, 04, 07, 09, 20, 21, 22, XN)
+    - RFC 00002 section 15: moves "~9 scenarios" forward (2 of ~9); closes no checkbox
 18. Demographic change, `001`, in a changes-only file (`BGN08=2`).
 19. Add a dependent to an existing subscriber.
 20. Terminate a subscriber (`024`).
