@@ -14,11 +14,18 @@ export interface ScenarioMeta<Sender extends string = string> {
   readonly description: string;
   readonly tags: readonly string[];
   readonly profiles: BuilderProfiles<Sender>;
+  /** The seed the fixture is built with. Default `0`. */
+  readonly seed?: number;
 }
 
 /** A registered scenario. `build()` returns a new model each call. */
 export interface Scenario extends ScenarioMeta {
-  build(): Enrollment834;
+  readonly seed: number;
+  /**
+   * Builds the model. `seed` defaults to the scenario's own; the many-seed
+   * property tests pass others.
+   */
+  build(seed?: number): Enrollment834;
 }
 
 /**
@@ -32,10 +39,12 @@ export function scenario<Sender extends string>(
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(meta.id)) {
     throw new Error(`scenario id '${meta.id}' isn't kebab case`);
   }
+  const ownSeed = meta.seed ?? 0;
   return {
     ...meta,
-    build(): Enrollment834 {
-      const b = new Transaction834Builder<Sender>(meta.profiles);
+    seed: ownSeed,
+    build(seed = ownSeed): Enrollment834 {
+      const b = new Transaction834Builder<Sender>(meta.profiles, { seed });
       define(b);
       return b.build();
     },
