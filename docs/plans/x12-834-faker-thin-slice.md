@@ -44,7 +44,7 @@ RFC 00001's open question (how tests read fixtures) doesn't block the faker. It 
 
 ### B. Tracer bullet: bytes → pyx12 → CI
 
-4. **Calendar dates:** `PlainDate { year, month, day }`, parse and format `CCYYMMDD`, `addDays`, `addMonths`, `firstOfNextMonth`, `endOfMonth`, `compare`. Tests cover Feb 29 and year-end.
+4. **Calendar dates.** Done 2026-12-10: `PlainDate { year, month, day }`, parse and format `CCYYMMDD`, `addDays`, `addMonths`, `firstOfNextMonth`, `endOfMonth`, `compare`. Tests cover Feb 29 and year-end.
 5. **Frozen PRNG:** `mulberry32` plus a frozen string hash for `rng(seed, path)`. Golden-value tests pin the first outputs, so any change to the PRNG fails loudly.
 6. **Segments and serializer:**
    - `Segment = { id, elements: (string | string[])[] }`
