@@ -2,3 +2,6 @@ node_modules/
 dist/
 coverage/
 *.log
+
+# Third-party guides: reference only, never commit (see CLAUDE.md)
+docs/external-sources/*.pdf
