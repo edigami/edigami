@@ -1,0 +1,115 @@
+# 834 companion guide comparison
+
+Reviewed 2026-12-09. Purpose: pick the sources to rely on for the requirements of a script that generates test 834 files.
+
+**Verdict:** build on the 2025 Washington Health Benefit Exchange guide ([`2024-04-wahbe-834-companion-guide-py2025.pdf`](2024-04-wahbe-834-companion-guide-py2025.pdf)). Add the Washington Medicaid guide ([`2026-10-wa-hca-medicaid-834-companion-guide.pdf`](2026-10-wa-hca-medicaid-834-companion-guide.pdf)) and the two employer-plan guides for variety. Drop the 2021 guide: it's an older edition of the 2025 one and contains nothing the newer one lacks.
+
+## The sources
+
+| File | What it is | Who sends to whom | Date | Pages | Download |
+|---|---|---|---|---|---|
+| [`2024-04-wahbe-834-companion-guide-py2025.pdf`](2024-04-wahbe-834-companion-guide-py2025.pdf) | WA Health Benefit Exchange (WAHBE), 2025 plan year | Exchange ↔ carrier (individual/ACA market) | last updated Apr 2024, PDF changed Nov 2024 | 99 | [wahealthplanfinder.org](https://wahealthplanfinder.org/content/dam/wahbe-assets/plan-certification-workgroup/834%20Companion%20Guide%202025.pdf) |
+| [`2021-06-wahbe-834-companion-guide-py2021.pdf`](2021-06-wahbe-834-companion-guide-py2021.pdf) | The same guide, 2021 edition | same | Jun 2021 | 79 | no longer published |
+| [`2026-10-wa-hca-medicaid-834-companion-guide.pdf`](2026-10-wa-hca-medicaid-834-companion-guide.pdf) | WA Health Care Authority's Medicaid system (ProviderOne), revision 01-18 | State Medicaid → managed care plans | Oct 2026 | 39 | [hca.wa.gov](https://www.hca.wa.gov/assets/billers-and-providers/834-CG.pdf) |
+| [`2024-02-apex-834-companion-guide.pdf`](2024-02-apex-834-companion-guide.pdf) | Apex Health Solutions, v1.1 | Employer → payer (group market) | Feb 2024 | 18 | [apex-healthsolutions.com](https://www.apex-healthsolutions.com/-/media/project/summacare/website/document-library/apex/834-5010-companion-guide.pdf) |
+| [`2016-01-wa-pebb-834-eligibility-file.pdf`](2016-01-wa-pebb-834-eligibility-file.pdf) | WA public employees benefits board (PEBB), v2 | State employer → carriers | Jan 2016 | 10 | [hca.wa.gov](https://www.hca.wa.gov/assets/program/App5Att8-Eligibility_File_Form_and_Enrollment.pdf) |
+
+None of these guides defines the whole 834. Each one describes how a single sender uses the X12 standard for the 834 (the "TR3", version 005010X220A1). The order of loops and segments, which elements are required, how often things can repeat, and the full code lists all come from the TR3. A companion guide adds one sender's rules on top of it.
+
+## Criteria
+
+1. **Completeness:** how many of the 834's loops, segments and elements it specifies.
+2. **Freshness:** how recent it is and whether it's still maintained.
+3. **Variability:** how many transaction types, code combinations and edge cases it covers.
+4. **Precision:** whether it gives exact values, formats and lengths that translate straight into code.
+5. **Business rules:** rules that link fields together (date logic, totals that must balance, counts, file structure). Without them, generated files are valid X12 but don't make business sense.
+6. **Examples:** how many complete X12 samples it has, and how complete they are.
+7. **Reliability:** whether it's internally consistent and free of mistakes.
+8. **Ease of extraction:** how much work it takes to turn into requirements. Table layouts matter a lot here.
+
+## Ratings (1–5)
+
+| | Compl. | Fresh | Variab. | Precision | Rules | Examples | Reliab. | Extract |
+|---|---|---|---|---|---|---|---|---|
+| **WAHBE 2025** | 4 | 4 | 4 | 5 | 5 | 4 | 3 | 2 |
+| WAHBE 2021 | 4 | 2 | 3 | 5 | 4 | 3 | 3 | 2 |
+| **WA Medicaid** | 2 | 5 | 5 | 3 | 4 | 1 | 3 | 1 |
+| Apex | 2 | 4 | 2 | 3 | 3 | 3 | 2 | 3 |
+| PEBB | 3 | 1 | 3 | 4 | 3 | 1 | 3 | 3 |
+
+### WAHBE 2025
+
+Strengths:
+
+- Specifies every element from the file header to the trailer.
+- Covers seven transaction types: Add, Confirm, Change, Cancel, Term, Reinstate, and active and passive renewal.
+- Has tables showing which maintenance type and reason codes go together for each type, plus matrices of date qualifiers and member IDs by type.
+- Includes the premium balancing equation, the date-cutoff rule (enrollment by the 15th starts coverage next month), cost-sharing and plan ID variants, special enrollment reason codes, race and county code lists, and the rule of one household per transaction set.
+- Has 10 example transactions.
+
+Weaknesses:
+
+- Covers the individual market only: no employer, COBRA, Medicare, primary care provider or coordination-of-benefits data.
+- The examples have errors. In the Add example, `SE*66*0001` doesn't match `ST02=82ei19032`, `GE*1*387` doesn't match `GS06=3872`, and `LX*6` appears twice.
+- The big tables come out jumbled when the text is extracted.
+- This is the 2025 edition; a 2026 or 2027 edition probably exists.
+
+### WAHBE 2021
+
+Has nothing the 2025 edition doesn't. It's missing the state premium subsidy (Cascade Care Savings) fields and race/ethnicity, and has 5 examples instead of 10.
+
+### WA Medicaid
+
+Strengths:
+
+- The newest file.
+- Appendix A maps about 150 Medicaid transaction reasons to maintenance type and reason code pairs, which makes it the best source for variety.
+- Has a table of which date qualifiers to use in audit files versus update files (303, 348, 349, 473, 474).
+- Covers two loops the others barely use: 2100F (custodial parent) and 2100G (responsible person).
+
+Weaknesses:
+
+- Only lists where Medicaid differs from the standard.
+- Has no examples.
+- Packs a 50-character fixed-position layout into HD04, which only this sender uses.
+- The appendix comes out scrambled as text, so it has to be read in the PDF itself.
+
+### Apex
+
+Strengths:
+
+- The only guide that covers COBRA (INS07), Medicare (INS06), birth order for twins (INS17), the employer loop (2100D), the primary care provider loop (2310), and coordination of benefits (2320/2330).
+- States retroactive limits and caps a transaction set at 10,000 members.
+
+Weaknesses:
+
+- Its 3 examples have no file envelopes, and they have mistakes. The change example uses audit code `030` while BGN08 says "change". Two examples reuse the same BGN02 reference. The federal tax ID is written `99-9999999`. The table writes qualifier `0F` as `OF`.
+
+### PEBB
+
+Strengths:
+
+- A compact table that lists every field from the file header to the trailer.
+- Explains how a monthly full "audit" file (codes `030`/`XN`, BGN08=4) differs from a daily "changes only" file.
+- Covers disability (DSB), death date (INS12), and foster child and domestic partner relationships.
+
+Weaknesses:
+
+- Ten years old.
+- Its delimiter table is misaligned.
+
+## Recommendation
+
+1. **Use WAHBE 2025 as the backbone.** Take the file structure, transaction lifecycle, code combinations, business rules and balancing rules from it. Check wahbexchange.org for a 2026 or 2027 edition first.
+2. **Use WA Medicaid for variety:** its maintenance code table and its audit-versus-update date rules. Treat it as a second sender profile.
+3. **Use Apex and PEBB for employer-plan features:**
+   - Apex for COBRA, Medicare, coordination of benefits and primary care providers.
+   - PEBB for how full audit files work, disability and relationship codes.
+   - Read both for ideas, not as rules.
+4. **Drop WAHBE 2021.**
+5. **Get the TR3 itself (005010X220A1) for the base structure.** It's licensed through the X12 store. A natural design has three layers: the TR3 structure, then one profile per sender (exchange, Medicaid, employer), then a catalog of scenarios.
+
+## Caveats
+
+- **Don't use the guide examples as known-good output.** Every guide with examples has errors in them, so use them as inspiration only.
+- **Don't commit the PDFs.** They contain X12 samples, and the WAHBE guides say "All rights reserved". Under the CLAUDE.md rule against committing third-party X12, keep them out of the repo, either by moving them outside it or adding the folder to `.gitignore`.
