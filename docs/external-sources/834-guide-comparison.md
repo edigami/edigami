@@ -6,13 +6,14 @@ Reviewed 2026-12-09. Purpose: pick the sources to rely on for the requirements o
 
 ## The sources
 
-| File                                                                                                 | What it is                                                               | Who sends to whom                          | Date                                        | Pages | Download                                                                                                                                              |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------ | ------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`2024-04-wahbe-834-companion-guide-py2025.pdf`](2024-04-wahbe-834-companion-guide-py2025.pdf)       | WA Health Benefit Exchange (WAHBE), 2025 plan year                       | Exchange ↔ carrier (individual/ACA market) | last updated Apr 2024, PDF changed Nov 2024 | 99    | [wahealthplanfinder.org](https://wahealthplanfinder.org/content/dam/wahbe-assets/plan-certification-workgroup/834%20Companion%20Guide%202025.pdf)     |
-| [`2021-06-wahbe-834-companion-guide-py2021.pdf`](2021-06-wahbe-834-companion-guide-py2021.pdf)       | The same guide, 2021 edition                                             | same                                       | Jun 2021                                    | 79    | [wahbexchange.org](https://www.wahbexchange.org/content/dam/wahbe/2020/07/2021-834-Companion-Guide.pdf)                                               |
-| [`2026-10-wa-hca-medicaid-834-companion-guide.pdf`](2026-10-wa-hca-medicaid-834-companion-guide.pdf) | WA Health Care Authority's Medicaid system (ProviderOne), revision 01-18 | State Medicaid → managed care plans        | Oct 2026                                    | 39    | [hca.wa.gov](https://www.hca.wa.gov/assets/billers-and-providers/834-CG.pdf)                                                                          |
-| [`2024-02-apex-834-companion-guide.pdf`](2024-02-apex-834-companion-guide.pdf)                       | Apex Health Solutions, v1.1                                              | Employer → payer (group market)            | Feb 2024                                    | 18    | [apex-healthsolutions.com](https://www.apex-healthsolutions.com/-/media/project/summacare/website/document-library/apex/834-5010-companion-guide.pdf) |
-| [`2016-01-wa-pebb-834-eligibility-file.pdf`](2016-01-wa-pebb-834-eligibility-file.pdf)               | WA public employees benefits board (PEBB), v2                            | State employer → carriers                  | Jan 2016                                    | 10    | [hca.wa.gov](https://www.hca.wa.gov/assets/program/App5Att8-Eligibility_File_Form_and_Enrollment.pdf)                                                 |
+| File                                                                                                                                                                                               | What it is                                                               | Who sends to whom                          | Date                                        | Pages    | Download                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------ | ------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`2024-04-wahbe-834-companion-guide-py2025.pdf`](2024-04-wahbe-834-companion-guide-py2025.pdf)                                                                                                     | WA Health Benefit Exchange (WAHBE), 2025 plan year                       | Exchange ↔ carrier (individual/ACA market) | last updated Apr 2024, PDF changed Nov 2024 | 99       | [wahealthplanfinder.org](https://wahealthplanfinder.org/content/dam/wahbe-assets/plan-certification-workgroup/834%20Companion%20Guide%202025.pdf)     |
+| [`2021-06-wahbe-834-companion-guide-py2021.pdf`](2021-06-wahbe-834-companion-guide-py2021.pdf)                                                                                                     | The same guide, 2021 edition                                             | same                                       | Jun 2021                                    | 79       | [wahbexchange.org](https://www.wahbexchange.org/content/dam/wahbe/2020/07/2021-834-Companion-Guide.pdf)                                               |
+| [`2026-10-wa-hca-medicaid-834-companion-guide.pdf`](2026-10-wa-hca-medicaid-834-companion-guide.pdf)                                                                                               | WA Health Care Authority's Medicaid system (ProviderOne), revision 01-18 | State Medicaid → managed care plans        | Oct 2026                                    | 39       | [hca.wa.gov](https://www.hca.wa.gov/assets/billers-and-providers/834-CG.pdf)                                                                          |
+| [`2024-02-apex-834-companion-guide.pdf`](2024-02-apex-834-companion-guide.pdf)                                                                                                                     | Apex Health Solutions, v1.1                                              | Employer → payer (group market)            | Feb 2024                                    | 18       | [apex-healthsolutions.com](https://www.apex-healthsolutions.com/-/media/project/summacare/website/document-library/apex/834-5010-companion-guide.pdf) |
+| [`2016-01-wa-pebb-834-eligibility-file.pdf`](2016-01-wa-pebb-834-eligibility-file.pdf)                                                                                                             | WA public employees benefits board (PEBB), v2                            | State employer → carriers                  | Jan 2016                                    | 10       | [hca.wa.gov](https://www.hca.wa.gov/assets/program/App5Att8-Eligibility_File_Form_and_Enrollment.pdf)                                                 |
+| [`2026-95-wa-hca-834-Benefit-Enrollment-and-Maintenance-Companion-Guide-DRAFTofV4-PEBB-SEBB.xlsx`](2026-95-wa-hca-834-Benefit-Enrollment-and-Maintenance-Companion-Guide-DRAFTofV4-PEBB-SEBB.xlsx) | WA HCA PEBB and SEBB guide, draft of v4 (v4.12)                          | State employer → carriers                  | May 2026                                    | 7 sheets | not public                                                                                                                                            |
 
 None of these guides defines the whole 834. Each one describes how a single sender uses the X12 standard for the 834 (the "TR3", version 005010X220A1). The order of loops and segments, which elements are required, how often things can repeat, and the full code lists all come from the TR3. A companion guide adds one sender's rules on top of it.
 
@@ -97,6 +98,24 @@ Weaknesses:
 
 - Ten years old.
 - Its delimiter table is misaligned.
+
+### HCA PEBB/SEBB v4.12 (draft)
+
+Added on 2026-12-09, after the ratings above. Not rated. It replaces the 2016 PEBB guide and is the Level 3 authority for the `hcaPebb` and `hcaSebb` profiles (RFC 00002, decision 3).
+
+Strengths:
+
+- The current HCA spec for both PEBB and SEBB, in one specification table from ISA to IEA, with the usage of each element.
+- Carrier code tables for each program: HD04 plan codes, lines of business, and REF\*38 group IDs.
+- Eligibility type codes (REF\*1L), coverage levels (HD05) and maintenance reason codes (INS04).
+- Explains the monthly audit file (`030`/`XN`, BGN08=4, coverage starting on the 1st of next month) and the daily changes file.
+
+Weaknesses:
+
+- A working draft: its notes column holds open questions ("Grant to update").
+- It contradicts itself in places. ISA11 is `^` in the table but `|` in the header examples. The sponsor name differs between them. HD03 lacks `VIS`. DTP\*303 is used but not defined.
+- INS03 lists only `001`, `021`, `024` and `030`: no reinstate (`025`) and no separate cancel.
+- Its header examples contain real tax IDs and control numbers. Reference only, like every guide here.
 
 ## Recommendation
 

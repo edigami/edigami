@@ -1,0 +1,136 @@
+# Plan: thin slice of `@edigami/x12-834-faker`
+
+Written 2026-12-09. Turns the thin slice's definition of done ([RFC 00002](../rfc/00002-x12-834-faker.md), section 15) into small steps. Section 15 lists what "done" looks like but not the order to get there, so this plan adds the order, the missing pieces and the decisions they need.
+
+## How to use this plan
+
+- Each step is one small pull request that leaves `main` green.
+- Steps 1–9 are a **tracer bullet**: by step 9, one real 834 file is generated, committed, checked by pyx12 in CI and covered by the drift check. Every later step widens a path that already works.
+- Docs for each builder method, profile and rule land in the step that adds them (RFC 00002, decision 13).
+- Done means every checkbox in RFC 00002 section 15 maps to at least one step here and is ticked.
+
+## Decisions and gaps
+
+| #   | Gap                                                                                  | Needed by | Status                                                                                                                                                   |
+| --- | ------------------------------------------------------------------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1  | Which guide is the Level 3 authority for `hcaPebb`                                   | Step 11   | **Decided:** HCA PEBB/SEBB guide v4.12 (draft). Thin-slice health carrier is `ump`; `premera` waits for Medicare retirees. Reinstate (`025`) is dropped. |
+| G2  | The 9xx SSN group ranges aren't verified against the current IRS publication         | Step 13   | Open: verify before step 13                                                                                                                              |
+| G3  | What "commit only combinations that actually differ" means                           | Step 16   | Open: decide at step 16                                                                                                                                  |
+| G4  | How the hand-written cross-check fixtures are compared with the faker                | Step 29   | **Decided:** byte equality, with every field pinned by override (RFC 00002, decision 10C)                                                                |
+| G5  | How "fails pyx12 for its recorded reason" maps pyx12 messages to `.error.json` kinds | Step 27   | Default: a table in the check script maps each `kind` to a pyx12 error code or pattern                                                                   |
+| G6  | The `.truth.json` contract has no schema or version                                  | Step 15   | Default: `"schemaVersion": 1` plus a TypeScript type exported by the faker                                                                               |
+| G7  | RFC 00001 and RFC 00002 aren't accepted yet                                          | Step 0    | **Decided:** build on the drafts                                                                                                                         |
+
+RFC 00001's open question (how tests read fixtures) doesn't block the faker. It matters once parser tests read fixtures.
+
+## Steps
+
+### A. Skeleton and guards
+
+0. **Docs and housekeeping.** Done 2026-12-09:
+   - `.gitignore` covers `docs/external-sources/*.xlsx`, because the HCA guide holds real tax IDs and headers
+   - RFC 00002 and RFC 00001 record G1, G4 and G7
+   - the HCA guide is added to the [834 guide comparison](../external-sources/834-guide-comparison.md)
+   - this plan is committed
+1. **Package scaffold** `packages/x12-834-faker/`:
+   - `package.json` with `"private": true` and no `jsr.json`
+   - `tsconfig.json` extending `tsconfig.base.json` and adding `types: ["node"]` (allowed because the package is private and runs only on Node.js; say so in a comment)
+   - one smoke test
+   - confirm `release.yml` doesn't run `jsr publish` in it (the workflow names packages one by one)
+2. **Independence guard:**
+   - a Biome `overrides` entry with `noRestrictedImports` for `@edigami/*`, scoped to `packages/x12-834-faker/**`
+   - a Vitest test asserting `package.json` has no `@edigami/*` dependency
+3. **Determinism guard:** a Vitest test that scans `src/**/*.ts` and fails on `Date.now(`, `new Date()` and `Math.random(`, except inside the test itself.
+
+### B. Tracer bullet: bytes → pyx12 → CI
+
+4. **Calendar dates:** `PlainDate { year, month, day }`, parse and format `CCYYMMDD`, `addDays`, `addMonths`, `firstOfNextMonth`, `endOfMonth`, `compare`. Tests cover Feb 29 and year-end.
+5. **Frozen PRNG:** `mulberry32` plus a frozen string hash for `rng(seed, path)`. Golden-value tests pin the first outputs, so any change to the PRNG fails loudly.
+6. **Segments and serializer:**
+   - `Segment = { id, elements: (string | string[])[] }`
+   - a delimiter profile (element, component, repetition and segment separators)
+   - a layout profile (one line, LF, CRLF, BOM)
+   - ISA fixed-width padding
+   - golden-string tests
+7. **Envelope renderer:** takes transaction sets plus `asOf` and returns ISA/GS/ST…SE/GE/IEA, filling in SE01, GE01, IEA01 and matching control numbers. Tests cover the counts and the matching.
+8. **First fixture, hand-assembled:**
+   - "add a subscriber alone" as a hard-coded segment list, with no builder yet
+   - a CLI (`src/cli.ts`, root script `pnpm fixtures`) writes it to `fixtures/x12/834/005010X220A1/valid/`
+   - `.gitattributes` gets `fixtures/**/*.x12 -text`
+   - `fixtures/README.md` states the provenance rules
+9. **pyx12 gate:**
+   - `scripts/fixtures-check/` (Python, pinned `requirements.txt`) validates every file in one process
+   - root script `pnpm fixtures:check`
+   - a CI job with `actions/setup-python` runs `pnpm fixtures`, the drift check (`git diff --exit-code fixtures/`) and `pnpm fixtures:check`
+   - **measure pyx12's time per file** and record it; step 28 needs it
+
+### C. Domain model and builder
+
+The fixture from step 8 must stay byte-identical through this phase; the drift check proves it.
+
+10. **Domain model and renderer:**
+    - model types: header, sponsor (1000A), payer (1000B), and members with INS, REF, NM1, DMG, HD and DTP
+    - a test that the model survives a JSON round trip
+    - a renderer from model to segments, replacing step 8's hard-coded list
+11. **Profiles:**
+    - `base`, `hcaPebb` (citing `HCA-4.12 #…`) and `ump` (`HLT`)
+    - precedence scenario > receiver > sender > base, tested at each level
+    - placeholder IDs (`EDIGAMI-…`), never the real tax IDs from the guide
+12. **Builder v1 and scenario registry:**
+    - `Transaction834Builder` with `addSubscriber()`, `addCoverage()` and `.build()`
+    - `scenario({ id, description, tags }, b => …)`
+    - the CLI loops over the registry
+    - step 8's file becomes a scenario
+13. **Seeded defaults and synthetic identity** (verify G2 first):
+    - one random stream per field path
+    - names with the `TEST` marker, 9xx SSNs, 555-01xx phone numbers, `example.com` emails
+    - a frozen list of WA cities, ZIP codes and county codes
+    - tests for the marker, the SSN ranges, and "adding a field changes only that field"
+14. **Rule engine:**
+    - `rule(id, { source }, fn)`, run inside `.build()`
+    - the first 2–3 rules, for example the date rules from RFC 00002 decision 12 and the audit rule (`030`/`XN`)
+    - generated `docs/x12-834-faker/reference/rules.md`, added to the drift check
+15. **Sidecars:** `.truth.json` (with G6's `schemaVersion`) and a generated `SOURCES.md`.
+
+### D. Widen the corpus
+
+One scenario or capability per pull request. Each adds its scenario, any new builder method with TSDoc (including its X12 mapping), its rules with citations, and passes pyx12.
+
+16. Receivers `deltaCare` (`DEN`) and `eyeMed` (`VIS`); a test that a dental carrier refuses `HLT`; decide G3 and apply it.
+17. `addDependent()` and the scenario "add a subscriber with dependents".
+18. Demographic change, `001`, in a changes-only file (`BGN08=2`).
+19. Add a dependent to an existing subscriber.
+20. Terminate a subscriber (`024`).
+21. Terminate only a dependent (`024`).
+22. Cancel, where coverage never started (`024`, end date equals start date).
+23. Dropped: reinstate (`025`) isn't in the HCA guide. The number is kept so later references stay valid.
+24. Monthly full audit file: several households, `BGN08=4`, every member `030`.
+
+### E. Envelope and invalid fixtures
+
+25. Envelope fixtures in `fixtures/x12/envelope/valid/`, each with a minimal 834 body: several GS, several ST, other delimiters, ISA11 values and every layout.
+26. Post-render mutator API and the `.error.json` writer.
+27. 2–3 invalid envelope mutations (wrong SE01, GS06/GE02 mismatch); `fixtures:check` expects each to fail for its mapped reason (G5).
+
+### F. Quality gates
+
+28. Many-seed property test: every scenario with N seeds, through the invariants and one pyx12 batch. Choose N, and whether it runs on every pull request or nightly, from step 9's measurement.
+29. 3–5 hand-written cross-check fixtures, a byte-equality test for each (G4), and rows in `SOURCES.md`.
+
+### G. Docs
+
+30. Package `README.md`, `docs/x12-834-faker/concepts/` (glossary, correctness levels, profiles, determinism) and `architecture.md`.
+31. `how-to/` guides, with their code examples run as Vitest tests.
+32. `docs/x12/834-primer.md`, with an annotated sample generated from a real scenario, added to the drift check.
+
+## Files
+
+- New: `packages/x12-834-faker/**`, `fixtures/**`, `scripts/fixtures-check/**`, `docs/x12-834-faker/**`, `docs/x12/834-primer.md`
+- Changed: root `package.json` (scripts), `biome.json` (override), `.gitattributes`, `.github/workflows/ci.yml` (Python and fixtures job)
+- Check, don't change: `.github/workflows/release.yml`, `tsconfig.base.json`
+
+## Checks for every step
+
+- `pnpm lint && pnpm typecheck && pnpm build && pnpm test` pass.
+- From step 8: `pnpm fixtures && git diff --exit-code fixtures/ docs/x12-834-faker/reference/` is clean.
+- From step 9: `pnpm fixtures:check` passes locally and in CI. Every file in `valid/` passes, and every file in `invalid/` fails for its recorded reason.
