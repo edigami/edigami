@@ -5,6 +5,7 @@ import { addDependentToSubscriber } from './add-dependent-to-subscriber.ts';
 import { addSubscriberAlone } from './add-subscriber-alone.ts';
 import { addSubscriberWithDependents } from './add-subscriber-with-dependents.ts';
 import { changeSubscriberName } from './change-subscriber-name.ts';
+import { terminateDependent } from './terminate-dependent.ts';
 import { terminateSubscriber } from './terminate-subscriber.ts';
 
 /** Every registered scenario. */
@@ -14,4 +15,5 @@ export const scenarios: readonly Scenario[] = [
   changeSubscriberName,
   addDependentToSubscriber,
   terminateSubscriber,
+  terminateDependent,
 ];
