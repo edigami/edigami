@@ -5,3 +5,4 @@ coverage/
 
 # Third-party guides: reference only, never commit (see CLAUDE.md)
 docs/external-sources/*.pdf
+docs/external-sources/*.xlsx
