@@ -53,7 +53,7 @@ RFC 00001's open question (how tests read fixtures) doesn't block the faker. It 
    - ISA fixed-width padding
    - golden-string tests
    - the serializer rejects a value that contains a delimiter or a line break, because X12 has no escaping, and drops trailing empty elements and components
-7. **Envelope renderer:** takes transaction sets plus `asOf` and returns ISA/GS/ST…SE/GE/IEA, filling in SE01, GE01, IEA01 and matching control numbers. Tests cover the counts and the matching.
+7. **Envelope renderer.** Done 2026-12-10: takes transaction sets plus `asOf` and returns ISA/GS/ST…SE/GE/IEA, filling in SE01, GE01, IEA01 and matching control numbers. Tests cover the counts and the matching. GS06 counts groups from 1; ST02 counts transaction sets from `0001` across the interchange.
 8. **First fixture, hand-assembled:**
    - "add a subscriber alone" as a hard-coded segment list, with no builder yet
    - a CLI (`src/cli.ts`, root script `pnpm fixtures`) writes it to `fixtures/x12/834/005010X220A1/valid/`
