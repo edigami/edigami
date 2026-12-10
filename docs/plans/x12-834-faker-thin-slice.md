@@ -60,11 +60,15 @@ RFC 00001's open question (how tests read fixtures) doesn't block the faker. It 
    - `.gitattributes` gets `fixtures/**/*.x12 -text`
    - `fixtures/README.md` states the provenance rules
    - `pnpm fixtures` runs `src/cli.ts` with Node.js type stripping (Node 22.18 or later), so it needs no extra dependency; a Vitest test also fails when a committed fixture differs from what the faker builds
-9. **pyx12 gate:**
+9. **pyx12 gate.** Done 2026-12-10:
    - `scripts/fixtures-check/` (Python, pinned `requirements.txt`) validates every file in one process
    - root script `pnpm fixtures:check`
    - a CI job with `actions/setup-python` runs `pnpm fixtures`, the drift check (`git diff --exit-code fixtures/`) and `pnpm fixtures:check`
    - **measure pyx12's time per file** and record it; step 28 needs it
+   - pyx12 4.1.0 passes `add-subscriber-alone.x12` unchanged
+   - measured: about 0.2 s to start, then 40–75 ms per 18-segment file (about 60 ms on average; 500 files in 32 s). Details in `scripts/fixtures-check/README.md`
+   - the script calls pyx12's `x12n_document` directly, because `x12valid` exits with 1 even when a file passes and writes a `.997` file next to the input
+   - the drift check also fails on new files that were never committed, which `git diff` alone misses
 
 ### C. Domain model and builder
 
