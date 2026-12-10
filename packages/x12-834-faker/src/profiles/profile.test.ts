@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { addSubscriberAloneModel } from '../scenarios/add-subscriber-alone.ts';
+import { addSubscriberAloneModel } from '../sample-model.ts';
+import { addSubscriberAlone } from '../scenarios/add-subscriber-alone.ts';
 import { base } from './base.ts';
 import { hcaPebb } from './hca-pebb.ts';
 import {
@@ -134,10 +135,10 @@ describe('hcaPebb with ump', () => {
     });
   });
 
-  // Step 12 turns the step 8 fixture into a scenario built from these
-  // profiles. Every value matches it except INS08: the fixture has `FT`, and
-  // the guide says `AC` (HCA-4.12 #75).
-  it('matches the step 8 fixture except INS08', () => {
+  // The step 8 fixture predates the profiles. Every value in it matches them
+  // except INS08: the fixture has `FT`, and the guide says `AC`
+  // (HCA-4.12 #75), so the scenario pins `FT` as a scenario override.
+  it('matches the step 8 fixture except INS08, which the scenario pins', () => {
     const model = addSubscriberAloneModel;
     const member = model.members[0];
     expect({
@@ -152,6 +153,9 @@ describe('hcaPebb with ump', () => {
       employmentStatus: 'AC',
     }).toStrictEqual(resolved.values);
     expect(member?.employmentStatus).toBe('FT');
+    expect(addSubscriberAlone.profiles.overrides).toStrictEqual({
+      employmentStatus: 'FT',
+    });
     expect(ump.plans.map((p) => p.code)).toContain(member?.coverages[0]?.plan);
   });
 

@@ -91,11 +91,16 @@ The fixture from step 8 must stay byte-identical through this phase; the drift c
     - deliberate departures from the guide, noted in `hca-pebb.ts`: ISA05/07 stay `ZZ` (placeholders aren't tax IDs, #8/#10 say `30`), and the sponsor name stays a placeholder (#56 conflicts with the examples). UMP's plan code stays `EDIGAMI-UMP-CLASSIC`; the guide's is `U`
     - **For step 12:** `hcaPebb` sets INS08 to `AC` (#75), but the step 8 fixture has `FT`. Either the scenario overrides INS08 to `FT`, or step 12 changes the fixture on purpose. Every other resolved value matches the fixture; a test checks this
     - `reference/profiles.md` isn't generated yet; it can come with step 14's generator
-12. **Builder v1 and scenario registry:**
+12. **Builder v1 and scenario registry.** Done 2026-12-10:
     - `Transaction834Builder` with `addSubscriber()`, `addCoverage()` and `.build()`
     - `scenario({ id, description, tags }, b => …)`
     - the CLI loops over the registry
     - step 8's file becomes a scenario
+    - in `src/builder.ts`: `file({ asOf, time, reference, action })` sets the header; `addSubscriber(input, m => m.addCoverage(…))` fills INS01/02, and INS08 and REF\*1L come from the profiles unless the input gives them. Version 1 has no seeded defaults, so the scenario gives every other member field
+    - `addCoverage()` refuses a line the receiver doesn't offer and a plan it doesn't have under that line
+    - the scenario metadata also carries `profiles: { sender, receiver, overrides }`, so a truth file can record them (step 15). The registry is `src/scenarios/index.ts`; the fixture's file name is the scenario `id`
+    - INS08: the scenario pins `FT` as a scenario override, so the fixture keeps its bytes. Dropping the override changes the fixture to `AC` on purpose
+    - step 8's hand-written model moves to `src/sample-model.ts`. It is the oracle the builder must match exactly, and the renderer tests start from it
 13. **Seeded defaults and synthetic identity** (verify G2 first):
     - one random stream per field path
     - names with the `TEST` marker, 9xx SSNs, 555-01xx phone numbers, `example.com` emails

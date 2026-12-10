@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { plainDate } from './dates.ts';
 import type { Enrollment834 } from './model.ts';
-import { addSubscriberAloneModel } from './scenarios/add-subscriber-alone.ts';
+import { addSubscriberAloneModel } from './sample-model.ts';
 
 // Every optional field filled in, so the round trip covers all of them.
 const full: Enrollment834 = {
