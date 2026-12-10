@@ -47,3 +47,17 @@ In a household, each dependent coverage (HD03 and HD04) is one the subscriber al
 
 - Source: HCA-4.12 #193, #194, #197 (inferred)
 - Senders: all
+
+## `termination-reason-03-or-14`
+
+A terminated member (INS03 `024`) says whether the termination is involuntary (INS04 `03`) or voluntary (INS04 `14`).
+
+- Source: HCA-4.12 #71
+- Senders: `hcaPebb`
+
+## `termination-ends-coverage`
+
+A terminated member (INS03 `024`) has every coverage terminated (HD01 `024`), and a terminated coverage has an end date (`DTP*349`).
+
+- Source: HCA-4.12 #70, #190, #197 (inferred)
+- Senders: all

@@ -330,6 +330,75 @@ describe('dependent-shares-subscriber-plan', () => {
   });
 });
 
+describe('termination-reason-03-or-14', () => {
+  const r = byId('termination-reason-03-or-14');
+
+  it('applies to hcaPebb only', () => {
+    expect(r.senders).toEqual(['hcaPebb']);
+  });
+
+  it('passes an involuntary or voluntary termination', () => {
+    for (const reason of ['03', '14']) {
+      const model = withMember({
+        maintenanceType: '024',
+        maintenanceReason: reason,
+      });
+      expect(r.check(model)).toEqual([]);
+    }
+  });
+
+  it('ignores INS04 on a member who isn’t terminated', () => {
+    expect(r.check(withMember({ maintenanceReason: '28' }))).toEqual([]);
+  });
+
+  it('flags a termination with another reason', () => {
+    const model = withMember({
+      maintenanceType: '024',
+      maintenanceReason: '07',
+    });
+    expect(r.check(model)).toEqual([
+      "member[0] is terminated (INS03 '024'), but INS04 is '07', not '03' or '14'",
+    ]);
+  });
+});
+
+describe('termination-ends-coverage', () => {
+  const r = byId('termination-ends-coverage');
+  const end = plainDate(2026, 12, 31);
+
+  it('passes a terminated member whose coverage ends', () => {
+    const model = withMember(
+      { maintenanceType: '024', maintenanceReason: '14' },
+      { maintenanceType: '024', end },
+    );
+    expect(r.check(model)).toEqual([]);
+  });
+
+  it('passes an end date on a coverage that isn’t terminated', () => {
+    expect(r.check(withMember({}, { end }))).toEqual([]);
+  });
+
+  it('flags a terminated member with coverage that isn’t terminated', () => {
+    const model = withMember(
+      { maintenanceType: '024', maintenanceReason: '14' },
+      { end },
+    );
+    expect(r.check(model)).toEqual([
+      "member[0] is terminated (INS03 '024'), but coverage[0] HD01 is '021'",
+    ]);
+  });
+
+  it('flags a terminated coverage with no end date', () => {
+    const model = withMember(
+      { maintenanceType: '001', maintenanceReason: 'XN' },
+      { maintenanceType: '024' },
+    );
+    expect(r.check(model)).toEqual([
+      "member[0].coverage[0] is terminated (HD01 '024'), but has no end date (DTP*349)",
+    ]);
+  });
+});
+
 describe('Transaction834Builder runs the rules', () => {
   const file = {
     asOf: plainDate(2026, 12, 10),
@@ -367,6 +436,16 @@ describe('Transaction834Builder runs the rules', () => {
         (m) => m.addCoverage(health),
       );
     expect(() => b.build()).toThrow(/born-by-coverage-start/);
+  });
+
+  it('fails the build of a termination with no end date', () => {
+    const b = new Transaction834Builder({ sender: hcaPebb, receiver: ump })
+      .file({ ...file, action: '2' })
+      .addSubscriber(
+        { maintenanceType: '024', maintenanceReason: '14', benefitStatus: 'A' },
+        (m) => m.addCoverage({ ...health, maintenanceType: '024' }),
+      );
+    expect(() => b.build()).toThrow(/termination-ends-coverage/);
   });
 
   it('skips sender rules for another sender', () => {
