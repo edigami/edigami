@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "cross-check-audit-two-households",
+    "description": "Hand-written: the monthly full file for two households in different groups, one employee alone and one employee with a child, every member an audit record.",
+    "tags": [
+      "cross-check",
+      "audit",
+      "dependents",
+      "full-file"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "hcaPebb",
+    "receiver": "ump",
+    "overrides": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-HCA",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-UMP",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-HCA",
+      "groupReceiverCode": "EDIGAMI-UMP",
+      "sponsorName": "EDIGAMI TEST SPONSOR",
+      "sponsorIdQualifier": "FI",
+      "sponsorId": "EDIGAMI-HCA",
+      "payerName": "EDIGAMI TEST PAYER",
+      "payerIdQualifier": "FI",
+      "payerId": "EDIGAMI-UMP",
+      "groupNumber": "EDIGAMI-GROUP-1",
+      "employmentStatus": "AC"
+    }
+  },
+  "model": {
+    "asOf": {
+      "year": 2027,
+      "month": 4,
+      "day": 30
+    },
+    "time": "2300",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-HCA",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-UMP",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-HCA",
+      "groupReceiverCode": "EDIGAMI-UMP"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-CC-0004",
+      "action": "4"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-HCA"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-UMP"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "030",
+        "maintenanceReason": "XN",
+        "benefitStatus": "A",
+        "employmentStatus": "AC",
+        "subscriberId": "987654326",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTSOUND",
+          "first": "TESTROBIN"
+        },
+        "ssn": "987654326",
+        "address": {
+          "lines": [
+            "7 TEST CT"
+          ],
+          "city": "BELLINGHAM",
+          "state": "WA",
+          "zip": "98225"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1966,
+            "month": 11,
+            "day": 30
+          },
+          "gender": "F"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "030",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-UMP-CLASSIC",
+            "coverageLevel": "EMP",
+            "start": {
+              "year": 2024,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      },
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "030",
+        "maintenanceReason": "XN",
+        "benefitStatus": "A",
+        "employmentStatus": "AC",
+        "subscriberId": "987654327",
+        "groupNumber": "EDIGAMI-GROUP-2",
+        "name": {
+          "last": "TESTCOVE",
+          "first": "TESTMORGAN",
+          "middle": "E"
+        },
+        "ssn": "987654327",
+        "address": {
+          "lines": [
+            "4100 TEST BLVD"
+          ],
+          "city": "YAKIMA",
+          "state": "WA",
+          "zip": "98901"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1990,
+            "month": 2,
+            "day": 18
+          },
+          "gender": "M"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "030",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-UMP-CLASSIC",
+            "coverageLevel": "ECH",
+            "start": {
+              "year": 2025,
+              "month": 7,
+              "day": 1
+            }
+          }
+        ]
+      },
+      {
+        "subscriber": false,
+        "relationship": "19",
+        "maintenanceType": "030",
+        "maintenanceReason": "XN",
+        "benefitStatus": "A",
+        "subscriberId": "987654327",
+        "groupNumber": "EDIGAMI-GROUP-2",
+        "name": {
+          "last": "TESTCOVE",
+          "first": "TESTRILEY"
+        },
+        "ssn": "987654328",
+        "address": {
+          "lines": [
+            "4100 TEST BLVD"
+          ],
+          "city": "YAKIMA",
+          "state": "WA",
+          "zip": "98901"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 2020,
+            "month": 6,
+            "day": 5
+          },
+          "gender": "M"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "030",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-UMP-CLASSIC",
+            "coverageLevel": "ECH",
+            "start": {
+              "year": 2025,
+              "month": 7,
+              "day": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

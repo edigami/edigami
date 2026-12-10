@@ -13,7 +13,7 @@ Test input files shared by every package. [RFC 00001](../docs/rfc/00001-fixtures
   - sender, receiver, carrier and group IDs start with `EDIGAMI` or `TEST`, never a real trading partner's ID or tax ID
   - real public reference data (WA cities, ZIP and county codes) is fine; street addresses stay fake
   - dates are fixed by each scenario's `asOf`, never today's date
-- **Every file is listed** in the `SOURCES.md` of its folder, with its scenario and where it came from. A file that isn't listed doesn't belong here. `pnpm fixtures` writes each `SOURCES.md`, and a faker test fails if any file here other than this README isn't one that `pnpm fixtures` writes.
+- **Every file is listed** in the `SOURCES.md` of its folder, with its scenario and where it came from. A file that isn't listed doesn't belong here. `pnpm fixtures` writes each `SOURCES.md`, and a faker test fails if any file here other than this README isn't one that `pnpm fixtures` writes or a hand-written cross-check file.
 
 ## Generated files
 
@@ -24,6 +24,12 @@ pnpm fixtures
 ```
 
 and commit the result. CI regenerates them and fails if `fixtures/` changes.
+
+## Hand-written files
+
+The `cross-check-*.x12` files in `x12/834/005010X220A1/valid/` were written by hand from the HCA companion guide, without the faker ([RFC 00002](../docs/rfc/00002-x12-834-faker.md), decision 10C). They catch mistakes in the faker itself. For each one, `packages/x12-834-faker/src/cross-checks/` builds the same case with every field pinned, and a test fails unless the faker writes the same bytes. `pnpm fixtures` writes their `.truth.json` sidecars and `SOURCES.md` rows, never the `.x12` files.
+
+When the test fails, read both against the guide and fix whichever is wrong. If the file is wrong, change it by hand along with its scenario. Never copy the faker's output into it.
 
 ## Validation
 

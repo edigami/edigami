@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { fixtures } from './fixtures.ts';
+import { fixtures, handWrittenPaths } from './fixtures.ts';
 import { referenceDocs } from './reference.ts';
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
@@ -19,13 +19,25 @@ describe('fixtures', () => {
 
   it('gives every .x12 file in valid/ a .truth.json, and nothing else', () => {
     const paths = fixtures().map((f) => f.path);
-    const x12 = paths.filter((p) => p.endsWith('.x12'));
+    // The hand-written files get a truth sidecar too, written by the faker.
+    const x12 = [...paths, ...handWrittenPaths()].filter((p) =>
+      p.endsWith('.x12'),
+    );
     const truth = paths.filter((p) => p.endsWith('.truth.json'));
-    expect(truth).toEqual(
+    expect([...truth].sort()).toEqual(
       x12
         .filter((p) => p.includes('/valid/'))
-        .map((p) => p.replace(/\.x12$/, '.truth.json')),
+        .map((p) => p.replace(/\.x12$/, '.truth.json'))
+        .sort(),
     );
+  });
+
+  it('never writes a hand-written file', () => {
+    const paths = new Set(fixtures().map((f) => f.path));
+    expect(handWrittenPaths().length).toBeGreaterThanOrEqual(3);
+    for (const path of handWrittenPaths()) {
+      expect(paths.has(path), path).toBe(false);
+    }
   });
 
   it('gives every .x12 file in invalid/ a .error.json, and nothing else', () => {
@@ -41,10 +53,14 @@ describe('fixtures', () => {
   });
 
   // RFC 00001: a file that isn't listed in SOURCES.md doesn't belong in
-  // fixtures/. Every listed file is one `pnpm fixtures` writes, so this also
-  // catches a stale file left behind by a renamed scenario.
+  // fixtures/. Every listed file is one `pnpm fixtures` writes or a
+  // hand-written cross-check file, so this also catches a stale file left
+  // behind by a renamed scenario.
   it('has no file under fixtures/ that `pnpm fixtures` does not write', () => {
-    const written = new Set(fixtures().map((f) => f.path));
+    const written = new Set([
+      ...fixtures().map((f) => f.path),
+      ...handWrittenPaths(),
+    ]);
     const onDisk = readdirSync(`${repoRoot}fixtures`, { recursive: true })
       .map((p) => `fixtures/${String(p).replaceAll('\\', '/')}`)
       .filter((p) => statSync(`${repoRoot}${p}`).isFile())
