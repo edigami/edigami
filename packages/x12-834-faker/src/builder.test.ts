@@ -1,0 +1,209 @@
+import { describe, expect, it } from 'vitest';
+import { Transaction834Builder } from './builder.ts';
+import { plainDate } from './dates.ts';
+import type { Coverage } from './model.ts';
+import { hcaPebb } from './profiles/hca-pebb.ts';
+import type { ReceiverProfile, SenderProfile } from './profiles/profile.ts';
+import { ump } from './profiles/ump.ts';
+import { addSubscriberAloneModel } from './sample-model.ts';
+import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
+
+const file = {
+  asOf: plainDate(2026, 12, 10),
+  time: '0930',
+  reference: 'EDIGAMI-0001',
+  action: '2',
+} as const;
+
+const person = {
+  maintenanceType: '021',
+  maintenanceReason: '28',
+  benefitStatus: 'A',
+  subscriberId: '900010002',
+  name: { last: 'TESTNAME', first: 'TESTBETA' },
+  demographics: { birthDate: plainDate(1985, 6, 1), gender: 'M' },
+} as const;
+
+const health: Coverage = {
+  maintenanceType: '021',
+  insuranceLine: 'HLT',
+  plan: 'EDIGAMI-UMP-CLASSIC',
+  coverageLevel: 'EMP',
+  start: plainDate(2027, 1, 1),
+};
+
+// A test-only carrier with two lines, to check that a plan must match its line.
+const twoLines: ReceiverProfile<'hcaPebb'> = {
+  ...ump,
+  name: 'twoLines',
+  lines: { value: ['HLT', 'DEN'], source: 'test' },
+  plans: [
+    ...ump.plans,
+    { code: 'EDIGAMI-DEN-1', line: 'DEN', name: 'Dental', source: 'test' },
+  ],
+};
+
+function builder(): Transaction834Builder<'hcaPebb'> {
+  return new Transaction834Builder({ sender: hcaPebb, receiver: ump });
+}
+
+describe('Transaction834Builder', () => {
+  it('builds "add a subscriber alone" exactly as step 8 wrote it by hand', () => {
+    expect(addSubscriberAlone.build()).toStrictEqual(addSubscriberAloneModel);
+  });
+
+  it('fills the envelope, sponsor, payer, REF*1L and INS08 from the profiles', () => {
+    const model = builder()
+      .file(file)
+      .addSubscriber(person, (m) => m.addCoverage(health))
+      .build();
+    expect(model.interchange).toStrictEqual({
+      senderQualifier: 'ZZ',
+      senderId: 'EDIGAMI-HCA',
+      receiverQualifier: 'ZZ',
+      receiverId: 'EDIGAMI-UMP',
+      usage: 'T',
+      groupSenderCode: 'EDIGAMI-HCA',
+      groupReceiverCode: 'EDIGAMI-UMP',
+    });
+    expect(model.sponsor.id).toBe('EDIGAMI-HCA');
+    expect(model.payer.id).toBe('EDIGAMI-UMP');
+    expect(model.members[0]).toMatchObject({
+      subscriber: true,
+      relationship: '18',
+      groupNumber: 'EDIGAMI-GROUP-1',
+      employmentStatus: 'AC',
+    });
+  });
+
+  it('lets a scenario override beat the profiles', () => {
+    const b = new Transaction834Builder({
+      sender: hcaPebb,
+      receiver: ump,
+      overrides: { usage: 'P', employmentStatus: 'FT' },
+    });
+    const model = b
+      .file(file)
+      .addSubscriber(person, (m) => m.addCoverage(health))
+      .build();
+    expect(model.interchange.usage).toBe('P');
+    expect(model.members[0]?.employmentStatus).toBe('FT');
+    expect(b.profile.provenance.usage.layer).toBe('scenario');
+  });
+
+  it('lets a subscriber set its own INS08 and REF*1L', () => {
+    const model = builder()
+      .file(file)
+      .addSubscriber({
+        ...person,
+        employmentStatus: 'PT',
+        groupNumber: 'EDIGAMI-GROUP-2',
+      })
+      .build();
+    expect(model.members[0]?.employmentStatus).toBe('PT');
+    expect(model.members[0]?.groupNumber).toBe('EDIGAMI-GROUP-2');
+  });
+
+  it('keeps members and coverages in the order they were added', () => {
+    const later = { ...health, start: plainDate(2027, 2, 1) };
+    const model = builder()
+      .file(file)
+      .addSubscriber(person, (m) => m.addCoverage(health).addCoverage(later))
+      .addSubscriber({ ...person, subscriberId: '900010003' })
+      .build();
+    expect(model.members.map((m) => m.subscriberId)).toEqual([
+      '900010002',
+      '900010003',
+    ]);
+    expect(model.members[0]?.coverages.map((c) => c.start.month)).toEqual([
+      1, 2,
+    ]);
+    expect(model.members[1]?.coverages).toEqual([]);
+  });
+
+  it('leaves out optional fields that are not given', () => {
+    const member = builder().file(file).addSubscriber(person).build()
+      .members[0];
+    expect(member).not.toHaveProperty('ssn');
+    expect(member).not.toHaveProperty('address');
+  });
+
+  it('builds a model that survives a JSON round trip', () => {
+    const model = builder()
+      .file(file)
+      .addSubscriber(person, (m) =>
+        m.addCoverage({ ...health, end: plainDate(2027, 12, 31) }),
+      )
+      .build();
+    expect(JSON.parse(JSON.stringify(model))).toStrictEqual(model);
+  });
+
+  it('returns new objects from each build()', () => {
+    const b = builder()
+      .file(file)
+      .addSubscriber(person, (m) => m.addCoverage(health));
+    const first = b.build();
+    const second = b.build();
+    expect(second).toStrictEqual(first);
+    expect(second.members).not.toBe(first.members);
+    expect(second.members[0]?.coverages).not.toBe(first.members[0]?.coverages);
+  });
+
+  it('refuses a line of business the receiver does not offer', () => {
+    expect(() =>
+      builder().addSubscriber(person, (m) =>
+        m.addCoverage({ ...health, insuranceLine: 'DEN' }),
+      ),
+    ).toThrow("receiver 'ump' doesn't offer DEN (it offers HLT)");
+  });
+
+  it('refuses a plan the receiver does not have', () => {
+    expect(() =>
+      builder().addSubscriber(person, (m) =>
+        m.addCoverage({ ...health, plan: 'EDIGAMI-NOPE' }),
+      ),
+    ).toThrow("receiver 'ump' has no HLT plan 'EDIGAMI-NOPE'");
+  });
+
+  it('refuses a plan under the wrong line of business', () => {
+    const b = new Transaction834Builder({
+      sender: hcaPebb,
+      receiver: twoLines,
+    });
+    expect(() =>
+      b.addSubscriber(person, (m) =>
+        m.addCoverage({ ...health, insuranceLine: 'DEN' }),
+      ),
+    ).toThrow("receiver 'twoLines' has no DEN plan 'EDIGAMI-UMP-CLASSIC'");
+  });
+
+  it('needs file() before build()', () => {
+    expect(() => builder().addSubscriber(person).build()).toThrow(
+      'call file() before build()',
+    );
+  });
+
+  it('needs at least one member', () => {
+    expect(() => builder().file(file).build()).toThrow(
+      'an 834 needs at least one member',
+    );
+  });
+
+  it('refuses a receiver of another sender, at run time and compile time', () => {
+    const other: SenderProfile = { ...hcaPebb, name: 'other' };
+    expect(
+      () =>
+        new Transaction834Builder({
+          sender: other,
+          receiver: ump as ReceiverProfile,
+        }),
+    ).toThrow(
+      "receiver profile 'ump' belongs to sender 'hcaPebb', not 'other'",
+    );
+    const typed = other as SenderProfile<'other'>;
+    expect(
+      // @ts-expect-error: `ump` is typed to `hcaPebb`, not `other`.
+      () => new Transaction834Builder({ sender: typed, receiver: ump }),
+    ).toThrow();
+  });
+});

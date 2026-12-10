@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { plainDate } from './dates.ts';
 import type { Enrollment834, Member } from './model.ts';
 import { render834, render834Body } from './render.ts';
-import { addSubscriberAloneModel } from './scenarios/add-subscriber-alone.ts';
+import { addSubscriberAloneModel } from './sample-model.ts';
 import { defaultDelimiters, oneLine } from './segment.ts';
 import { serialize } from './serialize.ts';
 

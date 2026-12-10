@@ -2,6 +2,13 @@
 // (docs/rfc/00002-x12-834-faker.md). The public API lands step by step, as
 // docs/plans/x12-834-faker-thin-slice.md describes.
 export {
+  type BuilderProfiles,
+  type FileInput,
+  MemberBuilder,
+  type SubscriberInput,
+  Transaction834Builder,
+} from './builder.ts';
+export {
   addDays,
   addMonths,
   compare,
@@ -52,6 +59,8 @@ export {
 export { ump } from './profiles/ump.ts';
 export { implementation834, render834, render834Body } from './render.ts';
 export { fnv1a32, mulberry32, type Rng, rng } from './rng.ts';
+export { type Scenario, type ScenarioMeta, scenario } from './scenario.ts';
+export { scenarios } from './scenarios/index.ts';
 export {
   type Delimiters,
   defaultDelimiters,

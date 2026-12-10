@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import { hcaPebb } from './profiles/hca-pebb.ts';
+import { ump } from './profiles/ump.ts';
+import { scenario } from './scenario.ts';
+import { scenarios } from './scenarios/index.ts';
+
+describe('scenario', () => {
+  const meta = {
+    id: 'test-scenario',
+    description: 'A test.',
+    tags: ['test'],
+    profiles: { sender: hcaPebb, receiver: ump },
+  };
+
+  it('keeps its metadata', () => {
+    const s = scenario(meta, () => undefined);
+    expect(s).toMatchObject(meta);
+  });
+
+  it('builds on a fresh builder each time', () => {
+    let calls = 0;
+    const s = scenario(meta, (b) => {
+      calls += 1;
+      b.file({
+        asOf: { year: 2026, month: 12, day: 10 },
+        time: '0930',
+        reference: 'EDIGAMI-0001',
+        action: '2',
+      }).addSubscriber({
+        maintenanceType: '021',
+        maintenanceReason: '28',
+        benefitStatus: 'A',
+        subscriberId: '900010002',
+        name: { last: 'TESTNAME', first: 'TESTBETA' },
+        demographics: {
+          birthDate: { year: 1985, month: 6, day: 1 },
+          gender: 'M',
+        },
+      });
+    });
+    // A reused builder would hold two members after the second build.
+    expect(s.build().members).toHaveLength(1);
+    expect(s.build().members).toHaveLength(1);
+    expect(calls).toBe(2);
+  });
+
+  it.each(['Add', 'add_subscriber', 'add--x', '-add', ''])(
+    'refuses the id %j',
+    (id) => {
+      expect(() => scenario({ ...meta, id }, () => undefined)).toThrow(
+        "isn't kebab case",
+      );
+    },
+  );
+});
+
+describe('the registry', () => {
+  it('has each id once', () => {
+    const ids = scenarios.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('describes and tags every scenario', () => {
+    for (const s of scenarios) {
+      expect(s.description, s.id).not.toBe('');
+      expect(s.tags.length, s.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('builds every scenario', () => {
+    for (const s of scenarios) {
+      expect(s.build().members.length, s.id).toBeGreaterThan(0);
+    }
+  });
+});
