@@ -26,11 +26,30 @@ export type {
   Demographics,
   Enrollment834,
   Header,
+  InsuranceLine,
   Interchange,
   Member,
   Party,
   PersonName,
 } from './model.ts';
+export { base } from './profiles/base.ts';
+export { hcaPebb } from './profiles/hca-pebb.ts';
+export {
+  type BaseProfile,
+  type Cited,
+  type CitedValues,
+  type Layer,
+  type Plan,
+  type ProfileKey,
+  type ProfileLayers,
+  type ProfileValues,
+  type Provenance,
+  type ReceiverProfile,
+  type ResolvedProfile,
+  resolveProfile,
+  type SenderProfile,
+} from './profiles/profile.ts';
+export { ump } from './profiles/ump.ts';
 export { implementation834, render834, render834Body } from './render.ts';
 export { fnv1a32, mulberry32, type Rng, rng } from './rng.ts';
 export {
