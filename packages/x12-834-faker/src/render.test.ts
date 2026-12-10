@@ -1,0 +1,131 @@
+import { describe, expect, it } from 'vitest';
+import { plainDate } from './dates.ts';
+import type { Enrollment834, Member } from './model.ts';
+import { render834, render834Body } from './render.ts';
+import { addSubscriberAloneModel } from './scenarios/add-subscriber-alone.ts';
+import { defaultDelimiters, oneLine } from './segment.ts';
+import { serialize } from './serialize.ts';
+
+const base = addSubscriberAloneModel;
+const subscriber = base.members[0] as Member;
+
+/** The body as text, one segment per line, to keep expectations readable. */
+function body(model: Enrollment834): string[] {
+  return serialize(render834Body(model), defaultDelimiters, oneLine)
+    .split('~')
+    .filter((s) => s !== '');
+}
+
+function withMember(member: Member): Enrollment834 {
+  return { ...base, members: [member] };
+}
+
+describe('render834Body', () => {
+  it('maps every field of the base model', () => {
+    expect(body(base)).toEqual([
+      'BGN*00*EDIGAMI-0001*20261210*0930****2',
+      'N1*P5*EDIGAMI TEST SPONSOR*FI*EDIGAMI-HCA',
+      'N1*IN*EDIGAMI TEST PAYER*FI*EDIGAMI-UMP',
+      'INS*Y*18*021*28*A***FT',
+      'REF*0F*900010001',
+      'REF*1L*EDIGAMI-GROUP-1',
+      'NM1*IL*1*TESTNAME*TESTALPHA****34*900010001',
+      'N3*100 TEST ST',
+      'N4*OLYMPIA*WA*98501',
+      'DMG*D8*19800115*F',
+      'HD*021**HLT*EDIGAMI-UMP-CLASSIC*EMP',
+      'DTP*348*D8*20270101',
+    ]);
+  });
+
+  it('leaves out the segments and elements of missing optional fields', () => {
+    const {
+      employmentStatus: _e,
+      groupNumber: _g,
+      ssn: _s,
+      address: _a,
+      ...rest
+    } = subscriber;
+    expect(body(withMember({ ...rest, subscriber: false }))).toEqual([
+      'BGN*00*EDIGAMI-0001*20261210*0930****2',
+      'N1*P5*EDIGAMI TEST SPONSOR*FI*EDIGAMI-HCA',
+      'N1*IN*EDIGAMI TEST PAYER*FI*EDIGAMI-UMP',
+      'INS*N*18*021*28*A',
+      'REF*0F*900010001',
+      'NM1*IL*1*TESTNAME*TESTALPHA',
+      'DMG*D8*19800115*F',
+      'HD*021**HLT*EDIGAMI-UMP-CLASSIC*EMP',
+      'DTP*348*D8*20270101',
+    ]);
+  });
+
+  it('writes the middle name, a second address line and the end date', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        name: { ...subscriber.name, middle: 'Q' },
+        address: {
+          lines: ['100 TEST ST', 'APT 1'],
+          city: 'OLYMPIA',
+          state: 'WA',
+          zip: '98501',
+        },
+        coverages: subscriber.coverages.map((c) => ({
+          ...c,
+          end: plainDate(2027, 12, 31),
+        })),
+      }),
+    );
+    expect(lines).toContain('NM1*IL*1*TESTNAME*TESTALPHA*Q***34*900010001');
+    expect(lines).toContain('N3*100 TEST ST*APT 1');
+    expect(lines.slice(-3)).toEqual([
+      'HD*021**HLT*EDIGAMI-UMP-CLASSIC*EMP',
+      'DTP*348*D8*20270101',
+      'DTP*349*D8*20271231',
+    ]);
+  });
+
+  it('writes members and coverages in model order', () => {
+    const dental = {
+      ...(subscriber.coverages[0] as Member['coverages'][number]),
+      insuranceLine: 'DEN' as const,
+      plan: 'EDIGAMI-DEN',
+    };
+    const second: Member = {
+      ...subscriber,
+      name: { last: 'TESTNAME', first: 'TESTBETA' },
+    };
+    const lines = body({
+      ...base,
+      members: [
+        { ...subscriber, coverages: [...subscriber.coverages, dental] },
+        second,
+      ],
+    });
+    expect(lines.filter((l) => /^(INS|NM1|HD)\*/.test(l))).toEqual([
+      'INS*Y*18*021*28*A***FT',
+      'NM1*IL*1*TESTNAME*TESTALPHA****34*900010001',
+      'HD*021**HLT*EDIGAMI-UMP-CLASSIC*EMP',
+      'HD*021**DEN*EDIGAMI-DEN*EMP',
+      'INS*Y*18*021*28*A***FT',
+      'NM1*IL*1*TESTNAME*TESTBETA****34*900010001',
+      'HD*021**HLT*EDIGAMI-UMP-CLASSIC*EMP',
+    ]);
+  });
+});
+
+describe('render834', () => {
+  it('wraps the body in one BE group with ST03 005010X220A1', () => {
+    const segments = render834(base);
+    const ids = segments.map((s) => s.id);
+    expect(ids.slice(0, 3)).toEqual(['ISA', 'GS', 'ST']);
+    expect(ids.slice(-3)).toEqual(['SE', 'GE', 'IEA']);
+    expect(segments[1]?.elements.slice(0, 3)).toEqual([
+      'BE',
+      'EDIGAMI-HCA',
+      'EDIGAMI-UMP',
+    ]);
+    expect(segments[2]?.elements).toEqual(['834', '0001', '005010X220A1']);
+    expect(segments.slice(3, -3)).toEqual(render834Body(base));
+  });
+});

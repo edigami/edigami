@@ -20,6 +20,18 @@ export {
   renderEnvelope,
   type TransactionSet,
 } from './envelope.ts';
+export type {
+  Address,
+  Coverage,
+  Demographics,
+  Enrollment834,
+  Header,
+  Interchange,
+  Member,
+  Party,
+  PersonName,
+} from './model.ts';
+export { implementation834, render834, render834Body } from './render.ts';
 export { fnv1a32, mulberry32, type Rng, rng } from './rng.ts';
 export {
   type Delimiters,

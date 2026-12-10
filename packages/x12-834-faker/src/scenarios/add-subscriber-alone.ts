@@ -1,84 +1,84 @@
 // "Add a subscriber alone" (RFC 00002, decision 8): one employee enrolls in a
 // health plan with no dependents, in a changes-only file (BGN08 = 2).
 //
-// The segments are hard-coded because the domain model and builder don't
-// exist yet. When they do, this file becomes a registered scenario, and the
-// fixture it writes must stay byte-identical. Every value is synthetic,
-// written for edigami: placeholder IDs, a TEST-marked name, an SSN from the
-// 900-999 area, a fake street.
-import { firstOfNextMonth, formatCcyymmdd, plainDate } from '../dates.ts';
-import { renderEnvelope } from '../envelope.ts';
+// The model is written out in full because the builder doesn't exist yet.
+// When it does, this file becomes a registered scenario, and the fixture it
+// writes must stay byte-identical. Every value is synthetic, written for
+// edigami: placeholder IDs, a TEST-marked name, an SSN from the 900-999 area,
+// a fake street.
+import { firstOfNextMonth, parseCcyymmdd, plainDate } from '../dates.ts';
 import type { Fixture } from '../fixture.ts';
-import { defaultDelimiters, linePerSegment, type Segment } from '../segment.ts';
+import type { Enrollment834 } from '../model.ts';
+import { render834 } from '../render.ts';
+import { defaultDelimiters, linePerSegment } from '../segment.ts';
 import { serialize } from '../serialize.ts';
 
 const asOf = plainDate(2026, 12, 10);
-const time = '0930';
-const coverageStart = formatCcyymmdd(firstOfNextMonth(asOf));
 const ssn = '900010001';
 
-const body: readonly Segment[] = [
-  // BGN01 00 original, BGN02 reference, BGN03/04 from asOf, BGN08 2 changes.
-  {
-    id: 'BGN',
-    elements: [
-      '00',
-      'EDIGAMI-0001',
-      formatCcyymmdd(asOf),
-      time,
-      '',
-      '',
-      '',
-      '2',
-    ],
+/** The model for "add a subscriber alone". */
+export const addSubscriberAloneModel: Enrollment834 = {
+  asOf,
+  time: '0930',
+  interchange: {
+    senderQualifier: 'ZZ',
+    senderId: 'EDIGAMI-HCA',
+    receiverQualifier: 'ZZ',
+    receiverId: 'EDIGAMI-UMP',
+    usage: 'T',
+    groupSenderCode: 'EDIGAMI-HCA',
+    groupReceiverCode: 'EDIGAMI-UMP',
   },
-  // 1000A sponsor and 1000B payer.
-  { id: 'N1', elements: ['P5', 'EDIGAMI TEST SPONSOR', 'FI', 'EDIGAMI-HCA'] },
-  { id: 'N1', elements: ['IN', 'EDIGAMI TEST PAYER', 'FI', 'EDIGAMI-UMP'] },
-  // 2000: subscriber (Y), self (18), addition (021), initial enrollment (28),
-  // active (A), full-time (FT).
-  { id: 'INS', elements: ['Y', '18', '021', '28', 'A', '', '', 'FT'] },
-  { id: 'REF', elements: ['0F', ssn] },
-  { id: 'REF', elements: ['1L', 'EDIGAMI-GROUP-1'] },
-  // 2100A: the member's name, address and demographics.
-  {
-    id: 'NM1',
-    elements: ['IL', '1', 'TESTNAME', 'TESTALPHA', '', '', '', '34', ssn],
+  header: { purpose: '00', reference: 'EDIGAMI-0001', action: '2' },
+  sponsor: {
+    name: 'EDIGAMI TEST SPONSOR',
+    idQualifier: 'FI',
+    id: 'EDIGAMI-HCA',
   },
-  { id: 'N3', elements: ['100 TEST ST'] },
-  { id: 'N4', elements: ['OLYMPIA', 'WA', '98501'] },
-  { id: 'DMG', elements: ['D8', '19800115', 'F'] },
-  // 2300: health coverage, employee only, starting the first of next month.
-  { id: 'HD', elements: ['021', '', 'HLT', 'EDIGAMI-UMP-CLASSIC', 'EMP'] },
-  { id: 'DTP', elements: ['348', 'D8', coverageStart] },
-];
+  payer: { name: 'EDIGAMI TEST PAYER', idQualifier: 'FI', id: 'EDIGAMI-UMP' },
+  members: [
+    {
+      // Subscriber, self, addition (021), initial enrollment (28), active,
+      // full-time.
+      subscriber: true,
+      relationship: '18',
+      maintenanceType: '021',
+      maintenanceReason: '28',
+      benefitStatus: 'A',
+      employmentStatus: 'FT',
+      subscriberId: ssn,
+      groupNumber: 'EDIGAMI-GROUP-1',
+      name: { last: 'TESTNAME', first: 'TESTALPHA' },
+      ssn,
+      address: {
+        lines: ['100 TEST ST'],
+        city: 'OLYMPIA',
+        state: 'WA',
+        zip: '98501',
+      },
+      demographics: { birthDate: parseCcyymmdd('19800115'), gender: 'F' },
+      // Health, employee only, starting the first of next month.
+      coverages: [
+        {
+          maintenanceType: '021',
+          insuranceLine: 'HLT',
+          plan: 'EDIGAMI-UMP-CLASSIC',
+          coverageLevel: 'EMP',
+          start: firstOfNextMonth(asOf),
+        },
+      ],
+    },
+  ],
+};
 
 /** The fixture file for "add a subscriber alone". */
 export function addSubscriberAlone(): Fixture {
-  const segments = renderEnvelope({
-    interchange: {
-      senderQualifier: 'ZZ',
-      senderId: 'EDIGAMI-HCA',
-      receiverQualifier: 'ZZ',
-      receiverId: 'EDIGAMI-UMP',
-      usage: 'T',
-    },
-    asOf,
-    time,
-    groups: [
-      {
-        functionalId: 'BE',
-        senderCode: 'EDIGAMI-HCA',
-        receiverCode: 'EDIGAMI-UMP',
-        transactionSets: [
-          { code: '834', implementation: '005010X220A1', segments: body },
-        ],
-      },
-    ],
-    delimiters: defaultDelimiters,
-  });
   return {
     path: 'fixtures/x12/834/005010X220A1/valid/add-subscriber-alone.x12',
-    content: serialize(segments, defaultDelimiters, linePerSegment),
+    content: serialize(
+      render834(addSubscriberAloneModel),
+      defaultDelimiters,
+      linePerSegment,
+    ),
   };
 }
