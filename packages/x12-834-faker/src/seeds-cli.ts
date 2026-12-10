@@ -1,19 +1,19 @@
 // `pnpm fixtures:seeds <folder> [--from N] [--count N]`: writes every
 // scenario built with `count` seeds from `from` (default 1 and
-// `prSeedCount`) to `<folder>/valid/`, for one pyx12 batch
+// `propertySeedCount`) to `<folder>/valid/`, for one pyx12 batch
 // (`pnpm fixtures:check <folder>`). The folder is for a test run, never
 // fixtures/: these files aren't committed. Refuses a `valid/` folder that
 // already holds files, so a batch never mixes in an older run.
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { prSeedCount, seededFixtures } from './seeds.ts';
+import { propertySeedCount, seededFixtures } from './seeds.ts';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     from: { type: 'string', default: '1' },
-    count: { type: 'string', default: String(prSeedCount) },
+    count: { type: 'string', default: String(propertySeedCount) },
   },
 });
 
