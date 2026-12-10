@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { addSubscriberAloneModel } from '../sample-model.ts';
 import { addSubscriberAlone } from '../scenarios/add-subscriber-alone.ts';
 import { base } from './base.ts';
+import { deltaCare } from './delta-care.ts';
+import { eyeMed } from './eye-med.ts';
 import { hcaPebb } from './hca-pebb.ts';
+import { receivers } from './index.ts';
 import {
   type ProfileKey,
   type ReceiverProfile,
@@ -159,26 +162,67 @@ describe('hcaPebb with ump', () => {
     expect(ump.plans.map((p) => p.code)).toContain(member?.coverages[0]?.plan);
   });
 
-  it('cites the HCA guide for every sender and receiver value', () => {
-    for (const profile of [hcaPebb, ump]) {
-      for (const cited of Object.values(profile.values)) {
-        expect(cited.source).toMatch(/^HCA-4\.12 #\d+/);
-      }
-    }
-    expect(ump.lines.source).toMatch(/^HCA-4\.12 /);
-    for (const plan of ump.plans) {
-      expect(plan.source).toMatch(/^HCA-4\.12 /);
-    }
-  });
-
   it('declares ump as health only', () => {
     expect(ump.lines.value).toEqual(['HLT']);
     expect(ump.plans.every((p) => p.line === 'HLT')).toBe(true);
   });
 });
 
+describe('the hcaPebb carriers', () => {
+  it('registers one carrier per line of business for the thin slice', () => {
+    expect(receivers).toStrictEqual([ump, deltaCare, eyeMed]);
+    expect(receivers.map((r) => r.lines.value)).toStrictEqual([
+      ['HLT'],
+      ['DEN'],
+      ['VIS'],
+    ]);
+  });
+
+  it.each(receivers.map((r) => [r.name, r] as const))(
+    '%s belongs to hcaPebb and offers plans only in its lines',
+    (_, r) => {
+      expect(r.sender).toBe('hcaPebb');
+      expect(r.plans.length).toBeGreaterThan(0);
+      for (const plan of r.plans) {
+        expect(r.lines.value).toContain(plan.line);
+      }
+    },
+  );
+
+  it.each(receivers.map((r) => [r.name, r] as const))(
+    '%s resolves its own IDs on top of hcaPebb',
+    (_, r) => {
+      const resolved = resolveProfile({
+        base,
+        sender: hcaPebb as SenderProfile,
+        receiver: r,
+      });
+      const id = r.values.receiverId?.value;
+      expect(id).toMatch(/^EDIGAMI-/);
+      expect(resolved.values.receiverId).toBe(id);
+      expect(resolved.values.groupReceiverCode).toBe(id);
+      expect(resolved.values.payerId).toBe(id);
+      expect(resolved.values.senderId).toBe('EDIGAMI-HCA');
+    },
+  );
+
+  it('cites the HCA guide for every sender and receiver value', () => {
+    for (const profile of [hcaPebb, ...receivers]) {
+      for (const cited of Object.values(profile.values)) {
+        expect(cited.source).toMatch(/^HCA-4\.12 #\d+/);
+      }
+    }
+    for (const r of receivers) {
+      expect(r.lines.source).toMatch(/^HCA-4\.12 /);
+      for (const plan of r.plans) {
+        expect(plan.source).toMatch(/^HCA-4\.12 /);
+      }
+    }
+  });
+});
+
 describe('every profile', () => {
-  const profiles = [base, hcaPebb, ump];
+  const profiles = [base, hcaPebb, ...receivers];
   const idKeys: readonly ProfileKey[] = [
     'senderId',
     'receiverId',
@@ -198,8 +242,30 @@ describe('every profile', () => {
         }
       }
     }
-    for (const plan of ump.plans) {
+    for (const plan of receivers.flatMap((r) => r.plans)) {
       expect(plan.code).toMatch(/^EDIGAMI-/);
+    }
+  });
+
+  // ISA05-08 are fixed width; GS02-03 hold 2 to 15 characters.
+  it('fits every envelope ID in its X12 element', () => {
+    const widths: Partial<Record<ProfileKey, readonly [number, number]>> = {
+      senderQualifier: [2, 2],
+      senderId: [1, 15],
+      receiverQualifier: [2, 2],
+      receiverId: [1, 15],
+      groupSenderCode: [2, 15],
+      groupReceiverCode: [2, 15],
+    };
+    for (const profile of profiles) {
+      for (const [key, [min, max]] of Object.entries(widths)) {
+        const cited = profile.values[key as ProfileKey];
+        if (cited !== undefined) {
+          const length = String(cited.value).length;
+          expect(length, `${profile.name}.${key}`).toBeGreaterThanOrEqual(min);
+          expect(length, `${profile.name}.${key}`).toBeLessThanOrEqual(max);
+        }
+      }
     }
   });
 

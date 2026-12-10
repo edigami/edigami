@@ -5,6 +5,7 @@
 // can record them (decision 9).
 import { type BuilderProfiles, Transaction834Builder } from './builder.ts';
 import type { Enrollment834 } from './model.ts';
+import type { ReceiverProfile } from './profiles/profile.ts';
 
 /** What a scenario is, before it is built. */
 export interface ScenarioMeta<Sender extends string = string> {
@@ -16,6 +17,12 @@ export interface ScenarioMeta<Sender extends string = string> {
   readonly profiles: BuilderProfiles<Sender>;
   /** The seed the fixture is built with. Default `0`. */
   readonly seed?: number;
+  /**
+   * The id of the scenario this one repeats for another carrier, because
+   * the two actually differ (G3, combinations.ts). Left out for a scenario
+   * of its own.
+   */
+  readonly combinationOf?: string;
 }
 
 /** A registered scenario. `build()` returns a new model each call. */
@@ -23,9 +30,12 @@ export interface Scenario extends ScenarioMeta {
   readonly seed: number;
   /**
    * Builds the model. `seed` defaults to the scenario's own; the many-seed
-   * property tests pass others.
+   * property tests pass others. `receiver` defaults to the scenario's own;
+   * the combination check (combinations.ts) passes the sender's other
+   * carriers. Throws if `receiver` belongs to another sender, or if the
+   * scenario pins a line or plan the receiver doesn't offer.
    */
-  build(seed?: number): Enrollment834;
+  build(seed?: number, receiver?: ReceiverProfile): Enrollment834;
 }
 
 /**
@@ -43,8 +53,13 @@ export function scenario<Sender extends string>(
   return {
     ...meta,
     seed: ownSeed,
-    build(seed = ownSeed): Enrollment834 {
-      const b = new Transaction834Builder<Sender>(meta.profiles, { seed });
+    build(seed = ownSeed, receiver?: ReceiverProfile): Enrollment834 {
+      const profiles =
+        receiver === undefined
+          ? meta.profiles
+          : // resolveProfile() refuses a receiver of another sender.
+            { ...meta.profiles, receiver: receiver as ReceiverProfile<Sender> };
+      const b = new Transaction834Builder<Sender>(profiles, { seed });
       define(b);
       return b.build();
     },
