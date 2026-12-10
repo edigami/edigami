@@ -1,8 +1,8 @@
-// The faker's hand-written docs (RFC 00002, decision 13): the package README
-// and docs/x12-834-faker/. The README's quick start must be the code in
-// examples/quick-start.ts and show what it prints; each how-to guide's code
-// must be a file in examples/, which how-to.test.ts runs; and every relative
-// link, anchors included, must lead somewhere.
+// The faker's hand-written docs (RFC 00002, decision 13): the package README,
+// docs/x12-834-faker/ and the 834 primer. The README's quick start must be
+// the code in examples/quick-start.ts and show what it prints; each how-to
+// guide's code must be a file in examples/, which how-to.test.ts runs; and
+// every relative link, anchors included, must lead somewhere.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +12,7 @@ import { x12 } from './examples/quick-start.ts';
 const packageDir = fileURLToPath(new URL('../', import.meta.url));
 const repoRoot = join(packageDir, '../..');
 const readmePath = join(packageDir, 'README.md');
+const primerPath = join(repoRoot, 'docs/x12/834-primer.md');
 const docsDir = join(repoRoot, 'docs/x12-834-faker');
 const howToDir = join(docsDir, 'how-to');
 const examplesDir = join(packageDir, 'src/examples');
@@ -140,13 +141,14 @@ describe('how-to guides', () => {
 });
 
 describe('faker docs links', () => {
-  const files = [readmePath, ...markdownFiles(docsDir)];
+  const files = [readmePath, primerPath, ...markdownFiles(docsDir)];
 
-  it('finds the concept docs, the how-to guides and the architecture doc', () => {
+  it('finds the primer, the concept docs, the how-to guides and the architecture doc', () => {
     const names = files.map(repoPath);
     expect(names).toEqual(
       expect.arrayContaining([
         'packages/x12-834-faker/README.md',
+        'docs/x12/834-primer.md',
         'docs/x12-834-faker/architecture.md',
         'docs/x12-834-faker/concepts/glossary.md',
         'docs/x12-834-faker/concepts/correctness-levels.md',

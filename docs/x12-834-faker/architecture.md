@@ -32,17 +32,17 @@ Keeping the steps apart means each can be tested alone, a model can be checked b
 
 All in `packages/x12-834-faker/src/`:
 
-| Area             | Files                                                                                  | Role                                                                                      |
-| ---------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Model            | `model.ts`                                                                             | `Enrollment834` and its parts, each field naming its X12 element                          |
-| Building         | `builder.ts`, `scenario.ts`                                                            | the fluent builder, and `scenario()` to register a case                                   |
-| Profiles         | `profiles/`                                                                            | `base`, `hcaPebb`, `ump`, `deltaCare`, `eyeMed`, and `resolveProfile()`                   |
-| Generated values | `rng.ts`, `identity.ts`, `wa-places.ts`, `dates.ts`                                    | the frozen generator, fake identities, WA places, calendar dates                          |
-| Rules            | `rules.ts`                                                                             | Level 3 business rules, each with a citation                                              |
-| Rendering        | `render.ts`, `envelope.ts`, `segment.ts`, `serialize.ts`, `mutate.ts`                  | model to segments to text                                                                 |
-| Cases            | `scenarios/`, `cross-checks/`, `combinations.ts`, `envelope-fixtures.ts`, `invalid.ts` | what gets committed                                                                       |
-| Output           | `fixtures.ts`, `truth.ts`, `reference.ts`, `seeds.ts`, `fixture.ts`                    | file paths and contents: fixtures, sidecars, `SOURCES.md`, reference docs, seeded batches |
-| Commands         | `cli.ts`, `seeds-cli.ts`                                                               | `pnpm fixtures` and `pnpm fixtures:seeds`                                                 |
+| Area             | Files                                                                                  | Role                                                                                                           |
+| ---------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Model            | `model.ts`                                                                             | `Enrollment834` and its parts, each field naming its X12 element                                               |
+| Building         | `builder.ts`, `scenario.ts`                                                            | the fluent builder, and `scenario()` to register a case                                                        |
+| Profiles         | `profiles/`                                                                            | `base`, `hcaPebb`, `ump`, `deltaCare`, `eyeMed`, and `resolveProfile()`                                        |
+| Generated values | `rng.ts`, `identity.ts`, `wa-places.ts`, `dates.ts`                                    | the frozen generator, fake identities, WA places, calendar dates                                               |
+| Rules            | `rules.ts`                                                                             | Level 3 business rules, each with a citation                                                                   |
+| Rendering        | `render.ts`, `envelope.ts`, `segment.ts`, `serialize.ts`, `mutate.ts`                  | model to segments to text                                                                                      |
+| Cases            | `scenarios/`, `cross-checks/`, `combinations.ts`, `envelope-fixtures.ts`, `invalid.ts` | what gets committed                                                                                            |
+| Output           | `fixtures.ts`, `truth.ts`, `reference.ts`, `primer.ts`, `seeds.ts`, `fixture.ts`       | file paths and contents: fixtures, sidecars, `SOURCES.md`, reference docs, the primer's sample, seeded batches |
+| Commands         | `cli.ts`, `seeds-cli.ts`                                                               | `pnpm fixtures` and `pnpm fixtures:seeds`                                                                      |
 
 Only the two commands write files. Everything else returns paths and contents (`Fixture`), so tests can compare what would be written with what is committed without touching the disk.
 
@@ -53,6 +53,7 @@ Only the two commands write files. Everything else returns paths and contents (`
 - `fixtures/x12/834/005010X220A1/valid/`: one `.x12` file and one `.truth.json` per scenario, the truth sidecars of the hand-written cross-checks, and `SOURCES.md` listing every file. It never writes the cross-check `.x12` files.
 - `fixtures/x12/envelope/`: the envelope fixtures for `x12-core`, each a real 834 body inside the envelope layout under test. `valid/` files get an envelope truth sidecar, and `invalid/` files get an `.error.json`.
 - `docs/x12-834-faker/reference/`: docs generated from the code, such as the business rules.
+- the annotated sample in [`docs/x12/834-primer.md`](../x12/834-primer.md): the fixture of one registered scenario, with what each segment means, read from its values. The rest of the primer is written by hand, and `pnpm fixtures` keeps it as is.
 
 `fixtures/README.md` lists the rules every committed fixture follows.
 
