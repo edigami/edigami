@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CoverageRefusedError,
+  type DependentInput,
   type SubscriberInput,
   Transaction834Builder,
 } from './builder.ts';
@@ -372,5 +373,155 @@ describe('seeded defaults', () => {
           { seed: -1 },
         ),
     ).toThrow(RangeError);
+  });
+});
+
+describe('addDependent', () => {
+  const addition = {
+    maintenanceType: '021',
+    maintenanceReason: '28',
+    benefitStatus: 'A',
+  } as const;
+  const family: Coverage = { ...health, coverageLevel: 'FAM' };
+  const spouse = { ...addition, relationship: '01' } as const;
+  const child = { ...addition, relationship: '19' } as const;
+
+  function household(seed: number, ...dependents: DependentInput[]): Member[] {
+    const b = new Transaction834Builder(
+      { sender: hcaPebb, receiver: ump },
+      { seed },
+    )
+      .file(file)
+      .addSubscriber(addition, (m) => m.addCoverage(family));
+    for (const d of dependents) b.addDependent(d, (m) => m.addCoverage(family));
+    return b.build().members as Member[];
+  }
+
+  it('needs a subscriber first', () => {
+    expect(() => builder().addDependent(child)).toThrow(
+      'add a subscriber before its dependents',
+    );
+  });
+
+  it('writes INS*N with INS02, and no INS08', () => {
+    const [, dep] = household(1, spouse);
+    expect(dep).toMatchObject({
+      subscriber: false,
+      relationship: '01',
+      maintenanceType: '021',
+      maintenanceReason: '28',
+      benefitStatus: 'A',
+    });
+    expect(dep).not.toHaveProperty('employmentStatus');
+  });
+
+  it('repeats the subscriber’s REF*0F and REF*1L, last name and address', () => {
+    const [head, dep] = household(2, child);
+    expect(dep?.subscriberId).toBe(head?.subscriberId);
+    expect(dep?.groupNumber).toBe(head?.groupNumber);
+    expect(dep?.name.last).toBe(head?.name.last);
+    expect(dep?.name.first).toContain('TEST');
+    expect(dep?.name.first).not.toBe(head?.name.first);
+    expect(dep?.address).toStrictEqual(head?.address);
+    expect(dep?.address).not.toBe(head?.address);
+    expect(isSyntheticSsn(dep?.ssn ?? '')).toBe(true);
+    expect(dep?.ssn).not.toBe(head?.ssn);
+  });
+
+  it('keeps what the scenario gives, and leaves out what it nulls', () => {
+    const name = { last: 'TESTOTHER', first: 'TESTGIVEN' };
+    const [, dep] = household(3, {
+      ...child,
+      name,
+      groupNumber: 'EDIGAMI-GROUP-2',
+      ssn: null,
+      address: null,
+      demographics: { gender: 'U' },
+    });
+    expect(dep?.name).toStrictEqual(name);
+    expect(dep?.groupNumber).toBe('EDIGAMI-GROUP-2');
+    expect(dep).not.toHaveProperty('ssn');
+    expect(dep).not.toHaveProperty('address');
+    expect(dep?.demographics.gender).toBe('U');
+  });
+
+  it('makes a spouse or partner 22 to 64 on the file date', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      for (const relationship of ['01', '53'] as const) {
+        const birth = household(seed, { ...spouse, relationship })[1]
+          ?.demographics.birthDate;
+        if (birth === undefined) throw new Error('no dependent');
+        expect(compare(birth, addMonths(file.asOf, -12 * 65))).toBe(1);
+        expect(compare(birth, addMonths(file.asOf, -12 * 22))).toBeLessThan(1);
+      }
+    }
+  });
+
+  it('makes a child 0 to 25, at least 16 years younger than the subscriber', () => {
+    for (let seed = 0; seed < 300; seed++) {
+      for (const relationship of ['19', '10'] as const) {
+        const [head, dep] = household(seed, { ...child, relationship });
+        const parent = head?.demographics.birthDate;
+        const birth = dep?.demographics.birthDate;
+        if (parent === undefined || birth === undefined) {
+          throw new Error('no member');
+        }
+        expect(compare(birth, addMonths(parent, 12 * 16))).toBeGreaterThan(-1);
+        expect(compare(birth, addMonths(file.asOf, -12 * 26))).toBe(1);
+        expect(compare(birth, file.asOf)).toBeLessThan(1);
+      }
+    }
+  });
+
+  it('refuses to generate a child for a subscriber under 16', () => {
+    const b = builder()
+      .file(file)
+      .addSubscriber({
+        ...addition,
+        demographics: { birthDate: plainDate(2015, 1, 1) },
+      })
+      .addDependent(child);
+    expect(() => b.build()).toThrow(
+      "can't generate a child: the subscriber is under 16 on 20261210",
+    );
+  });
+
+  it('follows the subscriber added last', () => {
+    const members = builder()
+      .file(file)
+      .addSubscriber({ ...addition, subscriberId: '900010011' })
+      .addDependent(child)
+      .addSubscriber({ ...addition, subscriberId: '900010022' })
+      .addDependent(spouse)
+      .addDependent(child)
+      .build().members;
+    expect(members.map((m) => [m.subscriber, m.subscriberId])).toStrictEqual([
+      [true, '900010011'],
+      [false, '900010011'],
+      [true, '900010022'],
+      [false, '900010022'],
+      [false, '900010022'],
+    ]);
+  });
+
+  it('leaves the subscriber unchanged when a dependent is added', () => {
+    const [alone] = household(7);
+    const [head] = household(7, spouse, child);
+    expect(head).toStrictEqual(alone);
+  });
+
+  it('fails the build when a dependent’s HD05 differs from the subscriber’s', () => {
+    const b = builder()
+      .file(file)
+      .addSubscriber(addition, (m) => m.addCoverage(family))
+      .addDependent(child, (m) =>
+        m.addCoverage({ ...family, coverageLevel: 'ECH' }),
+      );
+    expect(() => b.build()).toThrow(/household-shares-coverage-level/);
+  });
+
+  it('builds a household that survives a JSON round trip', () => {
+    const members = household(4, spouse, child, { ...child, ssn: null });
+    expect(JSON.parse(JSON.stringify(members))).toStrictEqual(members);
   });
 });

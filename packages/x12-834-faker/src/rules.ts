@@ -169,4 +169,31 @@ export const rules: readonly Rule[] = [
       return problems;
     },
   ),
+  rule(
+    'household-shares-coverage-level',
+    {
+      source: 'HCA-4.12 #194 (inferred)',
+      description:
+        'In a household (a subscriber and the dependents that follow it), every coverage in one line of business has the same coverage level (HD05): it is the family’s composition, not the member’s.',
+    },
+    (model) => {
+      const problems: string[] = [];
+      const levels = new Map<string, { level: string; at: string }>();
+      model.members.forEach((m, i) => {
+        if (m.subscriber) levels.clear();
+        m.coverages.forEach((c, j) => {
+          const at = `member[${i}].coverage[${j}]`;
+          const first = levels.get(c.insuranceLine);
+          if (first === undefined) {
+            levels.set(c.insuranceLine, { level: c.coverageLevel, at });
+          } else if (first.level !== c.coverageLevel) {
+            problems.push(
+              `${at} ${c.insuranceLine} HD05 is '${c.coverageLevel}', but ${first.at} has '${first.level}'`,
+            );
+          }
+        });
+      });
+      return problems;
+    },
+  ),
 ];
