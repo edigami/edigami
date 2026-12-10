@@ -18,6 +18,8 @@ jobs:
       id-token: write # npm trusted publishing (OIDC)
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # find the commit that set each released version
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -29,32 +31,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
-      # Diagnostics for npm trusted publishing, which fails with ENEEDAUTH
-      # although both packages trust this workflow (2026-12-10): which npm
-      # the job has, and whether npm's OIDC token exchange succeeds for each
-      # package, as npm itself does it. Prints status codes and npm's error
-      # messages, never a token. Remove once publishing works.
-      - name: Check npm trusted publishing
-        continue-on-error: true
-        run: |
-          echo "node $(node -v): $(command -v node)"
-          echo "npm on PATH: $(which -a npm | tr '\n' ' ')"
-          echo "npm $(npm -v); beside node: $("$(dirname "$(command -v node)")/npm" -v)"
-          echo "pnpm $(pnpm -v); npm-path setting: $(pnpm config get npm-path)"
-          id_token=$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=npm:registry.npmjs.org" | jq -r '.value // empty')
-          if [ -z "$id_token" ]; then echo "no GitHub OIDC token"; exit 1; fi
-          echo "::add-mask::$id_token"
-          for pkg in @edigami/x12-core @edigami/x12-834; do
-            body="$RUNNER_TEMP/exchange.json"
-            status=$(curl -sS -o "$body" -w '%{http_code}' -X POST \
-              -H "Authorization: Bearer $id_token" \
-              "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/${pkg/\//%2f}")
-            token=$(jq -r '.token // empty' "$body" 2>/dev/null)
-            if [ -n "$token" ]; then echo "::add-mask::$token"; fi
-            echo "$pkg: HTTP $status $(jq -r '.message // .error // empty' "$body" 2>/dev/null)"
-            rm -f "$body"
-          done
       # With pending changesets, opens or updates the "Version Packages" pull
       # request. Once that is merged, publishes every version not yet on npm.
       - uses: changesets/action@v1
@@ -64,8 +40,45 @@ jobs:
           publish: pnpm release
           title: "chore: version packages"
           commit: "chore: version packages"
+          # The action finds published packages by the "New tag:" lines that
+          # changeset v2 printed. changeset v3 no longer prints them, so the
+          # next step pushes the tags and creates the GitHub Releases instead.
+          createGithubReleases: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Tags and releases each published version, NAME@VERSION, as changeset
+      # v2 and changesets/action used to. A version counts as published when
+      # changeset publish tagged it in this run, or when npm already has it
+      # (a release that an earlier run published without a tag). The tag
+      # goes on the commit that set the version.
+      - name: Tag and release published versions
+        if: steps.changesets.outputs.hasChangesets == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for manifest in packages/*/package.json; do
+            dir=$(dirname "$manifest")
+            name=$(jq -r .name "$manifest")
+            version=$(jq -r .version "$manifest")
+            tag="$name@$version"
+            if [ "$(jq -r '.private // false' "$manifest")" = true ]; then continue; fi
+            if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then continue; fi
+            if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null &&
+              ! npm view "$tag" version >/dev/null 2>&1; then
+              echo "$tag: not published, skipped"
+              continue
+            fi
+            commit=$(git log -1 --format=%H -S"\"version\": \"$version\"" -- "$manifest")
+            notes="$RUNNER_TEMP/notes.md"
+            : > "$notes"
+            if [ -f "$dir/CHANGELOG.md" ]; then
+              awk -v v="## $version" '$0 == v { on = 1; next } on && /^## / { exit } on' \
+                "$dir/CHANGELOG.md" > "$notes"
+            fi
+            gh release create "$tag" --title "$tag" --target "${commit:-$GITHUB_SHA}" \
+              --notes-file "$notes" $([[ "$version" == *-* ]] && echo --prerelease)
+            echo "$tag: tagged ${commit:-$GITHUB_SHA} and released"
+          done
       # JSR publishing uses OIDC too: each package is linked to this repo on
       # jsr.io. A version already on JSR is skipped. x12-core goes first
       # because x12-834 depends on it.
