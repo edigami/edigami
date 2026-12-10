@@ -35,8 +35,10 @@ The 834 corpus should cover these areas:
 - **Who's covered:** a subscriber alone, a subscriber with dependents, and a dependent-only change.
 - **Coverage (loop 2300):** several HD loops per member, and DTP date ranges.
 - **Optional loops:** 2100A–H (mailing address, employer, school, custodial parent, responsible person), 2310 provider, 2320 coordination of benefits, 2700 reporting categories.
-- **Envelope:** several GS groups or ST transaction sets per ISA, different delimiters, segments with and without newlines, the ISA11 repetition separator.
-- **Invalid files:** wrong SE count, mismatched control numbers, truncated files, a UTF-8 BOM, CRLF line endings, an unknown loop.
+- **Envelope:** several GS groups or ST transaction sets per ISA, different delimiters, segments with and without newlines, CRLF line endings, the ISA11 repetition separator.
+- **Invalid files:** wrong SE count, mismatched control numbers, truncated files, a UTF-8 BOM, an unknown loop.
+
+CRLF line endings are valid, not invalid: X12 ends a segment with its terminator, so a line break after it is only layout, and pyx12 accepts it. A parser must read CRLF, LF and no line breaks alike (decided 2026-12-10).
 
 ## Layout
 
