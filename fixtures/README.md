@@ -13,11 +13,11 @@ Test input files shared by every package. [RFC 00001](../docs/rfc/00001-fixtures
   - sender, receiver, carrier and group IDs start with `EDIGAMI` or `TEST`, never a real trading partner's ID or tax ID
   - real public reference data (WA cities, ZIP and county codes) is fine; street addresses stay fake
   - dates are fixed by each scenario's `asOf`, never today's date
-- **Every file is listed** in the `SOURCES.md` of its folder, with its scenario and where it came from. A file that isn't listed doesn't belong here. (`SOURCES.md` isn't generated yet; until it is, every file here is written by `pnpm fixtures`.)
+- **Every file is listed** in the `SOURCES.md` of its folder, with its scenario and where it came from. A file that isn't listed doesn't belong here. `pnpm fixtures` writes each `SOURCES.md`, and a faker test fails if any file here other than this README isn't one that `pnpm fixtures` writes.
 
 ## Generated files
 
-Most files are written by `@edigami/x12-834-faker` (`packages/x12-834-faker/`). Don't edit them by hand: change the scenario, then run
+Most files are written by `@edigami/x12-834-faker` (`packages/x12-834-faker/`). Each valid `.x12` file has a `.truth.json` sidecar next to it: the model the faker built, with the scenario id, seed and profiles. Its shape is the faker's `Truth834` type, versioned by `schemaVersion`. Don't edit them by hand: change the scenario, then run
 
 ```sh
 pnpm fixtures
