@@ -6,6 +6,7 @@ import { addSubscriberAlone } from './add-subscriber-alone.ts';
 import { addSubscriberWithDependents } from './add-subscriber-with-dependents.ts';
 import { cancelSubscriber } from './cancel-subscriber.ts';
 import { changeSubscriberName } from './change-subscriber-name.ts';
+import { monthlyAudit } from './monthly-audit.ts';
 import { terminateDependent } from './terminate-dependent.ts';
 import { terminateSubscriber } from './terminate-subscriber.ts';
 
@@ -18,4 +19,5 @@ export const scenarios: readonly Scenario[] = [
   terminateSubscriber,
   terminateDependent,
   cancelSubscriber,
+  monthlyAudit,
 ];
