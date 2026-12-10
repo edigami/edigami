@@ -1,0 +1,148 @@
+// Turns a domain model into segments. The renderer only maps fields to
+// elements: it makes no choices and checks no business rules. Defaults come
+// from the builder and profiles, rules run inside `.build()`. Missing optional
+// fields leave their elements empty, and the serializer drops trailing empty
+// elements.
+import { formatCcyymmdd } from './dates.ts';
+import { renderEnvelope } from './envelope.ts';
+import type { Coverage, Enrollment834, Member } from './model.ts';
+import { type Delimiters, defaultDelimiters, type Segment } from './segment.ts';
+
+/** The 834 implementation this renderer writes: ST03 and GS08. */
+export const implementation834 = '005010X220A1';
+
+/** Returns the whole interchange, ISA to IEA, for one 834 transaction set. */
+export function render834(
+  model: Enrollment834,
+  delimiters: Delimiters = defaultDelimiters,
+): Segment[] {
+  const { interchange } = model;
+  return renderEnvelope({
+    interchange: {
+      senderQualifier: interchange.senderQualifier,
+      senderId: interchange.senderId,
+      receiverQualifier: interchange.receiverQualifier,
+      receiverId: interchange.receiverId,
+      usage: interchange.usage,
+    },
+    asOf: model.asOf,
+    time: model.time,
+    groups: [
+      {
+        functionalId: 'BE',
+        senderCode: interchange.groupSenderCode,
+        receiverCode: interchange.groupReceiverCode,
+        transactionSets: [
+          {
+            code: '834',
+            implementation: implementation834,
+            segments: render834Body(model),
+          },
+        ],
+      },
+    ],
+    delimiters,
+  });
+}
+
+/** Returns the segments between ST and SE: BGN, 1000A, 1000B and every member. */
+export function render834Body(model: Enrollment834): Segment[] {
+  const { header, sponsor, payer } = model;
+  return [
+    {
+      id: 'BGN',
+      elements: [
+        header.purpose,
+        header.reference,
+        formatCcyymmdd(model.asOf),
+        model.time,
+        '',
+        '',
+        '',
+        header.action,
+      ],
+    },
+    {
+      id: 'N1',
+      elements: ['P5', sponsor.name, sponsor.idQualifier, sponsor.id],
+    },
+    { id: 'N1', elements: ['IN', payer.name, payer.idQualifier, payer.id] },
+    ...model.members.flatMap(renderMember),
+  ];
+}
+
+function renderMember(member: Member): Segment[] {
+  const out: Segment[] = [
+    {
+      id: 'INS',
+      elements: [
+        member.subscriber ? 'Y' : 'N',
+        member.relationship,
+        member.maintenanceType,
+        member.maintenanceReason,
+        member.benefitStatus,
+        '',
+        '',
+        member.employmentStatus ?? '',
+      ],
+    },
+    { id: 'REF', elements: ['0F', member.subscriberId] },
+  ];
+  if (member.groupNumber !== undefined) {
+    out.push({ id: 'REF', elements: ['1L', member.groupNumber] });
+  }
+  const { name, ssn, address, demographics } = member;
+  out.push({
+    id: 'NM1',
+    elements: [
+      'IL',
+      '1',
+      name.last,
+      name.first,
+      name.middle ?? '',
+      '',
+      '',
+      ssn === undefined ? '' : '34',
+      ssn ?? '',
+    ],
+  });
+  if (address !== undefined) {
+    out.push(
+      { id: 'N3', elements: [...address.lines] },
+      { id: 'N4', elements: [address.city, address.state, address.zip] },
+    );
+  }
+  out.push({
+    id: 'DMG',
+    elements: [
+      'D8',
+      formatCcyymmdd(demographics.birthDate),
+      demographics.gender,
+    ],
+  });
+  out.push(...member.coverages.flatMap(renderCoverage));
+  return out;
+}
+
+function renderCoverage(coverage: Coverage): Segment[] {
+  const out: Segment[] = [
+    {
+      id: 'HD',
+      elements: [
+        coverage.maintenanceType,
+        '',
+        coverage.insuranceLine,
+        coverage.plan,
+        coverage.coverageLevel,
+      ],
+    },
+    { id: 'DTP', elements: ['348', 'D8', formatCcyymmdd(coverage.start)] },
+  ];
+  if (coverage.end !== undefined) {
+    out.push({
+      id: 'DTP',
+      elements: ['349', 'D8', formatCcyymmdd(coverage.end)],
+    });
+  }
+  return out;
+}

@@ -1,0 +1,136 @@
+// The domain model: what an 834 file says, as plain data. `.build()` returns
+// one of these (RFC 00002, decision 4); render.ts turns it into segments.
+// Every value is JSON-safe (strings, numbers, booleans, arrays, plain
+// objects), so a model can be written to `.truth.json` and read back
+// unchanged. Dates are `PlainDate`s, never JavaScript `Date`s.
+//
+// Field comments name the X12 element each value lands in. Codes stay as the
+// X12 strings rather than friendlier names, so the model reads like the guide.
+import type { PlainDate } from './dates.ts';
+
+/** One 834 file: the envelope parties, the header and every member. */
+export interface Enrollment834 {
+  /** The file's date: ISA09, GS04 and BGN03. */
+  readonly asOf: PlainDate;
+  /** `HHMM`: ISA10, GS05 and BGN04. */
+  readonly time: string;
+  readonly interchange: Interchange;
+  readonly header: Header;
+  /** Loop 1000A, N1*P5. */
+  readonly sponsor: Party;
+  /** Loop 1000B, N1*IN. */
+  readonly payer: Party;
+  /** Loop 2000, in file order. */
+  readonly members: readonly Member[];
+}
+
+/** Who sends the file and who receives it. */
+export interface Interchange {
+  /** ISA05. */
+  readonly senderQualifier: string;
+  /** ISA06. */
+  readonly senderId: string;
+  /** ISA07. */
+  readonly receiverQualifier: string;
+  /** ISA08. */
+  readonly receiverId: string;
+  /** ISA15: `T` test, `P` production. */
+  readonly usage: 'P' | 'T';
+  /** GS02. */
+  readonly groupSenderCode: string;
+  /** GS03. */
+  readonly groupReceiverCode: string;
+}
+
+/** The BGN segment. Its date and time come from the file's `asOf` and `time`. */
+export interface Header {
+  /** BGN01: `00` original. */
+  readonly purpose: '00';
+  /** BGN02: the sender's reference for this file. */
+  readonly reference: string;
+  /** BGN08: `2` changes only, `4` full file (audit). */
+  readonly action: '2' | '4';
+}
+
+/** An N1 party: the sponsor (1000A) or the payer (1000B). */
+export interface Party {
+  /** N102. */
+  readonly name: string;
+  /** N103, for example `FI` (federal tax ID). */
+  readonly idQualifier: string;
+  /** N104. */
+  readonly id: string;
+}
+
+/** One member: loop 2000 and its 2100A and 2300 loops. */
+export interface Member {
+  /** INS01: `true` writes `Y` (the subscriber), `false` writes `N`. */
+  readonly subscriber: boolean;
+  /** INS02, for example `18` self. */
+  readonly relationship: string;
+  /** INS03, for example `021` addition. */
+  readonly maintenanceType: string;
+  /** INS04, for example `28` initial enrollment. */
+  readonly maintenanceReason: string;
+  /** INS05, for example `A` active. */
+  readonly benefitStatus: string;
+  /** INS08, for example `FT` full-time. Subscribers only. */
+  readonly employmentStatus?: string;
+  /** REF*0F: the subscriber's identifier, repeated on every member. */
+  readonly subscriberId: string;
+  /** REF*1L: the group or policy number. */
+  readonly groupNumber?: string;
+  /** NM103–NM105. */
+  readonly name: PersonName;
+  /** NM109 with NM108 `34`. */
+  readonly ssn?: string;
+  /** N3 and N4. */
+  readonly address?: Address;
+  /** DMG. */
+  readonly demographics: Demographics;
+  /** Loop 2300, one HD each. */
+  readonly coverages: readonly Coverage[];
+}
+
+export interface PersonName {
+  /** NM103. */
+  readonly last: string;
+  /** NM104. */
+  readonly first: string;
+  /** NM105. */
+  readonly middle?: string;
+}
+
+export interface Address {
+  /** N301 and, if there is a second line, N302. */
+  readonly lines: readonly [string] | readonly [string, string];
+  /** N401. */
+  readonly city: string;
+  /** N402. */
+  readonly state: string;
+  /** N403. */
+  readonly zip: string;
+}
+
+export interface Demographics {
+  /** DMG02, written with DMG01 `D8`. */
+  readonly birthDate: PlainDate;
+  /** DMG03. */
+  readonly gender: 'F' | 'M' | 'U';
+}
+
+/** One HD segment and its DTP dates. */
+export interface Coverage {
+  /** HD01, for example `021` addition. */
+  readonly maintenanceType: string;
+  /** HD03: `HLT` health, `DEN` dental, `VIS` vision. */
+  readonly insuranceLine: 'HLT' | 'DEN' | 'VIS';
+  /** HD04: the plan code. */
+  readonly plan: string;
+  /** HD05, for example `EMP` employee only. */
+  readonly coverageLevel: string;
+  /** DTP*348: the first day of coverage. */
+  readonly start: PlainDate;
+  /** DTP*349: the last day of coverage. */
+  readonly end?: PlainDate;
+}
