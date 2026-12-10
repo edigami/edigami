@@ -14,6 +14,12 @@ export {
   parseCcyymmdd,
   plainDate,
 } from './dates.ts';
+export {
+  type EnvelopeOptions,
+  type FunctionalGroup,
+  renderEnvelope,
+  type TransactionSet,
+} from './envelope.ts';
 export { fnv1a32, mulberry32, type Rng, rng } from './rng.ts';
 export {
   type Delimiters,
