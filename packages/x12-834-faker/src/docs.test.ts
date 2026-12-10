@@ -1,0 +1,146 @@
+// The faker's hand-written docs (RFC 00002, decision 13): the package README
+// and docs/x12-834-faker/. The README's quick start must be the code in
+// examples/quick-start.ts and show what it prints, and every relative link,
+// anchors included, must lead somewhere.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { x12 } from './examples/quick-start.ts';
+
+const packageDir = fileURLToPath(new URL('../', import.meta.url));
+const repoRoot = join(packageDir, '../..');
+const readmePath = join(packageDir, 'README.md');
+const docsDir = join(repoRoot, 'docs/x12-834-faker');
+
+/** A path relative to the repo root, with forward slashes. */
+function repoPath(path: string): string {
+  return relative(repoRoot, path).replace(/\\/g, '/');
+}
+
+function read(path: string): string {
+  return readFileSync(path, 'utf8');
+}
+
+/** Every Markdown file under `dir`, recursively. */
+function markdownFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      return markdownFiles(path);
+    }
+    return name.endsWith('.md') ? [path] : [];
+  });
+}
+
+/** The contents of each fenced block with this info string, in order. */
+function fencedBlocks(markdown: string, info: string): string[] {
+  const fence = new RegExp(`^\`\`\`${info}\\n([\\s\\S]*?)^\`\`\`$`, 'gm');
+  return [...markdown.matchAll(fence)].map((m) => m[1] as string);
+}
+
+/** Markdown with its fenced code blocks removed. */
+function withoutFences(markdown: string): string {
+  return markdown.replace(/^```[\s\S]*?^```$/gm, '');
+}
+
+/** Markdown with its fenced code blocks and inline code removed. */
+function prose(markdown: string): string {
+  return withoutFences(markdown).replace(/`[^`\n]*`/g, '');
+}
+
+/** GitHub's anchor for a heading: lower case, punctuation dropped, spaces to hyphens. */
+function anchor(heading: string): string {
+  return heading
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N} _-]/gu, '')
+    .replace(/ /g, '-');
+}
+
+function anchorsOf(markdown: string): Set<string> {
+  return new Set(
+    [...withoutFences(markdown).matchAll(/^#{1,6} (.+)$/gm)].map((m) =>
+      anchor((m[1] as string).replace(/`/g, '')),
+    ),
+  );
+}
+
+/** Each relative link target in a file, as `[path, fragment]`. */
+function relativeLinks(markdown: string): [string, string | undefined][] {
+  return [...prose(markdown).matchAll(/\]\(([^)\s]+)\)/g)]
+    .map((m) => m[1] as string)
+    .filter((target) => !/^[a-z]+:/i.test(target))
+    .map((target) => {
+      const [path, fragment] = target.split('#', 2);
+      return [path ?? '', fragment];
+    });
+}
+
+describe('package README quick start', () => {
+  const readme = read(readmePath);
+
+  it('is the code in examples/quick-start.ts, byte for byte', () => {
+    const example = read(join(packageDir, 'src/examples/quick-start.ts'));
+    expect(fencedBlocks(readme, 'ts')).toEqual([example]);
+  });
+
+  it('shows what the example builds', () => {
+    expect(fencedBlocks(readme, 'text')).toEqual([x12]);
+  });
+
+  it('builds a dental file for the receiver it names', () => {
+    expect(x12).toContain('HD*021**DEN*EDIGAMI-DELTACARE*EMP~');
+  });
+});
+
+describe('faker docs links', () => {
+  const files = [readmePath, ...markdownFiles(docsDir)];
+
+  it('finds the concept docs and the architecture doc', () => {
+    const names = files.map(repoPath);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'packages/x12-834-faker/README.md',
+        'docs/x12-834-faker/architecture.md',
+        'docs/x12-834-faker/concepts/glossary.md',
+        'docs/x12-834-faker/concepts/correctness-levels.md',
+        'docs/x12-834-faker/concepts/profiles.md',
+        'docs/x12-834-faker/concepts/determinism.md',
+      ]),
+    );
+  });
+
+  it.each(files.map((f) => [repoPath(f), f]))(
+    '%s links only to files and headings that exist',
+    (_name, file) => {
+      const broken = relativeLinks(read(file)).flatMap(([path, fragment]) => {
+        const target = path === '' ? file : join(dirname(file), path);
+        if (!existsSync(target)) {
+          return [`${path}: no such file`];
+        }
+        if (fragment === undefined || !target.endsWith('.md')) {
+          return [];
+        }
+        return anchorsOf(read(target)).has(fragment)
+          ? []
+          : [`${path}#${fragment}: no such heading`];
+      });
+      expect(broken).toEqual([]);
+    },
+  );
+
+  it('catches a broken link and a missing heading', () => {
+    const markdown = '# Top\n\n[a](missing.md) [b](#nowhere) [c](#top)';
+    expect(relativeLinks(markdown)).toEqual([
+      ['missing.md', undefined],
+      ['', 'nowhere'],
+      ['', 'top'],
+    ]);
+    expect([...anchorsOf(markdown)]).toEqual(['top']);
+    expect(anchor('Level 1: syntax')).toBe('level-1-syntax');
+    expect([...anchorsOf('## `audit-uses-030-xn`')]).toEqual([
+      'audit-uses-030-xn',
+    ]);
+  });
+});
