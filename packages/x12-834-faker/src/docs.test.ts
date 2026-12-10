@@ -1,7 +1,8 @@
 // The faker's hand-written docs (RFC 00002, decision 13): the package README
 // and docs/x12-834-faker/. The README's quick start must be the code in
-// examples/quick-start.ts and show what it prints, and every relative link,
-// anchors included, must lead somewhere.
+// examples/quick-start.ts and show what it prints; each how-to guide's code
+// must be a file in examples/, which how-to.test.ts runs; and every relative
+// link, anchors included, must lead somewhere.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +13,8 @@ const packageDir = fileURLToPath(new URL('../', import.meta.url));
 const repoRoot = join(packageDir, '../..');
 const readmePath = join(packageDir, 'README.md');
 const docsDir = join(repoRoot, 'docs/x12-834-faker');
+const howToDir = join(docsDir, 'how-to');
+const examplesDir = join(packageDir, 'src/examples');
 
 /** A path relative to the repo root, with forward slashes. */
 function repoPath(path: string): string {
@@ -94,10 +97,52 @@ describe('package README quick start', () => {
   });
 });
 
+describe('how-to guides', () => {
+  const guides = readdirSync(howToDir).sort();
+  const examples = readdirSync(examplesDir)
+    .filter((name) => name.endsWith('.ts'))
+    .sort();
+  const shown = (name: string) =>
+    fencedBlocks(read(join(howToDir, name)), 'ts');
+
+  it('covers each task RFC 00002 names', () => {
+    expect(guides).toEqual([
+      'add-a-business-rule.md',
+      'add-a-receiver-profile.md',
+      'add-a-scenario.md',
+      'make-an-invalid-fixture.md',
+      'support-a-newer-guide.md',
+    ]);
+  });
+
+  it.each(guides)(
+    '%s shows only code from examples/, byte for byte',
+    (name) => {
+      const files = new Set(examples.map((e) => read(join(examplesDir, e))));
+      const blocks = shown(name);
+      expect(blocks.length).toBeGreaterThan(0);
+      for (const block of blocks) {
+        expect(files.has(block), block.split('\n', 1)[0]).toBe(true);
+      }
+    },
+  );
+
+  it('shows every example in examples/ in a guide or the README', () => {
+    const blocks = new Set([
+      ...guides.flatMap(shown),
+      ...fencedBlocks(read(readmePath), 'ts'),
+    ]);
+    const unshown = examples.filter(
+      (e) => !blocks.has(read(join(examplesDir, e))),
+    );
+    expect(unshown).toEqual([]);
+  });
+});
+
 describe('faker docs links', () => {
   const files = [readmePath, ...markdownFiles(docsDir)];
 
-  it('finds the concept docs and the architecture doc', () => {
+  it('finds the concept docs, the how-to guides and the architecture doc', () => {
     const names = files.map(repoPath);
     expect(names).toEqual(
       expect.arrayContaining([
@@ -107,6 +152,7 @@ describe('faker docs links', () => {
         'docs/x12-834-faker/concepts/correctness-levels.md',
         'docs/x12-834-faker/concepts/profiles.md',
         'docs/x12-834-faker/concepts/determinism.md',
+        'docs/x12-834-faker/how-to/add-a-scenario.md',
       ]),
     );
   });
