@@ -19,6 +19,7 @@ import type {
   Demographics,
   Enrollment834,
   Header,
+  InsuranceLine,
   Member,
   PersonName,
 } from './model.ts';
@@ -86,6 +87,30 @@ export interface SubscriberInput
   readonly demographics?: Partial<Demographics>;
 }
 
+/**
+ * A coverage as a scenario gives it. HD03 and HD04 can be left out: the
+ * receiver's profile fills them in (`MemberBuilder.addCoverage()`).
+ */
+export interface CoverageInput
+  extends Omit<Coverage, 'insuranceLine' | 'plan'> {
+  /** HD03. Default: the receiver's line, if it offers only one. */
+  readonly insuranceLine?: InsuranceLine;
+  /** HD04. Default: the receiver's first plan under the line. */
+  readonly plan?: string;
+}
+
+/** Thrown when a receiver doesn't offer a coverage's line or plan. */
+export class CoverageRefusedError extends Error {
+  /** The receiver profile's name. */
+  readonly receiver: string;
+
+  constructor(receiver: string, message: string) {
+    super(message);
+    this.name = 'CoverageRefusedError';
+    this.receiver = receiver;
+  }
+}
+
 /** Adds coverage to one member. */
 export class MemberBuilder {
   readonly #receiver: ReceiverProfile;
@@ -98,23 +123,36 @@ export class MemberBuilder {
 
   /**
    * Adds one coverage: loop 2300, HD plus DTP*348 (and DTP*349 with `end`).
-   * Throws if the receiver doesn't offer the line of business or the plan.
+   *
+   * `insuranceLine` (HD03) defaults to the receiver's line, if it offers only
+   * one; `plan` (HD04) defaults to the receiver's first plan under that line.
+   * A scenario that leaves both out is carrier-neutral: it builds for any
+   * receiver of its sender (`Scenario.build(seed, receiver)`).
+   *
+   * Throws a `CoverageRefusedError` if the receiver doesn't offer the line of
+   * business or the plan, or if `insuranceLine` is left out and the receiver
+   * offers several lines.
    */
-  addCoverage(coverage: Coverage): this {
+  addCoverage(input: CoverageInput): this {
     const receiver = this.#receiver;
-    const line = coverage.insuranceLine;
-    if (!receiver.lines.value.includes(line)) {
-      throw new Error(
-        `receiver '${receiver.name}' doesn't offer ${line} (it offers ${receiver.lines.value.join(', ')})`,
+    const offered = receiver.lines.value;
+    const line = input.insuranceLine ?? onlyLine(receiver);
+    if (!offered.includes(line)) {
+      throw new CoverageRefusedError(
+        receiver.name,
+        `receiver '${receiver.name}' doesn't offer ${line} (it offers ${offered.join(', ')})`,
       );
     }
-    const plan = receiver.plans.find((p) => p.code === coverage.plan);
-    if (plan === undefined || plan.line !== line) {
-      throw new Error(
-        `receiver '${receiver.name}' has no ${line} plan '${coverage.plan}'`,
+    const code =
+      input.plan ?? receiver.plans.find((p) => p.line === line)?.code;
+    const plan = receiver.plans.find((p) => p.code === code);
+    if (code === undefined || plan === undefined || plan.line !== line) {
+      throw new CoverageRefusedError(
+        receiver.name,
+        `receiver '${receiver.name}' has no ${line} plan${code === undefined ? '' : ` '${code}'`}`,
       );
     }
-    this.#coverages.push(coverage);
+    this.#coverages.push({ ...input, insuranceLine: line, plan: code });
     return this;
   }
 
@@ -242,6 +280,18 @@ interface Generation {
   /** The member's path, for example `member[0]`. */
   readonly path: string;
   readonly asOf: PlainDate;
+}
+
+/** The receiver's line of business, if it offers only one. */
+function onlyLine(receiver: ReceiverProfile): InsuranceLine {
+  const [line, ...more] = receiver.lines.value;
+  if (line === undefined || more.length > 0) {
+    throw new CoverageRefusedError(
+      receiver.name,
+      `receiver '${receiver.name}' offers ${receiver.lines.value.join(', ') || 'no line'}; give insuranceLine`,
+    );
+  }
+  return line;
 }
 
 function subscriber(

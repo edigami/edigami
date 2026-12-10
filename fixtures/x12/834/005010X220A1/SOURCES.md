@@ -6,6 +6,8 @@ Where every file in this folder came from. A file that isn’t listed here doesn
 
 Every file below is synthetic, written for edigami by `@edigami/x12-834-faker`; no part of it comes from an outside source. Each `.x12` file has a `.truth.json` next to it: the model the faker built, with the scenario id, seed and profiles.
 
+Each scenario is also built for every other carrier of its sender. A combination gets a file of its own only if it differs in more than the carrier’s IDs, line of business and plan (`packages/x12-834-faker/src/combinations.ts`).
+
 | File | Scenario | Tags | Profiles | Seed | Source |
 | --- | --- | --- | --- | --- | --- |
 | [`valid/add-subscriber-alone.x12`](valid/add-subscriber-alone.x12) | One employee enrolls in a health plan with no dependents, in a changes-only file. | `addition`, `subscriber`, `changes-only` | `hcaPebb` → `ump` | 0 | synthetic, written for edigami (scenario `add-subscriber-alone`) |

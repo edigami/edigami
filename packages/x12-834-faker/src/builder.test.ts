@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { type SubscriberInput, Transaction834Builder } from './builder.ts';
+import {
+  CoverageRefusedError,
+  type SubscriberInput,
+  Transaction834Builder,
+} from './builder.ts';
 import { addMonths, compare, plainDate } from './dates.ts';
 import { isSyntheticSsn } from './identity.ts';
 import type { Coverage, Member } from './model.ts';
+import { deltaCare } from './profiles/delta-care.ts';
+import { eyeMed } from './profiles/eye-med.ts';
 import { hcaPebb } from './profiles/hca-pebb.ts';
 import type { ReceiverProfile, SenderProfile } from './profiles/profile.ts';
 import { ump } from './profiles/ump.ts';
@@ -179,6 +185,70 @@ describe('Transaction834Builder', () => {
         m.addCoverage({ ...health, insuranceLine: 'DEN' }),
       ),
     ).toThrow("receiver 'twoLines' has no DEN plan 'EDIGAMI-UMP-CLASSIC'");
+  });
+
+  it('a dental carrier refuses HLT', () => {
+    const b = new Transaction834Builder({
+      sender: hcaPebb,
+      receiver: deltaCare,
+    });
+    const refuse = () => b.addSubscriber(person, (m) => m.addCoverage(health));
+    expect(refuse).toThrow(CoverageRefusedError);
+    expect(refuse).toThrow(
+      "receiver 'deltaCare' doesn't offer HLT (it offers DEN)",
+    );
+  });
+
+  it('a vision carrier refuses HLT', () => {
+    const b = new Transaction834Builder({ sender: hcaPebb, receiver: eyeMed });
+    expect(() => b.addSubscriber(person, (m) => m.addCoverage(health))).toThrow(
+      "receiver 'eyeMed' doesn't offer HLT (it offers VIS)",
+    );
+  });
+
+  it.each([
+    [ump, 'HLT', 'EDIGAMI-UMP-CLASSIC'],
+    [deltaCare, 'DEN', 'EDIGAMI-DELTACARE'],
+    [eyeMed, 'VIS', 'EDIGAMI-EYEMED'],
+  ] as const)(
+    'takes the line and plan from %s when the coverage leaves them out',
+    (receiver, line, plan) => {
+      const { insuranceLine: _, plan: __, ...neutral } = health;
+      const model = new Transaction834Builder({ sender: hcaPebb, receiver })
+        .file(file)
+        .addSubscriber(person, (m) => m.addCoverage(neutral))
+        .build();
+      expect(model.members[0]?.coverages[0]).toStrictEqual({
+        ...health,
+        insuranceLine: line,
+        plan,
+      });
+    },
+  );
+
+  it('takes the first plan under a given line', () => {
+    const { plan: _, ...noPlan } = health;
+    const model = new Transaction834Builder({
+      sender: hcaPebb,
+      receiver: twoLines,
+    })
+      .file(file)
+      .addSubscriber(person, (m) =>
+        m.addCoverage({ ...noPlan, insuranceLine: 'DEN' }),
+      )
+      .build();
+    expect(model.members[0]?.coverages[0]?.plan).toBe('EDIGAMI-DEN-1');
+  });
+
+  it('needs insuranceLine when the receiver offers several lines', () => {
+    const { insuranceLine: _, ...noLine } = health;
+    const b = new Transaction834Builder({
+      sender: hcaPebb,
+      receiver: twoLines,
+    });
+    expect(() => b.addSubscriber(person, (m) => m.addCoverage(noLine))).toThrow(
+      "receiver 'twoLines' offers HLT, DEN; give insuranceLine",
+    );
   });
 
   it('needs file() before build()', () => {
