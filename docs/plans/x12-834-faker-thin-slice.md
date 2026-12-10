@@ -14,7 +14,7 @@ Written 2026-12-09. Turns the thin slice's definition of done ([RFC 00002](../rf
 | #   | Gap                                                                                  | Needed by | Status                                                                                                                                                   |
 | --- | ------------------------------------------------------------------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | G1  | Which guide is the Level 3 authority for `hcaPebb`                                   | Step 11   | **Decided:** HCA PEBB/SEBB guide v4.12 (draft). Thin-slice health carrier is `ump`; `premera` waits for Medicare retirees. Reinstate (`025`) is dropped. |
-| G2  | The 9xx SSN group ranges aren't verified against the current IRS publication         | Step 13   | Open: verify before step 13                                                                                                                              |
+| G2  | The 9xx SSN group ranges aren't verified against the current IRS publication         | Step 13   | **Decided:** area 900–999, group 01–49 is outside SSN, ITIN and ATIN ranges (IRS Pub 4757). `987-65-432x` is dropped: group 65 is an ITIN group          |
 | G3  | What "commit only combinations that actually differ" means                           | Step 16   | Open: decide at step 16                                                                                                                                  |
 | G4  | How the hand-written cross-check fixtures are compared with the faker                | Step 29   | **Decided:** byte equality, with every field pinned by override (RFC 00002, decision 10C)                                                                |
 | G5  | How "fails pyx12 for its recorded reason" maps pyx12 messages to `.error.json` kinds | Step 27   | Default: a table in the check script maps each `kind` to a pyx12 error code or pattern                                                                   |
@@ -101,11 +101,19 @@ The fixture from step 8 must stay byte-identical through this phase; the drift c
     - the scenario metadata also carries `profiles: { sender, receiver, overrides }`, so a truth file can record them (step 15). The registry is `src/scenarios/index.ts`; the fixture's file name is the scenario `id`
     - INS08: the scenario pins `FT` as a scenario override, so the fixture keeps its bytes. Dropping the override changes the fixture to `AC` on purpose
     - step 8's hand-written model moves to `src/sample-model.ts`. It is the oracle the builder must match exactly, and the renderer tests start from it
-13. **Seeded defaults and synthetic identity** (verify G2 first):
+13. **Seeded defaults and synthetic identity.** Done 2026-12-10:
     - one random stream per field path
     - names with the `TEST` marker, 9xx SSNs, 555-01xx phone numbers, `example.com` emails
     - a frozen list of WA cities, ZIP codes and county codes
     - tests for the marker, the SSN ranges, and "adding a field changes only that field"
+    - G2 verified first; RFC 00002 decision 14 now drops `987-65-4320`–`4329` (group 65 is an ITIN group), so hand-written fixtures use the same 900–999/01–49 range
+    - `src/identity.ts` (names, SSNs, phones, emails, addresses) and `src/wa-places.ts` (20 cities, one ZIP each, FIPS county codes). Both lists are frozen, append only
+    - the builder takes `{ seed }` (default 0); a scenario has `seed` and `build(seed?)`, ready for step 28. Paths look like `member[0].dmg.birthDate`
+    - in `SubscriberInput`, only INS03–05 are required. A given name is used whole; demographics fill per field; `ssn: null` and `address: null` leave them out. REF\*0F defaults to the SSN. Subscribers are 22–64 on `asOf`; gender is `F` or `M` (`U` by override)
+    - one last name in six has an apostrophe, one in six a hyphen; half have a middle initial; one address in five has a second line. Suffixes and maximum-length names wait for a model field (NM107) and a scenario that needs them
+    - phones, emails and county codes aren't in the model yet (no PER or N406); the generators wait for the step that adds them
+    - 40 files built from defaults only (3 subscribers each) pass pyx12; the registry test also checks every scenario's members with 4 seeds
+    - the step 8 fixture is unchanged: its scenario still gives every field
 14. **Rule engine:**
     - `rule(id, { source }, fn)`, run inside `.build()`
     - the first 2–3 rules, for example the date rules from RFC 00002 decision 12 and the audit rule (`030`/`XN`)

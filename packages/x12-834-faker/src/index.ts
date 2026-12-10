@@ -2,6 +2,7 @@
 // (docs/rfc/00002-x12-834-faker.md). The public API lands step by step, as
 // docs/plans/x12-834-faker-thin-slice.md describes.
 export {
+  type BuilderOptions,
   type BuilderProfiles,
   type FileInput,
   MemberBuilder,
@@ -27,6 +28,16 @@ export {
   renderEnvelope,
   type TransactionSet,
 } from './envelope.ts';
+export {
+  address,
+  email,
+  firstNames,
+  isSyntheticSsn,
+  lastNames,
+  personName,
+  phone,
+  ssn,
+} from './identity.ts';
 export type {
   Address,
   Coverage,
@@ -74,3 +85,4 @@ export {
   type Segment,
 } from './segment.ts';
 export { serialize } from './serialize.ts';
+export { type WaPlace, waPlaces } from './wa-places.ts';

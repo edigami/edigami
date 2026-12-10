@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isSyntheticSsn } from './identity.ts';
 import { hcaPebb } from './profiles/hca-pebb.ts';
 import { ump } from './profiles/ump.ts';
 import { scenario } from './scenario.ts';
@@ -15,6 +16,27 @@ describe('scenario', () => {
   it('keeps its metadata', () => {
     const s = scenario(meta, () => undefined);
     expect(s).toMatchObject(meta);
+    expect(s.seed).toBe(0);
+    expect(scenario({ ...meta, seed: 42 }, () => undefined).seed).toBe(42);
+  });
+
+  it('builds with its own seed unless given another', () => {
+    const s = scenario({ ...meta, seed: 42 }, (b) =>
+      b
+        .file({
+          asOf: { year: 2026, month: 12, day: 10 },
+          time: '0930',
+          reference: 'EDIGAMI-0001',
+          action: '2',
+        })
+        .addSubscriber({
+          maintenanceType: '021',
+          maintenanceReason: '28',
+          benefitStatus: 'A',
+        }),
+    );
+    expect(s.build()).toStrictEqual(s.build(42));
+    expect(s.build(43)).not.toStrictEqual(s.build(42));
   });
 
   it('builds on a fresh builder each time', () => {
@@ -70,6 +92,20 @@ describe('the registry', () => {
   it('builds every scenario', () => {
     for (const s of scenarios) {
       expect(s.build().members.length, s.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('uses only synthetic identities, with its own seed and others', () => {
+    for (const s of scenarios) {
+      for (const seed of [s.seed, 1, 2, 3]) {
+        for (const m of s.build(seed).members) {
+          expect(m.name.first, s.id).toContain('TEST');
+          expect(m.name.last, s.id).toContain('TEST');
+          if (m.ssn !== undefined) {
+            expect(isSyntheticSsn(m.ssn), s.id).toBe(true);
+          }
+        }
+      }
     }
   });
 });
