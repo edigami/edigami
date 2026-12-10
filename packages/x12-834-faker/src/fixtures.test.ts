@@ -12,7 +12,7 @@ describe('fixtures', () => {
     expect(new Set(paths).size).toBe(paths.length);
     for (const path of paths) {
       expect(path).toMatch(
-        /^fixtures\/x12\/(envelope|834\/005010X220A1)\/((valid|invalid)\/[a-z0-9-]+\.(x12|truth\.json)|SOURCES\.md)$/,
+        /^fixtures\/x12\/(envelope|834\/005010X220A1)\/((valid|invalid)\/[a-z0-9-]+\.(x12|truth\.json|error\.json)|SOURCES\.md)$/,
       );
     }
   });
@@ -25,6 +25,18 @@ describe('fixtures', () => {
       x12
         .filter((p) => p.includes('/valid/'))
         .map((p) => p.replace(/\.x12$/, '.truth.json')),
+    );
+  });
+
+  it('gives every .x12 file in invalid/ a .error.json, and nothing else', () => {
+    const paths = fixtures().map((f) => f.path);
+    const x12 = paths.filter((p) => p.endsWith('.x12'));
+    const errors = paths.filter((p) => p.endsWith('.error.json'));
+    expect(errors.length).toBeGreaterThan(0);
+    expect(errors).toEqual(
+      x12
+        .filter((p) => p.includes('/invalid/'))
+        .map((p) => p.replace(/\.x12$/, '.error.json')),
     );
   });
 

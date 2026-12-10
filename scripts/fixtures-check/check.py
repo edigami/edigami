@@ -1,8 +1,9 @@
 """Validate X12 fixtures with pyx12, all in one process.
 
 Every file under a `valid/` folder must pass. Every file under an
-`invalid/` folder must fail. Checking that it fails for its recorded
-reason comes later, with the `.error.json` sidecars.
+`invalid/` folder must fail for the reason its `.error.json` sidecar
+records: pyx12 must report exactly one error, and `REASONS` maps the
+sidecar's `kind` to the level, code and message pyx12 reports for it.
 
 Usage: python scripts/fixtures-check/check.py [path ...]
 
@@ -14,16 +15,45 @@ summary. Exits with 1 if any file has the wrong result.
 from __future__ import annotations
 
 import io
+import json
 import logging
+import re
 import sys
 import time
 from pathlib import Path
+from typing import Any, NamedTuple
 
 import pyx12.params
 import pyx12.x12n_document
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ROOT = REPO_ROOT / "fixtures" / "x12"
+
+
+class Reason(NamedTuple):
+    """What pyx12 reports for one `.error.json` kind."""
+
+    level: str  # interchange, group, transaction, segment or element
+    code: str  # pyx12's err_cde at that level
+    message: str  # a regex; {expected} and {actual} are filled in, escaped
+
+
+# G5: each `.error.json` kind (the faker's `ErrorKind`) and how pyx12 4.1
+# reports it. A kind that isn't here can't be checked, so its files fail.
+REASONS: dict[str, Reason] = {
+    # AK5/IK5 code 4: number of included segments doesn't match actual count.
+    "se-count-mismatch": Reason(
+        "transaction",
+        "4",
+        r"SE count of {actual} for SE02=\S+ is wrong\. I count {expected}",
+    ),
+    # AK9 code 4: group control number in GE doesn't match the GS.
+    "group-control-number-mismatch": Reason(
+        "group",
+        "4",
+        r"GE id={actual} does not match GS id={expected}",
+    ),
+}
 
 
 class Collect(logging.Handler):
@@ -67,14 +97,63 @@ def display(path: Path) -> str:
         return str(path)
 
 
-def validate(path: Path, param: pyx12.params.ParamsBase, log: Collect) -> bool:
+def validate(
+    path: Path, param: pyx12.params.ParamsBase, log: Collect
+) -> tuple[bool, list[tuple[str, str, str]]]:
+    """pyx12's verdict, and every error it reports as (level, code, message)."""
     log.messages.clear()
     # pyx12 writes a 997/999 acknowledgement; keep it in memory.
     ack = io.StringIO()
+    report = io.StringIO()
     with path.open(encoding="ascii", newline="") as src:
-        return pyx12.x12n_document.x12n_document(
-            param=param, src_file=src, fd_997=ack, fd_html=None
+        passed = pyx12.x12n_document.x12n_document(
+            param=param, src_file=src, fd_997=ack, fd_html=None, fd_json=report
         )
+    text = report.getvalue()
+    return passed, errors_in(json.loads(text)) if text else []
+
+
+def errors_in(report: dict[str, Any]) -> list[tuple[str, str, str]]:
+    """Flattens pyx12's JSON error report."""
+    found: list[tuple[str, str, str]] = []
+
+    def add(level: str, node: dict[str, Any]) -> None:
+        for e in node.get("errors", []):
+            found.append((level, str(e["err_cde"]), str(e["err_str"])))
+
+    for isa in report.get("interchanges", []):
+        add("interchange", isa)
+        for gs in isa.get("groups", []):
+            add("group", gs)
+            for st in gs.get("transactions", []):
+                add("transaction", st)
+                for seg in st.get("segments", []):
+                    add("segment", seg)
+                    for ele in seg.get("elements", []):
+                        add("element", ele)
+    return found
+
+
+def wrong_reason(path: Path, errors: list[tuple[str, str, str]]) -> str | None:
+    """Why an invalid file's errors don't match its `.error.json`, or None."""
+    sidecar = path.with_name(path.name.removesuffix(".x12") + ".error.json")
+    if not sidecar.is_file():
+        return f"no {sidecar.name} next to it"
+    error = json.loads(sidecar.read_text(encoding="utf-8"))["error"]
+    reason = REASONS.get(error["kind"])
+    if reason is None:
+        return f"kind '{error['kind']}' has no pyx12 mapping in REASONS"
+    message = reason.message.format(
+        expected=re.escape(str(error["expected"])),
+        actual=re.escape(str(error["actual"])),
+    )
+    wanted = f"{reason.level} error {reason.code} matching /{message}/"
+    if len(errors) != 1:
+        return f"expected only the {wanted}; pyx12 reported {len(errors)} errors"
+    level, code, text = errors[0]
+    if (level, code) != (reason.level, reason.code) or not re.fullmatch(message, text):
+        return f"expected the {wanted}"
+    return None
 
 
 def main(args: list[str]) -> int:
@@ -100,15 +179,23 @@ def main(args: list[str]) -> int:
             wrong += 1
             continue
         t0 = time.perf_counter()
-        passed = validate(path, param, log)
+        passed, errors = validate(path, param, log)
         elapsed = time.perf_counter() - t0
         times.append(elapsed)
         ms = f"{elapsed * 1000:.0f} ms"
-        if passed == expected:
-            print(f"ok   {display(path)} ({'passes' if passed else 'fails'}, {ms})")
+        problem = None
+        if passed != expected:
+            problem = f"expected to {'pass' if expected else 'fail'}"
+        elif not expected:
+            problem = wrong_reason(path, errors)
+        if problem is None:
+            result = "passes" if passed else "fails for its recorded reason"
+            print(f"ok   {display(path)} ({result}, {ms})")
         else:
             wrong += 1
-            print(f"FAIL {display(path)}: expected to {'pass' if expected else 'fail'} ({ms})")
+            print(f"FAIL {display(path)}: {problem} ({ms})")
+            for level, code, text in errors:
+                print(f"       {level} {code}: {text}")
             for message in log.messages:
                 print(f"       {message}")
     total = time.perf_counter() - start

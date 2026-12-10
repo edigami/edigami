@@ -17,3 +17,13 @@ These files test what doesn’t depend on the transaction set: ISA, GS and ST en
 | [`valid/pipe-element-separator.x12`](valid/pipe-element-separator.x12) | One 834 with `\|` between elements and `>` between components. | `one-group`, `one-set`, `other-delimiters`, `lf` | `add-subscriber-with-dependents` | synthetic, written for edigami |
 | [`valid/repetition-separator-brace.x12`](valid/repetition-separator-brace.x12) | One 834 with `{` as the repetition separator in ISA11. | `one-group`, `one-set`, `isa11`, `lf` | `add-subscriber-alone` | synthetic, written for edigami |
 | [`valid/all-delimiters-changed.x12`](valid/all-delimiters-changed.x12) | Two 834s with every delimiter changed: `!` elements, `\` components, `}` repetition and `\|` segment terminators, on one line. | `one-group`, `several-sets`, `other-delimiters`, `isa11`, `one-line` | `change-subscriber-name`, `monthly-audit` | synthetic, written for edigami |
+
+## Invalid files
+
+Each file in `invalid/` is a valid file above with one value broken after rendering. Its `.error.json` records the error a parser should report: the kind, the segment and element, and the expected and actual values. `pnpm fixtures:check` checks that pyx12 rejects the file for that reason.
+
+| File | What is broken | Error | Based on | Source |
+| --- | --- | --- | --- | --- |
+| [`invalid/se-count-one-too-many.x12`](invalid/se-count-one-too-many.x12) | SE01 counts one segment more than the set has. | `se-count-mismatch` (SE01: 15, not 14) | [`one-set-line-per-segment`](valid/one-set-line-per-segment.x12) | synthetic, written for edigami |
+| [`invalid/se-count-one-too-few-other-delimiters.x12`](invalid/se-count-one-too-few-other-delimiters.x12) | The second set’s SE01 counts one segment fewer than it has, in a file with every delimiter changed, on one line. | `se-count-mismatch` (SE01: 85, not 86) | [`all-delimiters-changed`](valid/all-delimiters-changed.x12) | synthetic, written for edigami |
+| [`invalid/ge02-repeats-first-group.x12`](invalid/ge02-repeats-first-group.x12) | The second group’s GE02 repeats the first group’s control number instead of its own GS06. | `group-control-number-mismatch` (GE02: 1, not 2) | [`several-groups`](valid/several-groups.x12) | synthetic, written for edigami |

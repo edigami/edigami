@@ -11,9 +11,16 @@
 //
 // A UTF-8 byte-order mark isn't valid X12, so no file here has one; it
 // belongs in the invalid fixtures (RFC 00001).
+//
+// The invalid envelope fixtures in `invalid/` are valid ones with one control
+// value broken after rendering (mutate.ts). Each has a `.error.json` (an
+// `ExpectedError`, invalid.ts) instead of a truth; `pnpm fixtures:check`
+// checks that pyx12 rejects the file for that reason.
 import { plainDate } from './dates.ts';
 import { renderEnvelope } from './envelope.ts';
 import type { Fixture } from './fixture.ts';
+import { type ErrorRecord, invalidFixtures } from './invalid.ts';
+import { findSegment, type Mutation, setElement } from './mutate.ts';
 import { envelopeParties, implementation834, render834Body } from './render.ts';
 import type { Scenario } from './scenario.ts';
 import { scenarios } from './scenarios/index.ts';
@@ -306,6 +313,122 @@ export function envelopeTruthOf(
   };
 }
 
+/** One invalid envelope fixture: a valid one with one thing broken. */
+export interface EnvelopeInvalidCase {
+  /** Kebab case; also the file name. */
+  readonly id: string;
+  /** One sentence: what is broken. */
+  readonly description: string;
+  readonly tags: readonly string[];
+  /** The id of the valid envelope case it breaks. */
+  readonly base: string;
+  /**
+   * What breaks the base's segments, and the error a parser should report.
+   * Reads the expected value from the valid segments, so it can't drift.
+   */
+  readonly breaks: (segments: readonly Segment[]) => {
+    readonly mutations: readonly Mutation[];
+    readonly error: ErrorRecord;
+  };
+}
+
+/** The element at `position` (1-based) of the segment `ref` picks, as text. */
+function elementOf(
+  segments: readonly Segment[],
+  id: string,
+  nth: number,
+  position: number,
+): string {
+  const segment = segments[findSegment(segments, { id, nth })] as Segment;
+  return String(segment.elements[position - 1]);
+}
+
+/** SE01 of one transaction set, moved by `by`. */
+function seCountOff(nth: number, by: number): EnvelopeInvalidCase['breaks'] {
+  return (segments) => {
+    const expected = Number(elementOf(segments, 'SE', nth, 1));
+    const actual = expected + by;
+    return {
+      mutations: [setElement({ id: 'SE', nth }, 1, String(actual))],
+      error: {
+        kind: 'se-count-mismatch',
+        segment: 'SE',
+        element: 'SE01',
+        expected,
+        actual,
+      },
+    };
+  };
+}
+
+/** Every invalid envelope fixture, in the order `SOURCES.md` lists them. */
+export const envelopeInvalidCases: readonly EnvelopeInvalidCase[] = [
+  {
+    id: 'se-count-one-too-many',
+    description: 'SE01 counts one segment more than the set has.',
+    tags: ['se-count', 'one-set', 'lf'],
+    base: 'one-set-line-per-segment',
+    breaks: seCountOff(1, +1),
+  },
+  {
+    id: 'se-count-one-too-few-other-delimiters',
+    description:
+      'The second set’s SE01 counts one segment fewer than it has, in a file with every delimiter changed, on one line.',
+    tags: ['se-count', 'several-sets', 'other-delimiters', 'one-line'],
+    base: 'all-delimiters-changed',
+    breaks: seCountOff(-1, -1),
+  },
+  {
+    id: 'ge02-repeats-first-group',
+    description:
+      'The second group’s GE02 repeats the first group’s control number instead of its own GS06.',
+    tags: ['group-control-number', 'several-groups', 'lf'],
+    base: 'several-groups',
+    breaks: (segments) => {
+      const expected = elementOf(segments, 'GS', 2, 6);
+      const actual = elementOf(segments, 'GS', 1, 6);
+      return {
+        mutations: [setElement({ id: 'GE', nth: 2 }, 2, actual)],
+        error: {
+          kind: 'group-control-number-mismatch',
+          segment: 'GE',
+          element: 'GE02',
+          expected,
+          actual,
+        },
+      };
+    },
+  },
+];
+
+function envelopeCaseById(id: string): EnvelopeCase {
+  const found = envelopeCases.find((c) => c.id === id);
+  if (found === undefined) {
+    throw new Error(`invalid envelope fixture breaks unknown case '${id}'`);
+  }
+  return found;
+}
+
+/** The `.x12` file and `.error.json` of one invalid envelope case. */
+export function envelopeInvalidFixtures(
+  c: EnvelopeInvalidCase,
+): [Fixture, Fixture] {
+  const base = envelopeCaseById(c.base);
+  const segments = envelopeSegments(base);
+  const { mutations, error } = c.breaks(segments);
+  return invalidFixtures({
+    folder: envelopeFolder,
+    id: c.id,
+    description: c.description,
+    tags: c.tags,
+    segments,
+    mutations,
+    delimiters: base.delimiters,
+    layout: base.layout,
+    error,
+  });
+}
+
 /** Escapes text for a Markdown table cell. */
 function cell(text: string): string {
   return text.replaceAll('|', '\\|');
@@ -314,6 +437,7 @@ function cell(text: string): string {
 /** `SOURCES.md` for the envelope folder: one row per fixture. */
 export function envelopeSourcesFixture(
   list: readonly EnvelopeCase[] = envelopeCases,
+  invalidList: readonly EnvelopeInvalidCase[] = envelopeInvalidCases,
 ): Fixture {
   const lines = [
     '<!-- Generated by `pnpm fixtures` from packages/x12-834-faker/src/envelope-fixtures.ts. Do not edit. -->',
@@ -341,11 +465,35 @@ export function envelopeSourcesFixture(
     ];
     lines.push(`| ${row.join(' | ')} |`);
   }
+  lines.push(
+    '',
+    '## Invalid files',
+    '',
+    'Each file in `invalid/` is a valid file above with one value broken after rendering. Its `.error.json` records the error a parser should report: the kind, the segment and element, and the expected and actual values. `pnpm fixtures:check` checks that pyx12 rejects the file for that reason.',
+    '',
+    '| File | What is broken | Error | Based on | Source |',
+    '| --- | --- | --- | --- | --- |',
+  );
+  for (const c of invalidList) {
+    const file = `invalid/${c.id}.x12`;
+    const { error } = c.breaks(envelopeSegments(envelopeCaseById(c.base)));
+    const row = [
+      `[\`${file}\`](${file})`,
+      cell(c.description),
+      `\`${error.kind}\` (${error.element ?? error.segment}: ${error.actual}, not ${error.expected})`,
+      `[\`${c.base}\`](valid/${c.base}.x12)`,
+      'synthetic, written for edigami',
+    ];
+    lines.push(`| ${row.join(' | ')} |`);
+  }
   lines.push('');
   return { path: `${envelopeFolder}/SOURCES.md`, content: lines.join('\n') };
 }
 
-/** Every envelope fixture: each case's `.x12` and `.truth.json`, then `SOURCES.md`. */
+/**
+ * Every envelope fixture: each valid case's `.x12` and `.truth.json`, each
+ * invalid case's `.x12` and `.error.json`, then `SOURCES.md`.
+ */
 export function envelopeFixtures(): Fixture[] {
   return [
     ...envelopeCases.flatMap((c) => {
@@ -361,6 +509,7 @@ export function envelopeFixtures(): Fixture[] {
         },
       ];
     }),
+    ...envelopeInvalidCases.flatMap(envelopeInvalidFixtures),
     envelopeSourcesFixture(),
   ];
 }

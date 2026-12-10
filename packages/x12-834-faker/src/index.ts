@@ -42,10 +42,13 @@ export {
 } from './envelope.ts';
 export {
   type EnvelopeCase,
+  type EnvelopeInvalidCase,
   type EnvelopeTruth,
   envelopeCases,
   envelopeFixtures,
   envelopeFolder,
+  envelopeInvalidCases,
+  envelopeInvalidFixtures,
   envelopeSegments,
   envelopeSourcesFixture,
   envelopeTruthOf,

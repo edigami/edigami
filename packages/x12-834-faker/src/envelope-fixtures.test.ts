@@ -3,9 +3,12 @@ import {
   type EnvelopeCase,
   envelopeCases,
   envelopeFixtures,
+  envelopeInvalidCases,
+  envelopeInvalidFixtures,
   envelopeSegments,
   envelopeTruthOf,
 } from './envelope-fixtures.ts';
+import type { ExpectedError } from './invalid.ts';
 
 const content = (c: EnvelopeCase): string => {
   const found = envelopeFixtures().find((f) =>
@@ -138,5 +141,83 @@ describe('envelope fixtures', () => {
   it('refuses an unknown scenario', () => {
     const c = { ...(envelopeCases[0] as EnvelopeCase), groups: [['no-such']] };
     expect(() => envelopeSegments(c)).toThrow(/unknown scenario 'no-such'/);
+  });
+});
+
+describe('invalid envelope fixtures', () => {
+  const baseOf = (id: string): EnvelopeCase =>
+    envelopeCases.find((c) => c.id === id) as EnvelopeCase;
+
+  it('has distinct ids, none shared with a valid file', () => {
+    const ids = envelopeInvalidCases.map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) {
+      expect(envelopeCases.map((c) => c.id)).not.toContain(id);
+    }
+  });
+
+  // RFC 00002, section 15: wrong SE01 and mismatched control numbers.
+  it('covers both kinds', () => {
+    const kinds = envelopeInvalidCases.map(
+      (c) => c.breaks(envelopeSegments(baseOf(c.base))).error.kind,
+    );
+    expect(new Set(kinds)).toEqual(
+      new Set(['se-count-mismatch', 'group-control-number-mismatch']),
+    );
+  });
+
+  it.each(envelopeInvalidCases)(
+    '$id: changes one element of its base, to the recorded value',
+    (c) => {
+      const base = baseOf(c.base);
+      const [x12, sidecar] = envelopeInvalidFixtures(c);
+      expect(x12.path).toBe(`fixtures/x12/envelope/invalid/${c.id}.x12`);
+      expect(sidecar.path).toBe(
+        `fixtures/x12/envelope/invalid/${c.id}.error.json`,
+      );
+      const before = read(content(base));
+      const after = read(x12.content);
+      expect(after.length).toBe(before.length);
+      const changed = after.flatMap((s, i) =>
+        s.flatMap((value, j) =>
+          value === before[i]?.[j] ? [] : [{ segment: s[0], j, value }],
+        ),
+      );
+      const expected = JSON.parse(sidecar.content) as ExpectedError;
+      const { error } = expected;
+      expect(changed).toEqual([
+        {
+          segment: error.segment,
+          j: Number(error.element?.slice(-2)),
+          value: String(error.actual),
+        },
+      ]);
+      const was = before.flatMap((s, i) =>
+        s.flatMap((value, j) => (value === after[i]?.[j] ? [] : [value])),
+      );
+      expect(was).toEqual([String(error.expected)]);
+      expect(expected.fixture).toEqual({
+        id: c.id,
+        description: c.description,
+        tags: c.tags,
+      });
+    },
+  );
+
+  it.each(envelopeInvalidCases)('$id: keeps its base’s layout', (c) => {
+    const base = baseOf(c.base);
+    const [x12] = envelopeInvalidFixtures(c);
+    const text = content(base);
+    expect(x12.content.length).toBe(text.length);
+    expect(x12.content.replace(/[^\r\n]/g, '')).toBe(
+      text.replace(/[^\r\n]/g, ''),
+    );
+  });
+
+  it('refuses an unknown base', () => {
+    const c = { ...envelopeInvalidCases[0], base: 'no-such' };
+    expect(() => envelopeInvalidFixtures(c as never)).toThrow(
+      /unknown case 'no-such'/,
+    );
   });
 });

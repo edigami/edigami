@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "se-count-one-too-many",
+    "description": "SE01 counts one segment more than the set has.",
+    "tags": [
+      "se-count",
+      "one-set",
+      "lf"
+    ]
+  },
+  "error": {
+    "kind": "se-count-mismatch",
+    "segment": "SE",
+    "element": "SE01",
+    "expected": 14,
+    "actual": 15
+  }
+}
