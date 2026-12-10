@@ -46,12 +46,13 @@ RFC 00001's open question (how tests read fixtures) doesn't block the faker. It 
 
 4. **Calendar dates.** Done 2026-12-10: `PlainDate { year, month, day }`, parse and format `CCYYMMDD`, `addDays`, `addMonths`, `firstOfNextMonth`, `endOfMonth`, `compare`. Tests cover Feb 29 and year-end.
 5. **Frozen PRNG.** Done 2026-12-10: `mulberry32` plus a frozen string hash for `rng(seed, path)`. Golden-value tests pin the first outputs, so any change to the PRNG fails loudly.
-6. **Segments and serializer:**
+6. **Segments and serializer.** Done 2026-12-10:
    - `Segment = { id, elements: (string | string[])[] }`
    - a delimiter profile (element, component, repetition and segment separators)
    - a layout profile (one line, LF, CRLF, BOM)
    - ISA fixed-width padding
    - golden-string tests
+   - the serializer rejects a value that contains a delimiter or a line break, because X12 has no escaping, and drops trailing empty elements and components
 7. **Envelope renderer:** takes transaction sets plus `asOf` and returns ISA/GS/ST…SE/GE/IEA, filling in SE01, GE01, IEA01 and matching control numbers. Tests cover the counts and the matching.
 8. **First fixture, hand-assembled:**
    - "add a subscriber alone" as a hard-coded segment list, with no builder yet

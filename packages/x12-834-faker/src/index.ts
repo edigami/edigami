@@ -15,3 +15,16 @@ export {
   plainDate,
 } from './dates.ts';
 export { fnv1a32, mulberry32, type Rng, rng } from './rng.ts';
+export {
+  type Delimiters,
+  defaultDelimiters,
+  type Element,
+  type IsaFields,
+  isa,
+  isaWidths,
+  type Layout,
+  linePerSegment,
+  oneLine,
+  type Segment,
+} from './segment.ts';
+export { serialize } from './serialize.ts';
