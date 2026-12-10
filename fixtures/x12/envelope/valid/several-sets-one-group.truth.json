@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "several-sets-one-group",
+    "description": "Three 834s in one group: ST02 runs 0001 to 0003.",
+    "tags": [
+      "one-group",
+      "several-sets",
+      "usual-delimiters",
+      "lf"
+    ]
+  },
+  "delimiters": {
+    "element": "*",
+    "component": ":",
+    "repetition": "^",
+    "segment": "~"
+  },
+  "layout": {
+    "newline": "lf",
+    "bom": false
+  },
+  "interchange": {
+    "controlNumber": "000000104",
+    "date": "261210",
+    "time": "0800",
+    "senderId": "EDIGAMI-HCA",
+    "receiverId": "EDIGAMI-UMP"
+  },
+  "groups": [
+    {
+      "controlNumber": "1",
+      "functionalId": "BE",
+      "version": "005010X220A1",
+      "transactionSets": [
+        {
+          "controlNumber": "0001",
+          "code": "834",
+          "segmentCount": 14,
+          "scenario": "add-subscriber-alone"
+        },
+        {
+          "controlNumber": "0002",
+          "code": "834",
+          "segmentCount": 41,
+          "scenario": "add-subscriber-with-dependents"
+        },
+        {
+          "controlNumber": "0003",
+          "code": "834",
+          "segmentCount": 15,
+          "scenario": "change-subscriber-name"
+        }
+      ]
+    }
+  ]
+}

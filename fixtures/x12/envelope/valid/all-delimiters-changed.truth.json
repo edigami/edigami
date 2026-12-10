@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "all-delimiters-changed",
+    "description": "Two 834s with every delimiter changed: `!` elements, `\\` components, `}` repetition and `|` segment terminators, on one line.",
+    "tags": [
+      "one-group",
+      "several-sets",
+      "other-delimiters",
+      "isa11",
+      "one-line"
+    ]
+  },
+  "delimiters": {
+    "element": "!",
+    "component": "\\",
+    "repetition": "}",
+    "segment": "|"
+  },
+  "layout": {
+    "newline": "none",
+    "bom": false
+  },
+  "interchange": {
+    "controlNumber": "000000109",
+    "date": "261210",
+    "time": "0800",
+    "senderId": "EDIGAMI-HCA",
+    "receiverId": "EDIGAMI-UMP"
+  },
+  "groups": [
+    {
+      "controlNumber": "1",
+      "functionalId": "BE",
+      "version": "005010X220A1",
+      "transactionSets": [
+        {
+          "controlNumber": "0001",
+          "code": "834",
+          "segmentCount": 15,
+          "scenario": "change-subscriber-name"
+        },
+        {
+          "controlNumber": "0002",
+          "code": "834",
+          "segmentCount": 86,
+          "scenario": "monthly-audit"
+        }
+      ]
+    }
+  ]
+}

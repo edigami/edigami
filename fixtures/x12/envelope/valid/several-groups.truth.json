@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "several-groups",
+    "description": "Two groups of one 834 each: GS06 runs 1 to 2 and ST02 keeps counting across them.",
+    "tags": [
+      "several-groups",
+      "one-set",
+      "usual-delimiters",
+      "lf"
+    ]
+  },
+  "delimiters": {
+    "element": "*",
+    "component": ":",
+    "repetition": "^",
+    "segment": "~"
+  },
+  "layout": {
+    "newline": "lf",
+    "bom": false
+  },
+  "interchange": {
+    "controlNumber": "000000105",
+    "date": "261210",
+    "time": "0800",
+    "senderId": "EDIGAMI-HCA",
+    "receiverId": "EDIGAMI-UMP"
+  },
+  "groups": [
+    {
+      "controlNumber": "1",
+      "functionalId": "BE",
+      "version": "005010X220A1",
+      "transactionSets": [
+        {
+          "controlNumber": "0001",
+          "code": "834",
+          "segmentCount": 14,
+          "scenario": "add-subscriber-alone"
+        }
+      ]
+    },
+    {
+      "controlNumber": "2",
+      "functionalId": "BE",
+      "version": "005010X220A1",
+      "transactionSets": [
+        {
+          "controlNumber": "0002",
+          "code": "834",
+          "segmentCount": 15,
+          "scenario": "terminate-subscriber"
+        }
+      ]
+    }
+  ]
+}

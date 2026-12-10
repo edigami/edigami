@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "several-groups-several-sets",
+    "description": "Two groups of two 834s each, every segment on one line.",
+    "tags": [
+      "several-groups",
+      "several-sets",
+      "usual-delimiters",
+      "one-line"
+    ]
+  },
+  "delimiters": {
+    "element": "*",
+    "component": ":",
+    "repetition": "^",
+    "segment": "~"
+  },
+  "layout": {
+    "newline": "none",
+    "bom": false
+  },
+  "interchange": {
+    "controlNumber": "000000106",
+    "date": "261210",
+    "time": "0800",
+    "senderId": "EDIGAMI-HCA",
+    "receiverId": "EDIGAMI-UMP"
+  },
+  "groups": [
+    {
+      "controlNumber": "1",
+      "functionalId": "BE",
+      "version": "005010X220A1",
+      "transactionSets": [
+        {
+          "controlNumber": "0001",
+          "code": "834",
+          "segmentCount": 14,
+          "scenario": "add-subscriber-alone"
+        },
+        {
+          "controlNumber": "0002",
+          "code": "834",
+          "segmentCount": 23,
+          "scenario": "add-dependent-to-subscriber"
+        }
+      ]
+    },
+    {
+      "controlNumber": "2",
+      "functionalId": "BE",
+      "version": "005010X220A1",
+      "transactionSets": [
+        {
+          "controlNumber": "0003",
+          "code": "834",
+          "segmentCount": 24,
+          "scenario": "terminate-dependent"
+        },
+        {
+          "controlNumber": "0004",
+          "code": "834",
+          "segmentCount": 15,
+          "scenario": "cancel-subscriber"
+        }
+      ]
+    }
+  ]
+}

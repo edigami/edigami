@@ -193,7 +193,15 @@ One scenario or capability per pull request. Each adds its scenario, any new bui
 
 ### E. Envelope and invalid fixtures
 
-25. Envelope fixtures in `fixtures/x12/envelope/valid/`, each with a minimal 834 body: several GS, several ST, other delimiters, ISA11 values and every layout.
+25. Envelope fixtures in `fixtures/x12/envelope/valid/`, each with a minimal 834 body: several GS, several ST, other delimiters, ISA11 values and every layout. Done 2026-12-10:
+
+- `src/envelope-fixtures.ts` lists 9 cases (RFC 00001 asks for 8–10): one set with LF, one line and CRLF; three sets in one group; two groups; two groups of two sets; `|` and `>` separators; `{` in ISA11; and every delimiter changed (`!`, `\`, `}`, `|`) on one line
+- each transaction set is a registered scenario's 834 body (`render834Body`), so pyx12 checks every set and BGN02 tells the sets apart; `envelopeParties()` moved out of `render834` so both use the same sender and receiver values
+- each `.x12` file gets a `.truth.json` (`EnvelopeTruth`, `schemaVersion: 1`) read back from the rendered segments: delimiters, layout, ISA13, and each group's and set's control number and SE01; plus a generated `SOURCES.md` for the folder
+- no file has a BOM: it isn't valid X12, and RFC 00001 lists it with the invalid files
+- the serializer's delimiter guard refused `'` as a segment terminator, because a seeded surname is `O'TESTPOPLAR`; that case uses `|`
+- pyx12 passes all 9; copies of three of them with SE01 off by one fail, so pyx12 really reads the other delimiters and CRLF
+
 26. Post-render mutator API and the `.error.json` writer.
 27. 2–3 invalid envelope mutations (wrong SE01, GS06/GE02 mismatch); `fixtures:check` expects each to fail for its mapped reason (G5).
 

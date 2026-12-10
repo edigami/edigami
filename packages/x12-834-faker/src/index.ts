@@ -41,6 +41,17 @@ export {
   type TransactionSet,
 } from './envelope.ts';
 export {
+  type EnvelopeCase,
+  type EnvelopeTruth,
+  envelopeCases,
+  envelopeFixtures,
+  envelopeFolder,
+  envelopeSegments,
+  envelopeSourcesFixture,
+  envelopeTruthOf,
+  envelopeTruthSchemaVersion,
+} from './envelope-fixtures.ts';
+export {
   address,
   email,
   firstNames,
@@ -86,7 +97,13 @@ export {
 } from './profiles/profile.ts';
 export { ump } from './profiles/ump.ts';
 export { referenceDocs, rulesReference } from './reference.ts';
-export { implementation834, render834, render834Body } from './render.ts';
+export {
+  type EnvelopeParties,
+  envelopeParties,
+  implementation834,
+  render834,
+  render834Body,
+} from './render.ts';
 export { fnv1a32, mulberry32, type Rng, rng } from './rng.ts';
 export {
   appliesTo,

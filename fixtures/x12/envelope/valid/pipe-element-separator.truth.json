@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "pipe-element-separator",
+    "description": "One 834 with `|` between elements and `>` between components.",
+    "tags": [
+      "one-group",
+      "one-set",
+      "other-delimiters",
+      "lf"
+    ]
+  },
+  "delimiters": {
+    "element": "|",
+    "component": ">",
+    "repetition": "^",
+    "segment": "~"
+  },
+  "layout": {
+    "newline": "lf",
+    "bom": false
+  },
+  "interchange": {
+    "controlNumber": "000000107",
+    "date": "261210",
+    "time": "0800",
+    "senderId": "EDIGAMI-HCA",
+    "receiverId": "EDIGAMI-UMP"
+  },
+  "groups": [
+    {
+      "controlNumber": "1",
+      "functionalId": "BE",
+      "version": "005010X220A1",
+      "transactionSets": [
+        {
+          "controlNumber": "0001",
+          "code": "834",
+          "segmentCount": 41,
+          "scenario": "add-subscriber-with-dependents"
+        }
+      ]
+    }
+  ]
+}
