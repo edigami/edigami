@@ -88,8 +88,24 @@ export interface Member {
   readonly address?: Address;
   /** DMG. */
   readonly demographics: Demographics;
+  /**
+   * Loop 2100B: what the member was known as before a correction or change,
+   * for example the last name before a marriage. When present, 2100A's
+   * NM101 is `74` (corrected insured) instead of `IL`.
+   */
+  readonly incorrect?: IncorrectMember;
   /** Loop 2300, one HD each. */
   readonly coverages: readonly Coverage[];
+}
+
+/** Loop 2100B: the member's previous name and, if they changed, other values. */
+export interface IncorrectMember {
+  /** NM103–NM105, with NM101 `70`. */
+  readonly name: PersonName;
+  /** NM109 with NM108 `34`: the previous SSN, if it changed. */
+  readonly ssn?: string;
+  /** DMG: the previous birth date and gender, if either changed. */
+  readonly demographics?: Demographics;
 }
 
 export interface PersonName {

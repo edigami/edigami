@@ -33,3 +33,10 @@ In a household (a subscriber and the dependents that follow it), every coverage 
 
 - Source: HCA-4.12 #194 (inferred)
 - Senders: all
+
+## `incorrect-member-on-change`
+
+A member sent with an incorrect name or demographics (loop 2100B) is a change (INS03 `001`), and loop 2100B differs from loop 2100A in at least one value it carries.
+
+- Source: HCA-4.12 #70, #150, #161 (inferred)
+- Senders: all

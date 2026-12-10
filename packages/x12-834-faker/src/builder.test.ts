@@ -525,3 +525,107 @@ describe('addDependent', () => {
     expect(JSON.parse(JSON.stringify(members))).toStrictEqual(members);
   });
 });
+
+describe('loop 2100B (incorrect)', () => {
+  const change = {
+    maintenanceType: '001',
+    maintenanceReason: 'XN',
+    benefitStatus: 'A',
+  } as const;
+  const existing: Coverage = { ...health, maintenanceType: '001' };
+
+  function changed(seed: number, input: Partial<SubscriberInput> = {}): Member {
+    const model = new Transaction834Builder(
+      { sender: hcaPebb, receiver: ump },
+      { seed },
+    )
+      .file(file)
+      .addSubscriber({ ...change, incorrect: {}, ...input }, (m) =>
+        m.addCoverage(existing),
+      )
+      .build();
+    return model.members[0] as Member;
+  }
+
+  it('keeps the first and middle name and generates another last name', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const m = changed(seed);
+      expect(m.incorrect?.name.first).toBe(m.name.first);
+      expect(m.incorrect?.name.middle).toBe(m.name.middle);
+      expect(m.incorrect?.name.last).not.toBe(m.name.last);
+      expect(m.incorrect?.name.last).toMatch(/TEST/);
+    }
+  });
+
+  it('leaves out the previous SSN and demographics unless given', () => {
+    const m = changed(1);
+    expect(Object.keys(m.incorrect ?? {})).toEqual(['name']);
+  });
+
+  it('keeps the fields given and copies the rest from the member', () => {
+    const m = changed(2, {
+      incorrect: {
+        name: { first: 'TESTOLDFIRST' },
+        ssn: '900010009',
+        demographics: { gender: 'U' },
+      },
+    });
+    expect(m.incorrect).toStrictEqual({
+      name: { ...m.name, first: 'TESTOLDFIRST' },
+      ssn: '900010009',
+      demographics: { ...m.demographics, gender: 'U' },
+    });
+  });
+
+  it('changes no other generated value', () => {
+    const { incorrect: _i, ...withIt } = changed(3);
+    const without = new Transaction834Builder(
+      { sender: hcaPebb, receiver: ump },
+      { seed: 3 },
+    )
+      .file(file)
+      .addSubscriber(change, (m) => m.addCoverage(existing))
+      .build().members[0];
+    expect(withIt).toStrictEqual(without);
+  });
+
+  it('places loop 2100B before the coverages, in file order', () => {
+    expect(Object.keys(changed(4)).slice(-2)).toEqual([
+      'incorrect',
+      'coverages',
+    ]);
+  });
+
+  it('works for a dependent too', () => {
+    const model = new Transaction834Builder({ sender: hcaPebb, receiver: ump })
+      .file(file)
+      .addSubscriber({ ...change }, (m) =>
+        m.addCoverage({ ...existing, coverageLevel: 'ESP' }),
+      )
+      .addDependent(
+        {
+          ...change,
+          relationship: '01',
+          incorrect: { name: { last: 'TESTOLD' } },
+        },
+        (m) => m.addCoverage({ ...existing, coverageLevel: 'ESP' }),
+      )
+      .build();
+    const spouse = model.members[1] as Member;
+    expect(spouse.incorrect?.name).toStrictEqual({
+      ...spouse.name,
+      last: 'TESTOLD',
+    });
+  });
+
+  it('fails the build when the member isn’t a change', () => {
+    expect(() =>
+      changed(5, { maintenanceType: '021', maintenanceReason: '28' }),
+    ).toThrow(/incorrect-member-on-change/);
+  });
+
+  it('survives a JSON round trip', () => {
+    const m = changed(6, { incorrect: { demographics: { gender: 'U' } } });
+    expect(JSON.parse(JSON.stringify(m))).toStrictEqual(m);
+  });
+});

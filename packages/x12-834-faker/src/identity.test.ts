@@ -4,6 +4,7 @@ import {
   email,
   firstNames,
   isSyntheticSsn,
+  lastName,
   lastNames,
   personName,
   phone,
@@ -93,6 +94,12 @@ describe('personName', () => {
   it('draws first and last names from the TEST lists', () => {
     expect(firstNames.every((n) => n.startsWith('TEST'))).toBe(true);
     expect(lastNames.every((n) => n.startsWith('TEST'))).toBe(true);
+  });
+
+  it('takes its last name from lastName() on the same stream', () => {
+    for (const seed of SEEDS.slice(0, 200)) {
+      expect(nameFor(seed).last).toBe(lastName(rng(seed, 'name.last')));
+    }
   });
 
   it('keeps each part on its own stream', () => {

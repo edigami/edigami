@@ -3,9 +3,11 @@
 import type { Scenario } from '../scenario.ts';
 import { addSubscriberAlone } from './add-subscriber-alone.ts';
 import { addSubscriberWithDependents } from './add-subscriber-with-dependents.ts';
+import { changeSubscriberName } from './change-subscriber-name.ts';
 
 /** Every registered scenario. */
 export const scenarios: readonly Scenario[] = [
   addSubscriberAlone,
   addSubscriberWithDependents,
+  changeSubscriberName,
 ];

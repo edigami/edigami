@@ -148,7 +148,14 @@ One scenario or capability per pull request. Each adds its scenario, any new bui
     - pyx12 passes the fixture, the scenario for all three carriers with 3 seeds (with `add-subscriber-alone`, 18 files), and 40 seeds for `ump`
     - open, for the user: HCA-4.12 #75 says INS08 is `AC` "on all records", which may mean dependents too; the model keeps INS08 for subscribers only. And INS04 `28` (initial enrollment, used by both scenarios) isn't in the guide's INS04 list (01, 02, 03, 04, 07, 09, 20, 21, 22, XN)
     - RFC 00002 section 15: moves "~9 scenarios" forward (2 of ~9); closes no checkbox
-18. Demographic change, `001`, in a changes-only file (`BGN08=2`).
+18. Demographic change, `001`, in a changes-only file (`BGN08=2`). Done 2026-12-10:
+    - the change is a last-name change, so the old name goes in loop 2100B (NM1\*70, HCA-4.12 #150–165) and 2100A's NM101 becomes `74`, corrected insured (#151). `Member.incorrect` (`IncorrectMember`: name, optional SSN and DMG) is the model's 2100B; the renderer writes NM1\*70 and, if given, its DMG after 2100A's DMG
+    - `SubscriberInput` and `DependentInput` take `incorrect?: IncorrectInput`. Fields given are kept and the rest copy the member's current values; `incorrect: {}` keeps the first and middle name and generates a different `TEST` last name (stream `member[i].incorrect.name.last`). The old SSN and DMG are left out unless given. Adding `incorrect` changes no other generated value. `lastName()` is split out of `personName()` with unchanged output
+    - new rule `incorrect-member-on-change` (HCA-4.12 #70, #150, #161, inferred): a member with loop 2100B has INS03 `001`, and 2100B differs from 2100A in a value it carries. Every sender
+    - scenario `change-subscriber-name`: an enrolled employee (EMP since 2026-01-01) with INS `001`/`XN`/`A` and HD01 `001`; the coverage itself doesn't change, but HCA-4.12 #189 makes the HD loop required. Identities are seeded defaults; carrier-neutral, so `deltaCare` and `eyeMed` come out `same` (G3) and only `ump`'s file is committed. The other fixtures are byte-identical
+    - pyx12 passes the fixture, every scenario for all three carriers with 3 seeds (27 files), and 40 seeds of the new scenario
+    - open, for the user: INS04 is `XN` (notification only), because the guide's INS04 list (#71) has no code for a demographic change. The TR3's code is `25` (change in identifying data elements). Also, the guide has no DTP\*303 (maintenance effective date) row, so the file doesn't say when the name changed
+    - RFC 00002 section 15: moves "~9 scenarios" forward (3 of ~9); closes no checkbox
 19. Add a dependent to an existing subscriber.
 20. Terminate a subscriber (`024`).
 21. Terminate only a dependent (`024`).
