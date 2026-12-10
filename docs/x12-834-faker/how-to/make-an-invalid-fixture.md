@@ -1,0 +1,67 @@
+# Make an invalid fixture
+
+An invalid fixture is a valid file with one thing broken after rendering, to test that parsers report the error. Instead of a `.truth.json`, it has a `.error.json` [sidecar](../concepts/glossary.md#sidecar): the error a parser should report. This guide adds a CRLF file whose SE01 counts two segments too few.
+
+The builder never makes a broken file. A [mutation](../concepts/glossary.md#mutation) breaks the rendered segments instead, and the serializer still runs after it ([the pipeline](../architecture.md#the-pipeline)).
+
+## 1. Pick the file and what to break
+
+An invalid envelope fixture breaks one of the valid files in [`fixtures/x12/envelope/`](../../../fixtures/x12/envelope/SOURCES.md), named by its case id in `envelope-fixtures.ts`. Break one thing only, so the file fails for one reason.
+
+The error must be a kind pyx12 can report. The kinds are the `ErrorKind` type in `invalid.ts`: `se-count-mismatch` and `group-control-number-mismatch`.
+
+## 2. Write the case
+
+Add an object to `envelopeInvalidCases` in `packages/x12-834-faker/src/envelope-fixtures.ts`:
+
+```ts
+// An invalid envelope fixture: SE01 of a CRLF file counts two segments fewer
+// than the set has. Add the object to `envelopeInvalidCases` in
+// envelope-fixtures.ts to register it.
+import type { EnvelopeInvalidCase } from '../envelope-fixtures.ts';
+import { findSegment, setElement } from '../mutate.ts';
+
+export const seCountTwoTooFew: EnvelopeInvalidCase = {
+  id: 'se-count-two-too-few-crlf',
+  description:
+    'SE01 counts two segments fewer than the set has, in a CRLF file.',
+  tags: ['se-count', 'one-set', 'crlf'],
+  base: 'one-set-crlf',
+  breaks: (segments) => {
+    // Read the right count from the valid file, so it can't drift.
+    const se = segments[findSegment(segments, { id: 'SE' })];
+    const expected = Number(se?.elements[0]);
+    const actual = expected - 2;
+    return {
+      mutations: [setElement({ id: 'SE' }, 1, String(actual))],
+      error: {
+        kind: 'se-count-mismatch',
+        segment: 'SE',
+        element: 'SE01',
+        expected,
+        actual,
+      },
+    };
+  },
+};
+```
+
+- `base` is the valid case it breaks.
+- `breaks` gets the valid segments and returns the mutations and the error. Read the expected value from the segments, so the error can't drift from the file.
+- `setElement`, `removeSegment` and `insertAfter` in `mutate.ts` make the mutations. Each picks a segment by its ID and, with `nth`, which one: `-1` is the last.
+- `invalidFixtures()` throws if the mutations leave the file as it was.
+
+## 3. Write the fixture and check it
+
+```sh
+pnpm fixtures
+pnpm fixtures:check fixtures/x12/envelope/invalid/se-count-two-too-few-crlf.x12
+```
+
+`pnpm fixtures` writes the `.x12` file, its `.error.json` and a row in `SOURCES.md`. `pnpm fixtures:check` passes only if pyx12 rejects the file with the error the `.error.json` records.
+
+## A new kind of error
+
+To add a kind, add it to `ErrorKind` in `invalid.ts`, then map it to what pyx12 reports in `REASONS` in `scripts/fixtures-check/check.py`, and add it to the table in [scripts/fixtures-check](../../../scripts/fixtures-check/README.md). A kind that isn't in `REASONS` can't be checked, so its files fail.
+
+The example above is `packages/x12-834-faker/src/examples/se-count-two-too-few.ts`. A test builds its two files and checks the recorded error.
