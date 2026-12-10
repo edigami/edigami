@@ -2,8 +2,9 @@
 // specific to a sender. It sets every value, so stacking sender and receiver
 // profiles on top never leaves one unset.
 //
-// IDs are placeholders (RFC 00002, decision 14). They aren't tax IDs, so the
-// qualifiers are `ZZ` (mutually defined) rather than `30` (federal tax ID).
+// IDs are placeholders (RFC 00002, decision 14), at most 15 characters so
+// they fit ISA06/ISA08 and GS02/GS03. They aren't tax IDs, so the qualifiers
+// are `ZZ` (mutually defined) rather than `30` (federal tax ID).
 // The TR3 isn't purchased, so its code values are cited as inferred: pyx12
 // accepts each of them.
 import type { BaseProfile } from './profile.ts';
@@ -26,10 +27,10 @@ export const base: BaseProfile = {
       source:
         'TR3 (inferred): ZZ mutually defined; placeholder IDs are not tax IDs',
     },
-    receiverId: { value: 'EDIGAMI-RECEIVER', source: placeholder },
+    receiverId: { value: 'EDIGAMI-RCVR', source: placeholder },
     usage: { value: 'T', source: 'edigami: every fixture is test data' },
     groupSenderCode: { value: 'EDIGAMI-SENDER', source: placeholder },
-    groupReceiverCode: { value: 'EDIGAMI-RECEIVER', source: placeholder },
+    groupReceiverCode: { value: 'EDIGAMI-RCVR', source: placeholder },
     sponsorName: { value: 'EDIGAMI TEST SPONSOR', source: placeholder },
     sponsorIdQualifier: {
       value: 'FI',
@@ -41,7 +42,7 @@ export const base: BaseProfile = {
       value: 'FI',
       source: 'TR3 (inferred): FI federal taxpayer ID',
     },
-    payerId: { value: 'EDIGAMI-RECEIVER', source: placeholder },
+    payerId: { value: 'EDIGAMI-RCVR', source: placeholder },
     groupNumber: { value: 'EDIGAMI-GROUP-1', source: placeholder },
     employmentStatus: {
       value: 'FT',

@@ -51,6 +51,8 @@ export function sourcesFixture(list: readonly Scenario[] = scenarios): Fixture {
     '',
     'Every file below is synthetic, written for edigami by `@edigami/x12-834-faker`; no part of it comes from an outside source. Each `.x12` file has a `.truth.json` next to it: the model the faker built, with the scenario id, seed and profiles.',
     '',
+    'Each scenario is also built for every other carrier of its sender. A combination gets a file of its own only if it differs in more than the carrier’s IDs, line of business and plan (`packages/x12-834-faker/src/combinations.ts`).',
+    '',
     '| File | Scenario | Tags | Profiles | Seed | Source |',
     '| --- | --- | --- | --- | --- | --- |',
   ];

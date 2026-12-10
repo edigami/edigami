@@ -47,12 +47,13 @@ export const addSubscriberAlone: Scenario = scenario(
           },
           demographics: { birthDate: parseCcyymmdd('19800115'), gender: 'F' },
         },
-        // Health, employee only, starting the first of next month.
+        // Employee only, starting the first of next month. Line and plan come
+        // from the receiver (HLT, UMP Classic for `ump`), so the scenario
+        // builds for every carrier; the others differ only in the carrier's
+        // identity, so only `ump`'s file is committed (G3, combinations.ts).
         (m) =>
           m.addCoverage({
             maintenanceType: '021',
-            insuranceLine: 'HLT',
-            plan: 'EDIGAMI-UMP-CLASSIC',
             coverageLevel: 'EMP',
             start: firstOfNextMonth(asOf),
           }),

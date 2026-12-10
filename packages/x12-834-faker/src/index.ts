@@ -4,11 +4,19 @@
 export {
   type BuilderOptions,
   type BuilderProfiles,
+  type CoverageInput,
+  CoverageRefusedError,
   type FileInput,
   MemberBuilder,
   type SubscriberInput,
   Transaction834Builder,
 } from './builder.ts';
+export {
+  type Combination,
+  carrierPlaceholder,
+  combinations,
+  withoutCarrier,
+} from './combinations.ts';
 export {
   addDays,
   addMonths,
@@ -51,7 +59,10 @@ export type {
   PersonName,
 } from './model.ts';
 export { base } from './profiles/base.ts';
+export { deltaCare } from './profiles/delta-care.ts';
+export { eyeMed } from './profiles/eye-med.ts';
 export { hcaPebb } from './profiles/hca-pebb.ts';
+export { receivers } from './profiles/index.ts';
 export {
   type BaseProfile,
   type Cited,

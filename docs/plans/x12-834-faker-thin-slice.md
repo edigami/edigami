@@ -15,7 +15,7 @@ Written 2026-12-09. Turns the thin slice's definition of done ([RFC 00002](../rf
 | --- | ------------------------------------------------------------------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | G1  | Which guide is the Level 3 authority for `hcaPebb`                                   | Step 11   | **Decided:** HCA PEBB/SEBB guide v4.12 (draft). Thin-slice health carrier is `ump`; `premera` waits for Medicare retirees. Reinstate (`025`) is dropped. |
 | G2  | The 9xx SSN group ranges aren't verified against the current IRS publication         | Step 13   | **Decided:** area 900–999, group 01–49 is outside SSN, ITIN and ATIN ranges (IRS Pub 4757). `987-65-432x` is dropped: group 65 is an ITIN group          |
-| G3  | What "commit only combinations that actually differ" means                           | Step 16   | Open: decide at step 16                                                                                                                                  |
+| G3  | What "commit only combinations that actually differ" means                           | Step 16   | **Decided:** two builds of one scenario differ when they still differ with the carrier's IDs, HD03 and HD04 taken out (`combinations.ts`)                |
 | G4  | How the hand-written cross-check fixtures are compared with the faker                | Step 29   | **Decided:** byte equality, with every field pinned by override (RFC 00002, decision 10C)                                                                |
 | G5  | How "fails pyx12 for its recorded reason" maps pyx12 messages to `.error.json` kinds | Step 27   | Default: a table in the check script maps each `kind` to a pyx12 error code or pattern                                                                   |
 | G6  | The `.truth.json` contract has no schema or version                                  | Step 15   | **Decided:** `"schemaVersion": 1` plus the `Truth834` type exported by the faker                                                                         |
@@ -131,7 +131,14 @@ The fixture from step 8 must stay byte-identical through this phase; the drift c
 
 One scenario or capability per pull request. Each adds its scenario, any new builder method with TSDoc (including its X12 mapping), its rules with citations, and passes pyx12.
 
-16. Receivers `deltaCare` (`DEN`) and `eyeMed` (`VIS`); a test that a dental carrier refuses `HLT`; decide G3 and apply it.
+16. Receivers `deltaCare` (`DEN`) and `eyeMed` (`VIS`); a test that a dental carrier refuses `HLT`; decide G3 and apply it. Done 2026-12-10:
+    - `src/profiles/delta-care.ts` and `eye-med.ts`, thin like `ump`: IDs, one line, one plan, cited to HCA-4.12. IDs are `EDIGAMI-DELTA` and `EDIGAMI-EYEMED`; plan codes are placeholders (the guide's HD04 codes are `4` and `T2P`). `src/profiles/index.ts` registers `receivers = [ump, deltaCare, eyeMed]`
+    - `addCoverage()` throws a `CoverageRefusedError`; tests show `deltaCare` and `eyeMed` refusing `HLT`. HD03 defaults to the receiver's only line and HD04 to its first plan under the line, so a scenario that leaves both out is carrier-neutral. `add-subscriber-alone` now does, with unchanged bytes
+    - G3: two builds of one scenario actually differ when their models still differ after `withoutCarrier()` takes out ISA08, GS03, 1000B N102/N104 and each HD03/HD04. A parser reads those the same way for every carrier. `Scenario.build(seed, receiver)` builds for another carrier of the same sender; `combinations()` reports each as `same`, `differs` or `refused` (the scenario pins a line the carrier lacks)
+    - applied: a registry test fails if a combination that differs isn't committed as its own scenario with `combinationOf` naming the original. Today every combination is `same`, so no new fixture is committed; `SOURCES.md` says why
+    - a scratch run built `add-subscriber-alone` for all three carriers with 3 seeds; all 9 files pass pyx12. It caught `EDIGAMI-DELTACARE` overflowing ISA08 (15 characters), so a profile test now checks the ISA and GS ID widths. That test also caught the base profile's `EDIGAMI-RECEIVER` (16 characters), now `EDIGAMI-RCVR`; every receiver overrides it, so no fixture changes
+    - the first real difference is known: the guide sends DeltaCare a master policy number (REF\*38, HCA-4.12 #45). Once the model has REF\*38, `deltaCare` sets it and its combinations start to differ
+    - closes RFC 00002 section 15, Builder: "Fluent builder with sender `hcaPebb` and receivers `ump`, `deltaCare`, `eyeMed`; a dental carrier refuses `HLT`"
 17. `addDependent()` and the scenario "add a subscriber with dependents".
 18. Demographic change, `001`, in a changes-only file (`BGN08=2`).
 19. Add a dependent to an existing subscriber.
