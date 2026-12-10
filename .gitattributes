@@ -1,1 +1,5 @@
 * text=auto eol=lf
+
+# Fixtures are compared byte for byte, some with CRLF or no newlines at all,
+# so Git must not convert their line endings (RFC 00001).
+fixtures/**/*.x12 -text
