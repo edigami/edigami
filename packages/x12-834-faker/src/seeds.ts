@@ -5,10 +5,10 @@
 //
 // Cadence, from step 9's measurement and this step's (8 scenarios × 500
 // seeds): building takes about 4 s in all, pyx12 about 57 ms per file, so
-// 4,000 files take about 4 minutes. Vitest checks all 500 seeds on every
-// pull request. pyx12 checks `prSeedCount` seeds per scenario on every pull
-// request (about 25 s) and `propertySeedCount` nightly, each night from
-// another first seed.
+// 4,000 files take about 4 minutes (about 3 measured locally on
+// 2026-12-10). Vitest and pyx12 both check seeds 1 to `propertySeedCount`
+// on every pull request; the nightly run checks as many again, each night
+// from another first seed.
 import type { Fixture } from './fixture.ts';
 import { render834 } from './render.ts';
 import type { Scenario } from './scenario.ts';
@@ -16,11 +16,8 @@ import { scenarios } from './scenarios/index.ts';
 import { defaultDelimiters, linePerSegment } from './segment.ts';
 import { serialize } from './serialize.ts';
 
-/** Seeds per scenario in the full run: Vitest always, pyx12 nightly. */
+/** Seeds per scenario, checked by Vitest and pyx12 on every pull request. */
 export const propertySeedCount = 500;
-
-/** Seeds per scenario pyx12 checks on every pull request. */
-export const prSeedCount = 50;
 
 /** Which seeds to build: `count` seeds from `from`, both whole numbers. */
 export interface SeedRange {

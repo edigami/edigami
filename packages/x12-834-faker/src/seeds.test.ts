@@ -9,7 +9,6 @@ import { checkRules } from './rules.ts';
 import { scenarios } from './scenarios/index.ts';
 import {
   propertySeedCount,
-  prSeedCount,
   seededFixture,
   seededFixtures,
   seedsIn,
@@ -75,11 +74,6 @@ describe('seed ranges', () => {
     );
     expect(() => seedsIn({ from: -1, count: 1 })).toThrow(/2\^32/);
     expect(() => seedsIn({ from: 0xffffffff, count: 2 })).toThrow(/2\^32/);
-  });
-
-  it('checks fewer seeds with pyx12 per pull request than in the full run', () => {
-    expect(prSeedCount).toBeGreaterThan(0);
-    expect(prSeedCount).toBeLessThan(propertySeedCount);
   });
 });
 

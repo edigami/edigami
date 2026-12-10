@@ -29,7 +29,7 @@ It prints each file's result and time, then a summary; with `--quiet`, only the 
 The many-seed property test ([RFC 00002](../../docs/rfc/00002-x12-834-faker.md), decision 10B) builds every scenario with many seeds, not just its own, and checks the files in one batch:
 
 ```sh
-pnpm fixtures:seeds /tmp/seeds                         # seeds 1 to 50 of every scenario, into /tmp/seeds/valid/
+pnpm fixtures:seeds /tmp/seeds                         # seeds 1 to 500 of every scenario, into /tmp/seeds/valid/
 pnpm fixtures:seeds /tmp/seeds-n --from 501 --count 500 # or a range of your choice
 pnpm fixtures:check --quiet /tmp/seeds
 ```
@@ -39,10 +39,10 @@ pnpm fixtures:check --quiet /tmp/seeds
 | Where                                    | Seeds per scenario            | pyx12 time  |
 | ---------------------------------------- | ----------------------------- | ----------- |
 | Vitest (`seeds.test.ts`), every PR       | 500, without pyx12            | none; ~4 s  |
-| CI `fixtures` job, every PR              | 1 to 50                       | about 20 s  |
-| `nightly.yml`, every night and on demand | 500, from a new seed each run | about 4 min |
+| CI `fixtures` job, every PR              | 1 to 500                      | about 3 min |
+| `nightly.yml`, every night and on demand | 500, from a new seed each run | about 3 min |
 
-A failing nightly run prints the files that failed; their names give the scenario and seed (`<scenario>.seed-<n>.x12`), and the build step's log gives the range to rebuild.
+A failing run prints the files that failed; their names give the scenario and seed (`<scenario>.seed-<n>.x12`), and the build step's log gives the range to rebuild.
 
 ## Reasons for invalid files
 

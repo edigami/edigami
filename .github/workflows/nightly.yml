@@ -1,10 +1,11 @@
 name: Nightly
 
-# The full many-seed property test (RFC 00002, decision 10B): every scenario
-# with 500 seeds (`propertySeedCount`) in one pyx12 batch, about 4 minutes.
-# Each run starts from another seed, so the nights together cover new seeds;
-# a failing run prints its range, and `pnpm fixtures:seeds <folder> --from N
-# --count 500` rebuilds it. Pull requests check seeds 1 to 50 (ci.yml).
+# The many-seed property test on new seeds (RFC 00002, decision 10B): every
+# scenario with 500 seeds (`propertySeedCount`) in one pyx12 batch, about 4
+# minutes. Pull requests always check seeds 1 to 500 (ci.yml); each nightly
+# run starts from another seed past those, so the nights together cover new
+# seeds. A failing run prints its range, and `pnpm fixtures:seeds <folder>
+# --from N --count 500` rebuilds it.
 
 on:
   schedule:
