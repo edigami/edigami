@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { fixtures } from './fixtures.ts';
@@ -7,14 +7,37 @@ import { referenceDocs } from './reference.ts';
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
 describe('fixtures', () => {
-  it('writes .x12 files under a valid/ or invalid/ folder, each path once', () => {
+  it('writes .x12 files and sidecars under valid/ or invalid/, each path once', () => {
     const paths = fixtures().map((f) => f.path);
     expect(new Set(paths).size).toBe(paths.length);
     for (const path of paths) {
       expect(path).toMatch(
-        /^fixtures\/x12\/(envelope|834\/005010X220A1)\/(valid|invalid)\/[a-z0-9-]+\.x12$/,
+        /^fixtures\/x12\/(envelope|834\/005010X220A1)\/((valid|invalid)\/[a-z0-9-]+\.(x12|truth\.json)|SOURCES\.md)$/,
       );
     }
+  });
+
+  it('gives every .x12 file in valid/ a .truth.json, and nothing else', () => {
+    const paths = fixtures().map((f) => f.path);
+    const x12 = paths.filter((p) => p.endsWith('.x12'));
+    const truth = paths.filter((p) => p.endsWith('.truth.json'));
+    expect(truth).toEqual(
+      x12
+        .filter((p) => p.includes('/valid/'))
+        .map((p) => p.replace(/\.x12$/, '.truth.json')),
+    );
+  });
+
+  // RFC 00001: a file that isn't listed in SOURCES.md doesn't belong in
+  // fixtures/. Every listed file is one `pnpm fixtures` writes, so this also
+  // catches a stale file left behind by a renamed scenario.
+  it('has no file under fixtures/ that `pnpm fixtures` does not write', () => {
+    const written = new Set(fixtures().map((f) => f.path));
+    const onDisk = readdirSync(`${repoRoot}fixtures`, { recursive: true })
+      .map((p) => `fixtures/${String(p).replaceAll('\\', '/')}`)
+      .filter((p) => statSync(`${repoRoot}${p}`).isFile())
+      .filter((p) => p !== 'fixtures/README.md');
+    expect(onDisk.filter((p) => !written.has(p))).toEqual([]);
   });
 
   it('builds the same bytes every time', () => {

@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "add-subscriber-alone",
+    "description": "One employee enrolls in a health plan with no dependents, in a changes-only file.",
+    "tags": [
+      "addition",
+      "subscriber",
+      "changes-only"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "hcaPebb",
+    "receiver": "ump",
+    "overrides": {
+      "employmentStatus": "FT"
+    }
+  },
+  "model": {
+    "asOf": {
+      "year": 2026,
+      "month": 12,
+      "day": 10
+    },
+    "time": "0930",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-HCA",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-UMP",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-HCA",
+      "groupReceiverCode": "EDIGAMI-UMP"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-0001",
+      "action": "2"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-HCA"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-UMP"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "021",
+        "maintenanceReason": "28",
+        "benefitStatus": "A",
+        "employmentStatus": "FT",
+        "subscriberId": "900010001",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTNAME",
+          "first": "TESTALPHA"
+        },
+        "ssn": "900010001",
+        "address": {
+          "lines": [
+            "100 TEST ST"
+          ],
+          "city": "OLYMPIA",
+          "state": "WA",
+          "zip": "98501"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1980,
+            "month": 1,
+            "day": 15
+          },
+          "gender": "F"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "021",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-UMP-CLASSIC",
+            "coverageLevel": "EMP",
+            "start": {
+              "year": 2027,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

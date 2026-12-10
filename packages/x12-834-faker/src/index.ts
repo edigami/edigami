@@ -95,4 +95,10 @@ export {
   type Segment,
 } from './segment.ts';
 export { serialize } from './serialize.ts';
+export {
+  formatTruth,
+  type Truth834,
+  truthOf,
+  truthSchemaVersion,
+} from './truth.ts';
 export { type WaPlace, waPlaces } from './wa-places.ts';
