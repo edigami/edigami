@@ -5,15 +5,17 @@ Every file under a `valid/` folder must pass. Every file under an
 records: pyx12 must report exactly one error, and `REASONS` maps the
 sidecar's `kind` to the level, code and message pyx12 reports for it.
 
-Usage: python scripts/fixtures-check/check.py [path ...]
+Usage: python scripts/fixtures-check/check.py [--quiet] [path ...]
 
 Each path is a `.x12` file or a folder searched recursively. The default
 is the repo's `fixtures/x12/`. Prints each file's result and time, then a
+summary; with `--quiet`, only the files with the wrong result and the
 summary. Exits with 1 if any file has the wrong result.
 """
 
 from __future__ import annotations
 
+import argparse
 import io
 import json
 import logging
@@ -156,8 +158,14 @@ def wrong_reason(path: Path, errors: list[tuple[str, str, str]]) -> str | None:
     return None
 
 
-def main(args: list[str]) -> int:
-    files = find_files(args)
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description="Validate X12 fixtures with pyx12.")
+    parser.add_argument("paths", nargs="*", help=".x12 files or folders")
+    parser.add_argument(
+        "--quiet", action="store_true", help="print only wrong results and the summary"
+    )
+    args = parser.parse_args(argv)
+    files = find_files(args.paths)
     if not files:
         print("no .x12 files found")
         return 1
@@ -190,7 +198,8 @@ def main(args: list[str]) -> int:
             problem = wrong_reason(path, errors)
         if problem is None:
             result = "passes" if passed else "fails for its recorded reason"
-            print(f"ok   {display(path)} ({result}, {ms})")
+            if not args.quiet:
+                print(f"ok   {display(path)} ({result}, {ms})")
         else:
             wrong += 1
             print(f"FAIL {display(path)}: {problem} ({ms})")
