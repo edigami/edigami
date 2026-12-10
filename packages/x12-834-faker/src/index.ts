@@ -14,3 +14,4 @@ export {
   parseCcyymmdd,
   plainDate,
 } from './dates.ts';
+export { fnv1a32, mulberry32, type Rng, rng } from './rng.ts';
