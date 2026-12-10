@@ -163,7 +163,14 @@ One scenario or capability per pull request. Each adds its scenario, any new bui
     - pyx12 passes the fixture, every scenario for all three carriers with 3 seeds (36 files), and 40 seeds of the new scenario
     - open, for the user: the subscriber's DTP\*348 stays the coverage's original start (2026-01-01). With no DTP\*303 row in the guide, only the child's DTP\*348 says when `ECH` starts; a carrier might instead expect the subscriber's DTP\*348 to be the new level's start
     - RFC 00002 section 15: moves "~9 scenarios" forward (4 of ~9); closes no checkbox
-20. Terminate a subscriber (`024`).
+20. Terminate a subscriber (`024`). Done 2026-12-10:
+    - no new builder method or model field: `addCoverage({ end })` already writes DTP\*349 after DTP\*348
+    - new rule `termination-reason-03-or-14` (HCA-4.12 #71, stated): a member with INS03 `024` has INS04 `03` (involuntary) or `14` (voluntary). `hcaPebb` only
+    - new rule `termination-ends-coverage` (HCA-4.12 #70, #190, #197, inferred): a member with INS03 `024` has every HD01 `024`, and a coverage with HD01 `024` has DTP\*349. Every sender. An end date without `024` stays allowed: the guide's audit file may send DTP\*349 on the subscriber of a dependent-only account (#197)
+    - scenario `terminate-subscriber`: an employee enrolled on `EMP` since 2026-01-01 leaves voluntarily (INS `024`/`14`/`A`, HD01 `024`), covered through 2026-12-31; DTP\*348 keeps the original start (#197: "Change file uses both"). INS05 stays `A` (#72: "A=Active for all records"). Identities are seeded defaults, so the employee matches `change-subscriber-name`'s. Carrier-neutral: `deltaCare` and `eyeMed` come out `same` (G3), so only `ump`'s file is committed. The other fixtures are byte-identical
+    - pyx12 passes the fixture, every scenario for all three carriers with 3 seeds (45 files), and 40 seeds of the new scenario
+    - open, for the user: the guide's INS04 `03` means "involuntary", but in the TR3 `03` is death (TR3 involuntary reasons are codes like `07` termination of benefits or `08` termination of employment); the scenario uses `14` (voluntary withdrawal), which means the same in both. The guide's member-level DTP\*357 (coverage end date, #110, situational) isn't in the model, so the file says when coverage ends only in loop 2300
+    - RFC 00002 section 15: moves "~9 scenarios" forward (5 of ~9); closes no checkbox
 21. Terminate only a dependent (`024`).
 22. Cancel, where coverage never started (`024`, end date equals start date).
 23. Dropped: reinstate (`025`) isn't in the HCA guide. The number is kept so later references stay valid.

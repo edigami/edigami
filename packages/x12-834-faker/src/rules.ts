@@ -260,4 +260,52 @@ export const rules: readonly Rule[] = [
       return problems;
     },
   ),
+  rule(
+    'termination-reason-03-or-14',
+    {
+      source: 'HCA-4.12 #71',
+      description:
+        'A terminated member (INS03 `024`) says whether the termination is involuntary (INS04 `03`) or voluntary (INS04 `14`).',
+      senders: ['hcaPebb'],
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        if (m.maintenanceType !== '024') return;
+        if (m.maintenanceReason !== '03' && m.maintenanceReason !== '14') {
+          problems.push(
+            `member[${i}] is terminated (INS03 '024'), but INS04 is '${m.maintenanceReason}', not '03' or '14'`,
+          );
+        }
+      });
+      return problems;
+    },
+  ),
+  rule(
+    'termination-ends-coverage',
+    {
+      source: 'HCA-4.12 #70, #190, #197 (inferred)',
+      description:
+        'A terminated member (INS03 `024`) has every coverage terminated (HD01 `024`), and a terminated coverage has an end date (`DTP*349`).',
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        const at = `member[${i}]`;
+        m.coverages.forEach((c, j) => {
+          if (m.maintenanceType === '024' && c.maintenanceType !== '024') {
+            problems.push(
+              `${at} is terminated (INS03 '024'), but coverage[${j}] HD01 is '${c.maintenanceType}'`,
+            );
+          }
+          if (c.maintenanceType === '024' && c.end === undefined) {
+            problems.push(
+              `${at}.coverage[${j}] is terminated (HD01 '024'), but has no end date (DTP*349)`,
+            );
+          }
+        });
+      });
+      return problems;
+    },
+  ),
 ];
