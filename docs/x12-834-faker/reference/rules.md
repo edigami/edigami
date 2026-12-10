@@ -40,3 +40,10 @@ A member sent with an incorrect name or demographics (loop 2100B) is a change (I
 
 - Source: HCA-4.12 #70, #150, #161 (inferred)
 - Senders: all
+
+## `dependent-shares-subscriber-plan`
+
+In a household, each dependent coverage (HD03 and HD04) is one the subscriber also carries in the file: the plan is the family’s, and a dependent-only account still sends the subscriber’s ended coverage.
+
+- Source: HCA-4.12 #193, #194, #197 (inferred)
+- Senders: all

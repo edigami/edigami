@@ -156,7 +156,13 @@ One scenario or capability per pull request. Each adds its scenario, any new bui
     - pyx12 passes the fixture, every scenario for all three carriers with 3 seeds (27 files), and 40 seeds of the new scenario
     - open, for the user: INS04 is `XN` (notification only), because the guide's INS04 list (#71) has no code for a demographic change. The TR3's code is `25` (change in identifying data elements). Also, the guide has no DTP\*303 (maintenance effective date) row, so the file doesn't say when the name changed
     - RFC 00002 section 15: moves "~9 scenarios" forward (3 of ~9); closes no checkbox
-19. Add a dependent to an existing subscriber.
+19. Add a dependent to an existing subscriber. Done 2026-12-10:
+    - no new builder method: `addSubscriber()` then `addDependent()` already sends an enrolled subscriber with a new dependent. The subscriber is a change (INS `001`/`XN`/`A`, HD01 `001`) because the family's coverage level moves to `ECH` (HCA-4.12 #70, #190, #194); the dependent is an addition
+    - new rule `dependent-shares-subscriber-plan` (HCA-4.12 #193, #194, #197, inferred): each dependent coverage (HD03 and HD04) is one the subscriber also carries in the file. HD05 is the family's composition, and a dependent-only account still sends the subscriber's ended coverage, so the plan is the family's. Every sender
+    - scenario `add-dependent-to-subscriber`: a newborn (INS `021`/`02` birth, in the guide's INS04 list) joins an employee enrolled since 2026-01-01, both on `ECH`; the child is covered from the pinned birth date 2026-11-24 and has no SSN. Other identities are seeded defaults, so the subscriber matches `change-subscriber-name`'s (same seed and member path). Carrier-neutral: `deltaCare` and `eyeMed` come out `same` (G3), so only `ump`'s file is committed. The other fixtures are byte-identical
+    - pyx12 passes the fixture, every scenario for all three carriers with 3 seeds (36 files), and 40 seeds of the new scenario
+    - open, for the user: the subscriber's DTP\*348 stays the coverage's original start (2026-01-01). With no DTP\*303 row in the guide, only the child's DTP\*348 says when `ECH` starts; a carrier might instead expect the subscriber's DTP\*348 to be the new level's start
+    - RFC 00002 section 15: moves "~9 scenarios" forward (4 of ~9); closes no checkbox
 20. Terminate a subscriber (`024`).
 21. Terminate only a dependent (`024`).
 22. Cancel, where coverage never started (`024`, end date equals start date).
