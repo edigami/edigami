@@ -72,13 +72,13 @@
         "maintenanceReason": "XN",
         "benefitStatus": "A",
         "employmentStatus": "AC",
-        "subscriberId": "987654323",
+        "subscriberId": "987014323",
         "groupNumber": "EDIGAMI-GROUP-1",
         "name": {
           "last": "TESTBROOK",
           "first": "TESTALEX"
         },
-        "ssn": "987654323",
+        "ssn": "987014323",
         "address": {
           "lines": [
             "35 TEST LOOP"
@@ -115,13 +115,13 @@
         "maintenanceType": "001",
         "maintenanceReason": "XN",
         "benefitStatus": "A",
-        "subscriberId": "987654323",
+        "subscriberId": "987014323",
         "groupNumber": "EDIGAMI-GROUP-1",
         "name": {
           "last": "TESTBROOK",
           "first": "TESTJO"
         },
-        "ssn": "987654324",
+        "ssn": "987014324",
         "demographics": {
           "birthDate": {
             "year": 2010,
@@ -135,7 +135,7 @@
             "last": "TESTBROOKE",
             "first": "TESTJO"
           },
-          "ssn": "987654325",
+          "ssn": "987014325",
           "demographics": {
             "birthDate": {
               "year": 2010,

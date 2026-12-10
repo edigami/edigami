@@ -8,7 +8,7 @@ Test input files shared by every package. [RFC 00001](../docs/rfc/00001-fixtures
 - **Start from a scenario, not a file.** Each fixture begins as a one-line description, such as "add a subscriber alone", never as a copy of a reference file.
 - **Fake values in realistic shapes** ([RFC 00002](../docs/rfc/00002-x12-834-faker.md), decision 14):
   - every person's name contains a `TEST` marker
-  - SSNs only from area `900`–`999`, or 987-65-4320 to 987-65-4329 in hand-written files
+  - SSNs only from area `900`–`999` with group `01`–`49`, in generated and hand-written files alike
   - phone numbers 555-0100 to 555-0199, emails at `example.com`
   - sender, receiver, carrier and group IDs start with `EDIGAMI` or `TEST`, never a real trading partner's ID or tax ID
   - real public reference data (WA cities, ZIP and county codes) is fine; street addresses stay fake

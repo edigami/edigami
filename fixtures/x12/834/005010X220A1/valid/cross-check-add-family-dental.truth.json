@@ -71,13 +71,13 @@
         "maintenanceReason": "28",
         "benefitStatus": "A",
         "employmentStatus": "AC",
-        "subscriberId": "987654320",
+        "subscriberId": "987014320",
         "groupNumber": "EDIGAMI-GROUP-1",
         "name": {
           "last": "TESTHOLLOW",
           "first": "TESTPAT"
         },
-        "ssn": "987654320",
+        "ssn": "987014320",
         "address": {
           "lines": [
             "200 TEST AVE",
@@ -115,14 +115,14 @@
         "maintenanceType": "021",
         "maintenanceReason": "28",
         "benefitStatus": "A",
-        "subscriberId": "987654320",
+        "subscriberId": "987014320",
         "groupNumber": "EDIGAMI-GROUP-1",
         "name": {
           "last": "TESTHOLLOW",
           "first": "TESTSAM",
           "middle": "J"
         },
-        "ssn": "987654321",
+        "ssn": "987014321",
         "address": {
           "lines": [
             "200 TEST AVE",
@@ -160,7 +160,7 @@
         "maintenanceType": "021",
         "maintenanceReason": "28",
         "benefitStatus": "A",
-        "subscriberId": "987654320",
+        "subscriberId": "987014320",
         "groupNumber": "EDIGAMI-GROUP-1",
         "name": {
           "last": "TESTHOLLOW",

@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { crossChecks } from './cross-checks/index.ts';
 import { handWrittenPaths, scenarioFixture } from './fixtures.ts';
+import { isSyntheticSsn } from './identity.ts';
 import { base } from './profiles/base.ts';
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
@@ -50,6 +51,24 @@ describe('hand-written cross-check files', () => {
       expect(Object.keys(c.profiles.overrides ?? {}).sort()).toEqual(
         Object.keys(base.values).sort(),
       );
+    });
+
+    // RFC 00002, decision 14: written by hand or not, every SSN is in area
+    // 900-999, group 01-49. NM108 `34` marks NM109 as an SSN, and REF*0F
+    // carries the subscriber's SSN.
+    it('uses only synthetic SSNs', () => {
+      const ssns = handWritten(path ?? '')
+        .split('~\n')
+        .map((segment) => segment.split('*'))
+        .flatMap((e) =>
+          e[0] === 'NM1' && e[8] === '34'
+            ? [e[9] ?? '']
+            : e[0] === 'REF' && e[1] === '0F'
+              ? [e[2] ?? '']
+              : [],
+        );
+      expect(ssns.length).toBeGreaterThan(0);
+      for (const ssn of ssns) expect(ssn, ssn).toSatisfy(isSyntheticSsn);
     });
 
     it('is one segment per line, LF only, printable ASCII', () => {

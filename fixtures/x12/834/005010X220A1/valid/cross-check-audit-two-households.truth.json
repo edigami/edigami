@@ -71,13 +71,13 @@
         "maintenanceReason": "XN",
         "benefitStatus": "A",
         "employmentStatus": "AC",
-        "subscriberId": "987654326",
+        "subscriberId": "987014326",
         "groupNumber": "EDIGAMI-GROUP-1",
         "name": {
           "last": "TESTSOUND",
           "first": "TESTROBIN"
         },
-        "ssn": "987654326",
+        "ssn": "987014326",
         "address": {
           "lines": [
             "7 TEST CT"
@@ -115,14 +115,14 @@
         "maintenanceReason": "XN",
         "benefitStatus": "A",
         "employmentStatus": "AC",
-        "subscriberId": "987654327",
+        "subscriberId": "987014327",
         "groupNumber": "EDIGAMI-GROUP-2",
         "name": {
           "last": "TESTCOVE",
           "first": "TESTMORGAN",
           "middle": "E"
         },
-        "ssn": "987654327",
+        "ssn": "987014327",
         "address": {
           "lines": [
             "4100 TEST BLVD"
@@ -159,13 +159,13 @@
         "maintenanceType": "030",
         "maintenanceReason": "XN",
         "benefitStatus": "A",
-        "subscriberId": "987654327",
+        "subscriberId": "987014327",
         "groupNumber": "EDIGAMI-GROUP-2",
         "name": {
           "last": "TESTCOVE",
           "first": "TESTRILEY"
         },
-        "ssn": "987654328",
+        "ssn": "987014328",
         "address": {
           "lines": [
             "4100 TEST BLVD"
