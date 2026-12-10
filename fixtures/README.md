@@ -17,7 +17,7 @@ Test input files shared by every package. [RFC 00001](../docs/rfc/00001-fixtures
 
 ## Generated files
 
-Most files are written by `@edigami/x12-834-faker` (`packages/x12-834-faker/`). Each valid `.x12` file has a `.truth.json` sidecar next to it: the model the faker built, with the scenario id, seed and profiles. Its shape is the faker's `Truth834` type, versioned by `schemaVersion`. In `x12/envelope/` the sidecar is an `EnvelopeTruth` instead: the file's delimiters, layout and every control number and count. Don't edit them by hand: change the scenario, then run
+Most files are written by `@edigami/x12-834-faker` (`packages/x12-834-faker/`). Each valid `.x12` file has a `.truth.json` sidecar next to it: the model the faker built, with the scenario id, seed and profiles. Its shape is the faker's `Truth834` type, versioned by `schemaVersion`. In `x12/envelope/` the sidecar is an `EnvelopeTruth` instead: the file's delimiters, layout and every control number and count. Each `.x12` file in an `invalid/` folder has a `.error.json` sidecar instead: the error a parser should report, with its kind, segment, element and the expected and actual values (the faker's `ExpectedError` type). Each invalid file is a valid one with one value broken after rendering. Don't edit them by hand: change the scenario, then run
 
 ```sh
 pnpm fixtures
@@ -27,7 +27,7 @@ and commit the result. CI regenerates them and fails if `fixtures/` changes.
 
 ## Validation
 
-Every file is checked by pyx12: files under `valid/` must pass, files under `invalid/` must fail. Run `pnpm fixtures:check`; [scripts/fixtures-check](../scripts/fixtures-check/README.md) explains the setup. CI runs it too.
+Every file is checked by pyx12: files under `valid/` must pass, files under `invalid/` must fail for the reason their `.error.json` records. Run `pnpm fixtures:check`; [scripts/fixtures-check](../scripts/fixtures-check/README.md) explains the setup. CI runs it too.
 
 ## Line endings
 

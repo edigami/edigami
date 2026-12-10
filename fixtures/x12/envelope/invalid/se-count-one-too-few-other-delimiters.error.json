@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "se-count-one-too-few-other-delimiters",
+    "description": "The second set’s SE01 counts one segment fewer than it has, in a file with every delimiter changed, on one line.",
+    "tags": [
+      "se-count",
+      "several-sets",
+      "other-delimiters",
+      "one-line"
+    ]
+  },
+  "error": {
+    "kind": "se-count-mismatch",
+    "segment": "SE",
+    "element": "SE01",
+    "expected": 86,
+    "actual": 85
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "ge02-repeats-first-group",
+    "description": "The second group’s GE02 repeats the first group’s control number instead of its own GS06.",
+    "tags": [
+      "group-control-number",
+      "several-groups",
+      "lf"
+    ]
+  },
+  "error": {
+    "kind": "group-control-number-mismatch",
+    "segment": "GE",
+    "element": "GE02",
+    "expected": "2",
+    "actual": "1"
+  }
+}

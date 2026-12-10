@@ -209,7 +209,12 @@ One scenario or capability per pull request. Each adds its scenario, any new bui
 - `src/invalid.ts`: `invalidFixtures()` writes a case's `invalid/<id>.x12` and its `.error.json` (`ExpectedError`, `schemaVersion: 1`: the fixture's id, description and tags, and the error's `kind`, `segment`, `element`, `expected` and `actual`, as RFC 00002 section 9 shows). It refuses a case with no mutations, or whose mutations leave the file as it was. `ErrorKind` starts with the two kinds step 27 needs: `se-count-mismatch` and `group-control-number-mismatch`
 - no fixture is written yet, so `pnpm fixtures` doesn't change; files written by the API to a scratch folder (SE01 + 1, GE02 ≠ GS06) fail pyx12
 
-27. 2–3 invalid envelope mutations (wrong SE01, GS06/GE02 mismatch); `fixtures:check` expects each to fail for its mapped reason (G5).
+27. 2–3 invalid envelope mutations (wrong SE01, GS06/GE02 mismatch); `fixtures:check` expects each to fail for its mapped reason (G5). Done 2026-12-10:
+
+- `src/envelope-fixtures.ts` lists 3 invalid cases, each a valid envelope case with one element changed: `se-count-one-too-many` (SE01 + 1, LF), `se-count-one-too-few-other-delimiters` (the second set's SE01 − 1, every delimiter changed, one line) and `ge02-repeats-first-group` (the second group's GE02 is `1`, its GS06 `2`). Each reads its expected value from the valid segments, so the `.error.json` can't drift from the file
+- `pnpm fixtures` writes them to `fixtures/x12/envelope/invalid/` with their `.error.json`, and the envelope `SOURCES.md` lists them in a second table; a test checks that every invalid `.x12` has a `.error.json` and every valid one a `.truth.json`
+- G5: `check.py` reads pyx12's JSON error report (`fd_json`). For an invalid file pyx12 must report exactly one error, and the `REASONS` table maps the sidecar's `kind` to its level, code and message pattern, with the expected and actual values filled in: `se-count-mismatch` is transaction error `4`, `group-control-number-mismatch` group error `4`. A missing sidecar or an unmapped kind fails. Copies with a swapped kind, a wrong expected value, no sidecar and an unknown kind all fail the check
+- open, for the user: RFC 00001's coverage lists CRLF line endings under invalid files, but pyx12 passes `one-set-crlf` and X12 ends segments with the terminator, not a newline, so it stays valid; the RFC line needs a decision. A BOM file waits for the invalid catalog
 
 ### F. Quality gates
 
