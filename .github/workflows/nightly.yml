@@ -1,0 +1,33 @@
+name: Nightly
+
+# The full many-seed property test (RFC 00002, decision 10B): every scenario
+# with 500 seeds (`propertySeedCount`) in one pyx12 batch, about 4 minutes.
+# Each run starts from another seed, so the nights together cover new seeds;
+# a failing run prints its range, and `pnpm fixtures:seeds <folder> --from N
+# --count 500` rebuilds it. Pull requests check seeds 1 to 50 (ci.yml).
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+jobs:
+  many-seeds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/fixtures-check/requirements.txt
+      - run: pnpm install --frozen-lockfile
+      - run: pip install -r scripts/fixtures-check/requirements.txt
+      - name: Build 500 seeds per scenario
+        run: pnpm fixtures:seeds "$RUNNER_TEMP/seeds" --from "$(( GITHUB_RUN_NUMBER * 500 + 1 ))" --count 500
+      - run: pnpm fixtures:check --quiet "$RUNNER_TEMP/seeds"

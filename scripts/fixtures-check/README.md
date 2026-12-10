@@ -22,7 +22,27 @@ pnpm fixtures:check                                         # all of fixtures/x1
 python scripts/fixtures-check/check.py path/to/dir file.x12   # or chosen files and folders
 ```
 
-It prints each file's result and time, then a summary. When a file has the wrong result, it also prints pyx12's errors. It exits with 1 if any file has the wrong result.
+It prints each file's result and time, then a summary; with `--quiet`, only the files with the wrong result and the summary. When a file has the wrong result, it also prints pyx12's errors. It exits with 1 if any file has the wrong result.
+
+## Many seeds
+
+The many-seed property test ([RFC 00002](../../docs/rfc/00002-x12-834-faker.md), decision 10B) builds every scenario with many seeds, not just its own, and checks the files in one batch:
+
+```sh
+pnpm fixtures:seeds /tmp/seeds                         # seeds 1 to 50 of every scenario, into /tmp/seeds/valid/
+pnpm fixtures:seeds /tmp/seeds-n --from 501 --count 500 # or a range of your choice
+pnpm fixtures:check --quiet /tmp/seeds
+```
+
+`fixtures:seeds` refuses a folder whose `valid/` already holds files, so a batch never mixes in an older run. A scenario that pins every value (`add-subscriber-alone`) gives one file, not one per seed. The files aren't committed.
+
+| Where                                    | Seeds per scenario            | pyx12 time  |
+| ---------------------------------------- | ----------------------------- | ----------- |
+| Vitest (`seeds.test.ts`), every PR       | 500, without pyx12            | none; ~4 s  |
+| CI `fixtures` job, every PR              | 1 to 50                       | about 20 s  |
+| `nightly.yml`, every night and on demand | 500, from a new seed each run | about 4 min |
+
+A failing nightly run prints the files that failed; their names give the scenario and seed (`<scenario>.seed-<n>.x12`), and the build step's log gives the range to rebuild.
 
 ## Reasons for invalid files
 
@@ -45,4 +65,4 @@ Measured 2026-12-10 on a Windows laptop (Intel 11th gen), Python 3.12, pyx12 4.1
 - **40–75 ms per file**, about 60 ms on average; 500 files took 32 s
 - the time didn't grow over the run
 
-Larger files will take longer. Step 28 of the [thin-slice plan](../../docs/plans/x12-834-faker-thin-slice.md) uses these numbers to choose how many seeds to check, and how often.
+Larger files will take longer. Measured again for the many-seed test (step 28 of the [thin-slice plan](../../docs/plans/x12-834-faker-thin-slice.md)), same laptop: the 8 scenarios × 500 seeds, 4,000 files of 18 to 86 segments, took 229 s, about 57 ms per file, and all passed. Building them takes about 4 s.
