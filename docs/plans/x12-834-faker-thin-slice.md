@@ -37,7 +37,7 @@ RFC 00001's open question (how tests read fixtures) doesn't block the faker. It 
    - `tsconfig.json` extending `tsconfig.base.json` and adding `types: ["node"]` (allowed because the package is private and runs only on Node.js; say so in a comment)
    - one smoke test
    - confirm `release.yml` doesn't run `jsr publish` in it (the workflow names packages one by one)
-2. **Independence guard:**
+2. **Independence guard.** Done 2026-12-09:
    - a Biome `overrides` entry with `noRestrictedImports` for `@edigami/*`, scoped to `packages/x12-834-faker/**`
    - a Vitest test asserting `package.json` has no `@edigami/*` dependency
 3. **Determinism guard:** a Vitest test that scans `src/**/*.ts` and fails on `Date.now(`, `new Date()` and `Math.random(`, except inside the test itself.
