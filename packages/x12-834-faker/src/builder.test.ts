@@ -520,6 +520,62 @@ describe('addDependent', () => {
     expect(() => b.build()).toThrow(/household-shares-coverage-level/);
   });
 
+  it('fails the build when a dependent’s plan isn’t the subscriber’s', () => {
+    const b = new Transaction834Builder({ sender: hcaPebb, receiver: twoLines })
+      .file(file)
+      .addSubscriber(addition, (m) => m.addCoverage(family))
+      .addDependent(child, (m) =>
+        m.addCoverage({
+          ...family,
+          insuranceLine: 'DEN',
+          plan: 'EDIGAMI-DEN-1',
+        }),
+      );
+    expect(() => b.build()).toThrow(/dependent-shares-subscriber-plan/);
+  });
+
+  it('adds a newborn to an enrolled subscriber as a change', () => {
+    const born = plainDate(2026, 11, 24);
+    const [head, baby] = builder()
+      .file(file)
+      .addSubscriber(
+        { maintenanceType: '001', maintenanceReason: 'XN', benefitStatus: 'A' },
+        (m) =>
+          m.addCoverage({
+            ...health,
+            maintenanceType: '001',
+            coverageLevel: 'ECH',
+            start: plainDate(2026, 1, 1),
+          }),
+      )
+      .addDependent(
+        {
+          maintenanceType: '021',
+          maintenanceReason: '02',
+          benefitStatus: 'A',
+          relationship: '19',
+          ssn: null,
+          demographics: { birthDate: born },
+        },
+        (m) =>
+          m.addCoverage({
+            ...health,
+            coverageLevel: 'ECH',
+            start: born,
+          }),
+      )
+      .build().members as [Member, Member];
+    expect(head.maintenanceType).toBe('001');
+    expect(baby).toMatchObject({
+      maintenanceType: '021',
+      maintenanceReason: '02',
+      subscriberId: head.subscriberId,
+      demographics: { birthDate: born },
+    });
+    expect(baby).not.toHaveProperty('ssn');
+    expect(baby.coverages[0]?.start).toStrictEqual(born);
+  });
+
   it('builds a household that survives a JSON round trip', () => {
     const members = household(4, spouse, child, { ...child, ssn: null });
     expect(JSON.parse(JSON.stringify(members))).toStrictEqual(members);

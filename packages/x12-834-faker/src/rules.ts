@@ -230,4 +230,34 @@ export const rules: readonly Rule[] = [
       return problems;
     },
   ),
+  rule(
+    'dependent-shares-subscriber-plan',
+    {
+      source: 'HCA-4.12 #193, #194, #197 (inferred)',
+      description:
+        'In a household, each dependent coverage (HD03 and HD04) is one the subscriber also carries in the file: the plan is the family’s, and a dependent-only account still sends the subscriber’s ended coverage.',
+    },
+    (model) => {
+      const problems: string[] = [];
+      let head: { plans: Set<string>; at: string } | undefined;
+      model.members.forEach((m, i) => {
+        const at = `member[${i}]`;
+        const plans = m.coverages.map((c) => `${c.insuranceLine} ${c.plan}`);
+        if (m.subscriber) {
+          head = { plans: new Set(plans), at };
+          return;
+        }
+        const h = head;
+        if (h === undefined) return;
+        plans.forEach((plan, j) => {
+          if (!h.plans.has(plan)) {
+            problems.push(
+              `${at}.coverage[${j}] is ${plan}, but subscriber ${h.at} has no such coverage`,
+            );
+          }
+        });
+      });
+      return problems;
+    },
+  ),
 ];
