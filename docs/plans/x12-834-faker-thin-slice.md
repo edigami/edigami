@@ -82,10 +82,15 @@ The fixture from step 8 must stay byte-identical through this phase; the drift c
     - codes stay as X12 strings (`021`, `HLT`), so the model reads like the guide; dates are `PlainDate`s
     - `render834()` returns ISA…IEA and `render834Body()` the segments between ST and SE; the renderer only maps fields and makes no choices
     - the round-trip test uses `toStrictEqual`, so an optional field set to `undefined` fails it
-11. **Profiles:**
+11. **Profiles.** Done 2026-12-10:
     - `base`, `hcaPebb` (citing `HCA-4.12 #…`) and `ump` (`HLT`)
     - precedence scenario > receiver > sender > base, tested at each level
     - placeholder IDs (`EDIGAMI-…`), never the real tax IDs from the guide
+    - in `src/profiles/`: every value is `{ value, source }`; `resolveProfile()` returns the values plus each one's layer and citation; `base` sets every value, so nothing resolves unset
+    - a receiver is typed to its sender, and a mismatch fails at compile time and at run time; `ump` declares its lines (`HLT`) and plans, which the builder will enforce
+    - deliberate departures from the guide, noted in `hca-pebb.ts`: ISA05/07 stay `ZZ` (placeholders aren't tax IDs, #8/#10 say `30`), and the sponsor name stays a placeholder (#56 conflicts with the examples). UMP's plan code stays `EDIGAMI-UMP-CLASSIC`; the guide's is `U`
+    - **For step 12:** `hcaPebb` sets INS08 to `AC` (#75), but the step 8 fixture has `FT`. Either the scenario overrides INS08 to `FT`, or step 12 changes the fixture on purpose. Every other resolved value matches the fixture; a test checks this
+    - `reference/profiles.md` isn't generated yet; it can come with step 14's generator
 12. **Builder v1 and scenario registry:**
     - `Transaction834Builder` with `addSubscriber()`, `addCoverage()` and `.build()`
     - `scenario({ id, description, tags }, b => …)`
