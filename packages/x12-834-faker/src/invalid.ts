@@ -1,0 +1,98 @@
+// Invalid fixtures (RFC 00001, coverage; RFC 00002, section 9): a valid file
+// with one thing broken after rendering (mutate.ts). In place of a
+// `.truth.json`, each `.x12` file in an `invalid/` folder has a `.error.json`
+// sidecar: the error a parser should report, an `ExpectedError`.
+import type { Fixture } from './fixture.ts';
+import { type Mutation, mutate } from './mutate.ts';
+import type { Delimiters, Layout, Segment } from './segment.ts';
+import { serialize } from './serialize.ts';
+
+/** The current `.error.json` schema version. */
+export const expectedErrorSchemaVersion = 1;
+
+/**
+ * What is wrong with an invalid file. Each kind names one error a parser
+ * should report; `pnpm fixtures:check` maps it to what pyx12 reports.
+ * - `se-count-mismatch`: SE01 isn't the number of segments from ST to SE.
+ * - `group-control-number-mismatch`: GE02 isn't the group's GS06.
+ */
+export type ErrorKind = 'se-count-mismatch' | 'group-control-number-mismatch';
+
+/** The error itself: what a parser should report. Every value is JSON-safe. */
+export interface ErrorRecord {
+  readonly kind: ErrorKind;
+  /** The ID of the segment where the error shows, such as `SE`. */
+  readonly segment: string;
+  /** The element that is wrong, such as `SE01`. */
+  readonly element?: string;
+  /** The value the file should have had. */
+  readonly expected: string | number;
+  /** The value the file has. */
+  readonly actual: string | number;
+}
+
+/** What an invalid fixture's `.error.json` holds. */
+export interface ExpectedError {
+  /** Bumped when a change to this shape would break a reader. */
+  readonly schemaVersion: typeof expectedErrorSchemaVersion;
+  readonly fixture: {
+    readonly id: string;
+    readonly description: string;
+    readonly tags: readonly string[];
+  };
+  readonly error: ErrorRecord;
+}
+
+/** An `ExpectedError` as the text of a `.error.json` file. */
+export function formatExpectedError(error: ExpectedError): string {
+  return `${JSON.stringify(error, null, 2)}\n`;
+}
+
+/** One invalid fixture, before it is written. */
+export interface InvalidCase {
+  /** The fixture folder that holds the `invalid/` folder, such as `fixtures/x12/envelope`. */
+  readonly folder: string;
+  /** Kebab case; also the file name. */
+  readonly id: string;
+  /** One sentence: what is broken. */
+  readonly description: string;
+  readonly tags: readonly string[];
+  /** The valid file's rendered segments. */
+  readonly segments: readonly Segment[];
+  /** What breaks it, applied in order. At least one. */
+  readonly mutations: readonly Mutation[];
+  readonly delimiters: Delimiters;
+  readonly layout: Layout;
+  readonly error: ErrorRecord;
+}
+
+/**
+ * The `.x12` file and its `.error.json` sidecar for one invalid case.
+ * Throws if the mutations leave the file as it was.
+ */
+export function invalidFixtures(c: InvalidCase): [Fixture, Fixture] {
+  if (c.mutations.length === 0) {
+    throw new RangeError(`invalid fixture '${c.id}' has no mutations`);
+  }
+  const valid = serialize(c.segments, c.delimiters, c.layout);
+  const content = serialize(
+    mutate(c.segments, ...c.mutations),
+    c.delimiters,
+    c.layout,
+  );
+  if (content === valid) {
+    throw new RangeError(
+      `the mutations of invalid fixture '${c.id}' don't change the file`,
+    );
+  }
+  const expected: ExpectedError = {
+    schemaVersion: expectedErrorSchemaVersion,
+    fixture: { id: c.id, description: c.description, tags: [...c.tags] },
+    error: c.error,
+  };
+  const base = `${c.folder}/invalid/${c.id}`;
+  return [
+    { path: `${base}.x12`, content },
+    { path: `${base}.error.json`, content: formatExpectedError(expected) },
+  ];
+}
