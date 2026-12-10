@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "cross-check-correct-dependent-identity",
+    "description": "Hand-written: a child's misspelled last name, SSN and birth date are corrected, with the wrong values in loop 2100B, in a changes-only file.",
+    "tags": [
+      "cross-check",
+      "change",
+      "demographics",
+      "dependents",
+      "changes-only"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "hcaPebb",
+    "receiver": "ump",
+    "overrides": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-HCA",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-UMP",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-HCA",
+      "groupReceiverCode": "EDIGAMI-UMP",
+      "sponsorName": "EDIGAMI TEST SPONSOR",
+      "sponsorIdQualifier": "FI",
+      "sponsorId": "EDIGAMI-HCA",
+      "payerName": "EDIGAMI TEST PAYER",
+      "payerIdQualifier": "FI",
+      "payerId": "EDIGAMI-UMP",
+      "groupNumber": "EDIGAMI-GROUP-1",
+      "employmentStatus": "AC"
+    }
+  },
+  "model": {
+    "asOf": {
+      "year": 2027,
+      "month": 2,
+      "day": 8
+    },
+    "time": "1100",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-HCA",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-UMP",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-HCA",
+      "groupReceiverCode": "EDIGAMI-UMP"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-CC-0003",
+      "action": "2"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-HCA"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-UMP"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "001",
+        "maintenanceReason": "XN",
+        "benefitStatus": "A",
+        "employmentStatus": "AC",
+        "subscriberId": "987654323",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTBROOK",
+          "first": "TESTALEX"
+        },
+        "ssn": "987654323",
+        "address": {
+          "lines": [
+            "35 TEST LOOP"
+          ],
+          "city": "TACOMA",
+          "state": "WA",
+          "zip": "98402"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1979,
+            "month": 8,
+            "day": 22
+          },
+          "gender": "M"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "001",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-UMP-CLASSIC",
+            "coverageLevel": "ECH",
+            "start": {
+              "year": 2026,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      },
+      {
+        "subscriber": false,
+        "relationship": "19",
+        "maintenanceType": "001",
+        "maintenanceReason": "XN",
+        "benefitStatus": "A",
+        "subscriberId": "987654323",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTBROOK",
+          "first": "TESTJO"
+        },
+        "ssn": "987654324",
+        "demographics": {
+          "birthDate": {
+            "year": 2010,
+            "month": 4,
+            "day": 3
+          },
+          "gender": "F"
+        },
+        "incorrect": {
+          "name": {
+            "last": "TESTBROOKE",
+            "first": "TESTJO"
+          },
+          "ssn": "987654325",
+          "demographics": {
+            "birthDate": {
+              "year": 2010,
+              "month": 3,
+              "day": 4
+            },
+            "gender": "F"
+          }
+        },
+        "coverages": [
+          {
+            "maintenanceType": "001",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-UMP-CLASSIC",
+            "coverageLevel": "ECH",
+            "start": {
+              "year": 2026,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

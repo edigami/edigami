@@ -20,6 +20,7 @@ export {
   combinations,
   withoutCarrier,
 } from './combinations.ts';
+export { crossChecks } from './cross-checks/index.ts';
 export {
   addDays,
   addMonths,
