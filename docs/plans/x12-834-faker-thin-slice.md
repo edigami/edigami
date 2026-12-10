@@ -177,7 +177,12 @@ One scenario or capability per pull request. Each adds its scenario, any new bui
     - pyx12 passes the fixture, every scenario for all three carriers with 3 seeds (54 files), and 40 seeds of the new scenario
     - open, for the user: `household-shares-coverage-level` makes the spouse's ended coverage carry the family's new level (`EMP`), not the `ESP` it had while it ran. That fits #194's FAM-COMPOSITION, but a carrier might expect `ESP` on the ended coverage. As in step 19, with no DTP\*303 row the file says when `EMP` starts only through the spouse's DTP\*349
     - RFC 00002 section 15: moves "~9 scenarios" forward (6 of ~9); closes no checkbox
-22. Cancel, where coverage never started (`024`, end date equals start date).
+22. Cancel, where coverage never started (`024`, end date equals start date). Done 2026-12-10:
+    - no new builder method, model field or rule: `addCoverage({ end })` with `end` equal to `start` already sends it. `coverage-ends-on-or-after-start` already allows equal dates, and step 20's `termination-reason-03-or-14` and `termination-ends-coverage` check the rest
+    - scenario `cancel-subscriber`: an employee whose `EMP` coverage would start on 2027-01-01 withdraws before it starts (INS `024`/`14`/`A`, HD01 `024`), with DTP\*348 and DTP\*349 both 2027-01-01 (RFC 00002 decision 8; HCA-4.12 #70, #71, #72, #190, #197). Identities are seeded defaults, so the employee matches `change-subscriber-name`'s. Carrier-neutral: `deltaCare` and `eyeMed` come out `same` (G3), so only `ump`'s file is committed. The other fixtures are byte-identical
+    - pyx12 passes the fixture, every scenario for all three carriers with 3 seeds (63 files), and 40 seeds of the new scenario
+    - open, for the user: the guide has no cancel code, so a cancel is told from a one-day termination only by convention (end = start, RFC 00002 decision 8); a carrier could read it as one day of coverage. The reason is `14` (voluntary), the same open question about INS04 as step 20. No earlier file in the set enrols this employee for 2027, so the cancel stands alone
+    - RFC 00002 section 15: moves "~9 scenarios" forward (7 of ~9); closes no checkbox
 23. Dropped: reinstate (`025`) isn't in the HCA guide. The number is kept so later references stay valid.
 24. Monthly full audit file: several households, `BGN08=4`, every member `030`.
 
