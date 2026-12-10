@@ -47,7 +47,7 @@ jobs:
           test -z "$(git status --porcelain fixtures/ docs/x12-834-faker/reference/ docs/x12/834-primer.md)" || { git status --porcelain fixtures/ docs/x12-834-faker/reference/ docs/x12/834-primer.md; exit 1; }
       - run: pnpm fixtures:check
       # Many-seed property test (RFC 00002, decision 10B): every scenario with
-      # seeds 1 to 50 (`prSeedCount`), in one pyx12 batch. The nightly
-      # workflow checks 500 seeds.
+      # seeds 1 to 500 (`propertySeedCount`), in one pyx12 batch, about 3 to
+      # 4 minutes. The nightly workflow checks 500 new seeds each night.
       - run: pnpm fixtures:seeds "$RUNNER_TEMP/seeds"
       - run: pnpm fixtures:check --quiet "$RUNNER_TEMP/seeds"

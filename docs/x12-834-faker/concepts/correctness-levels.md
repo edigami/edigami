@@ -35,7 +35,7 @@ No outside tool knows that a terminated coverage needs an end date, or that HCA'
 The RFC names more for later senders. Four checks share Level 3 (RFC 00002, decision 10):
 
 - **Business rules.** Each rule is code with a [citation](glossary.md#citation), run inside `build()`. A model that breaks one fails the build with the rule's id and source. [reference/rules.md](../reference/rules.md) lists every rule, generated from the code.
-- **Many seeds.** Every scenario is built with 500 seeds, not just its own, through the rules and the other invariants. pyx12 checks 50 of them on every pull request and 500 nightly. A rule that holds for the committed fixture but not for a seed the author didn't try fails here.
+- **Many seeds.** Every scenario is built with 500 seeds, not just its own, through the rules and the other invariants. pyx12 checks all 500 on every pull request, and 500 new seeds nightly. A rule that holds for the committed fixture but not for a seed the author didn't try fails here.
 - **Cross-checks.** A few fixtures are written by hand from the guide, without the faker. With every value pinned, the faker must write the same bytes. These catch a faker that is consistently wrong, which the first two checks can't.
 - **Review.** Because every rule and profile value carries a citation, a reviewer can check each one against the guide, and against a newer guide when one comes out.
 

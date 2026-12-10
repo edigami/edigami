@@ -140,7 +140,6 @@ export { type Scenario, type ScenarioMeta, scenario } from './scenario.ts';
 export { scenarios } from './scenarios/index.ts';
 export {
   propertySeedCount,
-  prSeedCount,
   type SeedRange,
   seededFixture,
   seededFixtures,
