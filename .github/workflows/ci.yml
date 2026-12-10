@@ -20,3 +20,28 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
       - run: pnpm test
+
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/fixtures-check/requirements.txt
+      - run: pnpm install --frozen-lockfile
+      - run: pip install -r scripts/fixtures-check/requirements.txt
+      - run: pnpm fixtures
+      # Drift check: the committed fixtures must be exactly what the faker
+      # writes. `git status` also catches new files that were never committed.
+      - name: Drift check
+        run: |
+          git diff --exit-code fixtures/
+          test -z "$(git status --porcelain fixtures/)" || { git status --porcelain fixtures/; exit 1; }
+      - run: pnpm fixtures:check
