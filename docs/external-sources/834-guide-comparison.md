@@ -6,13 +6,13 @@ Reviewed 2026-12-09. Purpose: pick the sources to rely on for the requirements o
 
 ## The sources
 
-| File | What it is | Who sends to whom | Date | Pages | Download |
-|---|---|---|---|---|---|
-| [`2024-04-wahbe-834-companion-guide-py2025.pdf`](2024-04-wahbe-834-companion-guide-py2025.pdf) | WA Health Benefit Exchange (WAHBE), 2025 plan year | Exchange ↔ carrier (individual/ACA market) | last updated Apr 2024, PDF changed Nov 2024 | 99 | [wahealthplanfinder.org](https://wahealthplanfinder.org/content/dam/wahbe-assets/plan-certification-workgroup/834%20Companion%20Guide%202025.pdf) |
-| [`2021-06-wahbe-834-companion-guide-py2021.pdf`](2021-06-wahbe-834-companion-guide-py2021.pdf) | The same guide, 2021 edition | same | Jun 2021 | 79 | [wahbexchange.org](https://www.wahbexchange.org/content/dam/wahbe/2020/07/2021-834-Companion-Guide.pdf) |
-| [`2026-10-wa-hca-medicaid-834-companion-guide.pdf`](2026-10-wa-hca-medicaid-834-companion-guide.pdf) | WA Health Care Authority's Medicaid system (ProviderOne), revision 01-18 | State Medicaid → managed care plans | Oct 2026 | 39 | [hca.wa.gov](https://www.hca.wa.gov/assets/billers-and-providers/834-CG.pdf) |
-| [`2024-02-apex-834-companion-guide.pdf`](2024-02-apex-834-companion-guide.pdf) | Apex Health Solutions, v1.1 | Employer → payer (group market) | Feb 2024 | 18 | [apex-healthsolutions.com](https://www.apex-healthsolutions.com/-/media/project/summacare/website/document-library/apex/834-5010-companion-guide.pdf) |
-| [`2016-01-wa-pebb-834-eligibility-file.pdf`](2016-01-wa-pebb-834-eligibility-file.pdf) | WA public employees benefits board (PEBB), v2 | State employer → carriers | Jan 2016 | 10 | [hca.wa.gov](https://www.hca.wa.gov/assets/program/App5Att8-Eligibility_File_Form_and_Enrollment.pdf) |
+| File                                                                                                 | What it is                                                               | Who sends to whom                          | Date                                        | Pages | Download                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------ | ------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`2024-04-wahbe-834-companion-guide-py2025.pdf`](2024-04-wahbe-834-companion-guide-py2025.pdf)       | WA Health Benefit Exchange (WAHBE), 2025 plan year                       | Exchange ↔ carrier (individual/ACA market) | last updated Apr 2024, PDF changed Nov 2024 | 99    | [wahealthplanfinder.org](https://wahealthplanfinder.org/content/dam/wahbe-assets/plan-certification-workgroup/834%20Companion%20Guide%202025.pdf)     |
+| [`2021-06-wahbe-834-companion-guide-py2021.pdf`](2021-06-wahbe-834-companion-guide-py2021.pdf)       | The same guide, 2021 edition                                             | same                                       | Jun 2021                                    | 79    | [wahbexchange.org](https://www.wahbexchange.org/content/dam/wahbe/2020/07/2021-834-Companion-Guide.pdf)                                               |
+| [`2026-10-wa-hca-medicaid-834-companion-guide.pdf`](2026-10-wa-hca-medicaid-834-companion-guide.pdf) | WA Health Care Authority's Medicaid system (ProviderOne), revision 01-18 | State Medicaid → managed care plans        | Oct 2026                                    | 39    | [hca.wa.gov](https://www.hca.wa.gov/assets/billers-and-providers/834-CG.pdf)                                                                          |
+| [`2024-02-apex-834-companion-guide.pdf`](2024-02-apex-834-companion-guide.pdf)                       | Apex Health Solutions, v1.1                                              | Employer → payer (group market)            | Feb 2024                                    | 18    | [apex-healthsolutions.com](https://www.apex-healthsolutions.com/-/media/project/summacare/website/document-library/apex/834-5010-companion-guide.pdf) |
+| [`2016-01-wa-pebb-834-eligibility-file.pdf`](2016-01-wa-pebb-834-eligibility-file.pdf)               | WA public employees benefits board (PEBB), v2                            | State employer → carriers                  | Jan 2016                                    | 10    | [hca.wa.gov](https://www.hca.wa.gov/assets/program/App5Att8-Eligibility_File_Form_and_Enrollment.pdf)                                                 |
 
 None of these guides defines the whole 834. Each one describes how a single sender uses the X12 standard for the 834 (the "TR3", version 005010X220A1). The order of loops and segments, which elements are required, how often things can repeat, and the full code lists all come from the TR3. A companion guide adds one sender's rules on top of it.
 
@@ -29,13 +29,13 @@ None of these guides defines the whole 834. Each one describes how a single send
 
 ## Ratings (1–5)
 
-| | Compl. | Fresh | Variab. | Precision | Rules | Examples | Reliab. | Extract | Total score | Average score (1–5) | Median score (1–5) |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| **WAHBE 2025** | 4 | 4 | 4 | 5 | 5 | 4 | 3 | 2 | 31 / 40 | 3.88 | 4 |
-| WAHBE 2021 | 4 | 2 | 3 | 5 | 4 | 3 | 3 | 2 | 26 / 40 | 3.25 | 3 |
-| **WA Medicaid** | 2 | 5 | 5 | 3 | 4 | 1 | 3 | 1 | 24 / 40 | 3.00 | 3 |
-| Apex | 2 | 4 | 2 | 3 | 3 | 3 | 2 | 3 | 22 / 40 | 2.75 | 3 |
-| PEBB | 3 | 1 | 3 | 4 | 3 | 1 | 3 | 3 | 21 / 40 | 2.63 | 3 |
+|                 | Compl. | Fresh | Variab. | Precision | Rules | Examples | Reliab. | Extract | Total score | Average score (1–5) | Median score (1–5) |
+| --------------- | ------ | ----- | ------- | --------- | ----- | -------- | ------- | ------- | ----------- | ------------------- | ------------------ |
+| **WAHBE 2025**  | 4      | 4     | 4       | 5         | 5     | 4        | 3       | 2       | 31 / 40     | 3.88                | 4                  |
+| WAHBE 2021      | 4      | 2     | 3       | 5         | 4     | 3        | 3       | 2       | 26 / 40     | 3.25                | 3                  |
+| **WA Medicaid** | 2      | 5     | 5       | 3         | 4     | 1        | 3       | 1       | 24 / 40     | 3.00                | 3                  |
+| Apex            | 2      | 4     | 2       | 3         | 3     | 3        | 2       | 3       | 22 / 40     | 2.75                | 3                  |
+| PEBB            | 3      | 1     | 3       | 4         | 3     | 1        | 3       | 3       | 21 / 40     | 2.63                | 3                  |
 
 ### WAHBE 2025
 
