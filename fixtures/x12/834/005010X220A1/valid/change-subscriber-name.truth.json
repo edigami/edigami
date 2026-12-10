@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "change-subscriber-name",
+    "description": "An enrolled employee's last name changes; the file sends the old name in loop 2100B, in a changes-only file.",
+    "tags": [
+      "change",
+      "demographics",
+      "subscriber",
+      "changes-only"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "hcaPebb",
+    "receiver": "ump",
+    "overrides": {}
+  },
+  "model": {
+    "asOf": {
+      "year": 2026,
+      "month": 12,
+      "day": 10
+    },
+    "time": "0930",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-HCA",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-UMP",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-HCA",
+      "groupReceiverCode": "EDIGAMI-UMP"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-0003",
+      "action": "2"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-HCA"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-UMP"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "001",
+        "maintenanceReason": "XN",
+        "benefitStatus": "A",
+        "employmentStatus": "AC",
+        "subscriberId": "922144398",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTPINE-CEDAR",
+          "first": "TESTGOLF"
+        },
+        "ssn": "922144398",
+        "address": {
+          "lines": [
+            "1473 TESTPOPLAR PL"
+          ],
+          "city": "WENATCHEE",
+          "state": "WA",
+          "zip": "98801"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1978,
+            "month": 7,
+            "day": 17
+          },
+          "gender": "M"
+        },
+        "incorrect": {
+          "name": {
+            "last": "TESTELM",
+            "first": "TESTGOLF"
+          }
+        },
+        "coverages": [
+          {
+            "maintenanceType": "001",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-UMP-CLASSIC",
+            "coverageLevel": "EMP",
+            "start": {
+              "year": 2026,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

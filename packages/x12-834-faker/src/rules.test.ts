@@ -235,6 +235,56 @@ describe('household-shares-coverage-level', () => {
   });
 });
 
+describe('incorrect-member-on-change', () => {
+  const r = byId('incorrect-member-on-change');
+  const oldName = { ...first.name, last: 'TESTOLD' };
+
+  it('passes a change whose loop 2100B differs from 2100A', () => {
+    expect(
+      r.check(
+        withMember(
+          { maintenanceType: '001', incorrect: { name: oldName } },
+          { maintenanceType: '001' },
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it('passes a change of only the SSN or only the birth date', () => {
+    const ssn = { name: first.name, ssn: '900010009' };
+    const dmg = {
+      name: first.name,
+      demographics: { ...first.demographics, birthDate: plainDate(1980, 1, 1) },
+    };
+    for (const incorrect of [ssn, dmg]) {
+      expect(
+        r.check(withMember({ maintenanceType: '001', incorrect })),
+      ).toEqual([]);
+    }
+  });
+
+  it('flags loop 2100B on a member that isn’t a change', () => {
+    expect(r.check(withMember({ incorrect: { name: oldName } }))).toEqual([
+      "member[0] has loop 2100B, but INS03 is '021', not '001'",
+    ]);
+  });
+
+  it('flags loop 2100B that repeats 2100A', () => {
+    const incorrect = {
+      name: first.name,
+      ssn: first.ssn as string,
+      demographics: first.demographics,
+    };
+    expect(r.check(withMember({ maintenanceType: '001', incorrect }))).toEqual([
+      'member[0] loop 2100B repeats loop 2100A: nothing changed',
+    ]);
+  });
+
+  it('passes members without loop 2100B', () => {
+    expect(r.check(sample)).toEqual([]);
+  });
+});
+
 describe('Transaction834Builder runs the rules', () => {
   const file = {
     asOf: plainDate(2026, 12, 10),

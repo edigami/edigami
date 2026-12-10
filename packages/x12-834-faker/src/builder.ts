@@ -22,13 +22,14 @@ import {
   formatCcyymmdd,
   type PlainDate,
 } from './dates.ts';
-import { address, personName, ssn } from './identity.ts';
+import { address, lastName, personName, ssn } from './identity.ts';
 import type {
   Address,
   Coverage,
   Demographics,
   Enrollment834,
   Header,
+  IncorrectMember,
   InsuranceLine,
   Member,
   PersonName,
@@ -95,6 +96,8 @@ export interface SubscriberInput
   readonly address?: Address | null;
   /** DMG. Each field given is kept; the rest are generated. */
   readonly demographics?: Partial<Demographics>;
+  /** Loop 2100B: what the subscriber was known as before a change. */
+  readonly incorrect?: IncorrectInput;
 }
 
 /** INS02 for a dependent (HCA-4.12 #69). */
@@ -136,6 +139,28 @@ export interface DependentInput
    * DMG. Each field given is kept; the rest are generated. A spouse or
    * partner is 22 to 64 on `asOf`; a child or foster child is 0 to 25, and
    * at least 16 years younger than the subscriber.
+   */
+  readonly demographics?: Partial<Demographics>;
+  /** Loop 2100B: what the dependent was known as before a change. */
+  readonly incorrect?: IncorrectInput;
+}
+
+/**
+ * Loop 2100B as a scenario gives it: the member's previous name and, if they
+ * changed too, SSN and demographics. Use it with INS03 `001` (change).
+ */
+export interface IncorrectInput {
+  /**
+   * NM103–105 before the change. Each field given is kept; the rest are the
+   * member's current ones. Default: the current first and middle name with a
+   * generated last name that differs from the current one.
+   */
+  readonly name?: Partial<PersonName>;
+  /** NM109 before the change. Default: left out. */
+  readonly ssn?: string;
+  /**
+   * DMG before the change. Each field given is kept; the rest are the
+   * member's current ones. Default: left out.
    */
   readonly demographics?: Partial<Demographics>;
 }
@@ -409,7 +434,7 @@ function subscriber(
         })
       : input.address;
   const dmg = input.demographics ?? {};
-  return {
+  return withIncorrect(input.incorrect, stream, {
     subscriber: true,
     relationship: '18',
     maintenanceType: input.maintenanceType,
@@ -437,7 +462,7 @@ function subscriber(
       gender: dmg.gender ?? stream('dmg.gender').pick(GENDERS),
     },
     coverages,
-  };
+  });
 }
 
 function dependent(
@@ -457,7 +482,7 @@ function dependent(
     middle: stream('name.middle'),
     last: stream('name.last'),
   });
-  return {
+  return withIncorrect(input.incorrect, stream, {
     subscriber: false,
     relationship: input.relationship,
     maintenanceType: input.maintenanceType,
@@ -494,7 +519,60 @@ function dependent(
       gender: dmg.gender ?? stream('dmg.gender').pick(GENDERS),
     },
     coverages,
+  });
+}
+
+/**
+ * Adds loop 2100B to a built member, placed before its coverages so the
+ * model's keys follow file order. Fields the input leaves out are the
+ * member's current ones; a left-out name gets a generated, different last
+ * name.
+ */
+function withIncorrect(
+  input: IncorrectInput | undefined,
+  stream: (field: string) => Rng,
+  member: Member,
+): Member {
+  if (input === undefined) return member;
+  const { coverages, ...rest } = member;
+  const current = member.name;
+  const given = input.name ?? {};
+  const last =
+    input.name === undefined
+      ? differentLastName(stream, current.last)
+      : (given.last ?? current.last);
+  const middle = given.middle ?? current.middle;
+  const name: PersonName = {
+    last,
+    first: given.first ?? current.first,
+    ...(middle === undefined ? {} : { middle }),
   };
+  const incorrect: IncorrectMember = {
+    name,
+    ...(input.ssn === undefined ? {} : { ssn: input.ssn }),
+    ...(input.demographics === undefined
+      ? {}
+      : {
+          demographics: {
+            birthDate:
+              input.demographics.birthDate ?? member.demographics.birthDate,
+            gender: input.demographics.gender ?? member.demographics.gender,
+          },
+        }),
+  };
+  return { ...rest, incorrect, coverages };
+}
+
+/** A generated last name that isn't `current`. */
+function differentLastName(
+  stream: (field: string) => Rng,
+  current: string,
+): string {
+  const r = stream('incorrect.name.last');
+  for (;;) {
+    const last = lastName(r);
+    if (last !== current) return last;
+  }
 }
 
 const GENDERS = ['F', 'M'] as const;

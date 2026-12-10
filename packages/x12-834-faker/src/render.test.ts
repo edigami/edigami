@@ -85,6 +85,42 @@ describe('render834Body', () => {
     ]);
   });
 
+  it('writes loop 2100B after 2100A, and NM101 74 for the corrected name', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        maintenanceType: '001',
+        incorrect: { name: { last: 'TESTOLD', first: 'TESTALPHA' } },
+      }),
+    );
+    expect(lines.slice(6, 13)).toEqual([
+      'NM1*74*1*TESTNAME*TESTALPHA****34*900010001',
+      'N3*100 TEST ST',
+      'N4*OLYMPIA*WA*98501',
+      'DMG*D8*19800115*F',
+      'NM1*70*1*TESTOLD*TESTALPHA',
+      'HD*021**HLT*EDIGAMI-UMP-CLASSIC*EMP',
+      'DTP*348*D8*20270101',
+    ]);
+  });
+
+  it('writes the previous SSN and demographics in loop 2100B', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        incorrect: {
+          name: { last: 'TESTOLD', first: 'TESTALPHA', middle: 'Q' },
+          ssn: '900010009',
+          demographics: { birthDate: plainDate(1980, 1, 16), gender: 'U' },
+        },
+      }),
+    );
+    expect(lines.slice(10, 12)).toEqual([
+      'NM1*70*1*TESTOLD*TESTALPHA*Q***34*900010009',
+      'DMG*D8*19800116*U',
+    ]);
+  });
+
   it('writes members and coverages in model order', () => {
     const dental = {
       ...(subscriber.coverages[0] as Member['coverages'][number]),

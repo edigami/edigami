@@ -81,17 +81,24 @@ export function personName(r: {
   last: Rng;
 }): PersonName {
   const first = r.first.pick(firstNames);
-  const base = r.last.pick(lastNames);
-  const shape = r.last.int(1, 6);
-  const last =
-    shape === 1
-      ? `O'${base}`
-      : shape === 2
-        ? `${base}-${r.last.pick(lastNames).slice('TEST'.length)}`
-        : base;
+  const last = lastName(r.last);
   const middle =
     r.middle.int(0, 1) === 0 ? undefined : r.middle.pick(LETTERS.split(''));
   return middle === undefined ? { last, first } : { last, first, middle };
+}
+
+/**
+ * A `TEST`-marked last name: one in six has an apostrophe (`O'TESTCEDAR`),
+ * one in six a hyphen (`TESTCEDAR-BIRCH`).
+ */
+export function lastName(r: Rng): string {
+  const base = r.pick(lastNames);
+  const shape = r.int(1, 6);
+  return shape === 1
+    ? `O'${base}`
+    : shape === 2
+      ? `${base}-${r.pick(lastNames).slice('TEST'.length)}`
+      : base;
 }
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
