@@ -18,7 +18,7 @@ Written 2026-12-09. Turns the thin slice's definition of done ([RFC 00002](../rf
 | G3  | What "commit only combinations that actually differ" means                           | Step 16   | Open: decide at step 16                                                                                                                                  |
 | G4  | How the hand-written cross-check fixtures are compared with the faker                | Step 29   | **Decided:** byte equality, with every field pinned by override (RFC 00002, decision 10C)                                                                |
 | G5  | How "fails pyx12 for its recorded reason" maps pyx12 messages to `.error.json` kinds | Step 27   | Default: a table in the check script maps each `kind` to a pyx12 error code or pattern                                                                   |
-| G6  | The `.truth.json` contract has no schema or version                                  | Step 15   | Default: `"schemaVersion": 1` plus a TypeScript type exported by the faker                                                                               |
+| G6  | The `.truth.json` contract has no schema or version                                  | Step 15   | **Decided:** `"schemaVersion": 1` plus the `Truth834` type exported by the faker                                                                         |
 | G7  | RFC 00001 and RFC 00002 aren't accepted yet                                          | Step 0    | **Decided:** build on the drafts                                                                                                                         |
 
 RFC 00001's open question (how tests read fixtures) doesn't block the faker. It matters once parser tests read fixtures.
@@ -120,7 +120,12 @@ The fixture from step 8 must stay byte-identical through this phase; the drift c
     - three rules: `audit-uses-030-xn` (HCA-4.12 #41, #70, #71, #190, `hcaPebb` only: an audit file uses only `030`/`XN` and HD01 `030`, a changes-only file never uses `030`), `coverage-ends-on-or-after-start` and `born-by-coverage-start` (both `(inferred)` from the DTP rows, every sender)
     - "coverage starts on the first of a month" waits: a newborn’s coverage usually starts on the birth date, so the rule needs a cited exception first
     - `pnpm fixtures` also writes `docs/x12-834-faker/reference/rules.md` (`src/reference.ts`); the CI drift check and the fixtures test cover it
-15. **Sidecars:** `.truth.json` (with G6's `schemaVersion`) and a generated `SOURCES.md`.
+15. **Sidecars:** `.truth.json` (with G6's `schemaVersion`) and a generated `SOURCES.md`. Done 2026-12-10:
+    - `src/truth.ts`: `Truth834` is `{ schemaVersion: 1, scenario: { id, description, tags }, seed, profiles: { sender, receiver, overrides }, model }`; profiles are recorded by name, `overrides` is `{}` when the scenario pins none. `truthOf()` and `formatTruth()` (two-space JSON, final newline) are exported
+    - `fixtures()` writes each valid scenario's `.x12` and `.truth.json` from one build, then `fixtures/x12/834/005010X220A1/SOURCES.md`: one table row per fixture with its description, tags, profiles, seed and "synthetic, written for edigami". Hand-written fixtures get rows in step 29; grouping rows by coverage area waits until there are enough to group
+    - a test fails if any file under `fixtures/` other than its README isn't one `pnpm fixtures` writes, so a file left behind by a renamed scenario fails the tests
+    - `biome.json` turns the formatter off for `fixtures/**`: the generator owns those bytes, and Biome would collapse the JSON arrays
+    - G6 decided as the default
 
 ### D. Widen the corpus
 

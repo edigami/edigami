@@ -34,6 +34,10 @@
       "formatter": { "enabled": false }
     },
     {
+      "includes": ["fixtures/**"],
+      "formatter": { "enabled": false }
+    },
+    {
       "includes": ["packages/x12-834-faker/**"],
       "linter": {
         "rules": {
