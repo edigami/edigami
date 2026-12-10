@@ -5,7 +5,12 @@
 // elements.
 import { formatCcyymmdd } from './dates.ts';
 import { renderEnvelope } from './envelope.ts';
-import type { Coverage, Enrollment834, Member } from './model.ts';
+import type {
+  Coverage,
+  Enrollment834,
+  IncorrectMember,
+  Member,
+} from './model.ts';
 import { type Delimiters, defaultDelimiters, type Segment } from './segment.ts';
 
 /** The 834 implementation this renderer writes: ST03 and GS08. */
@@ -91,11 +96,11 @@ function renderMember(member: Member): Segment[] {
   if (member.groupNumber !== undefined) {
     out.push({ id: 'REF', elements: ['1L', member.groupNumber] });
   }
-  const { name, ssn, address, demographics } = member;
+  const { name, ssn, address, demographics, incorrect } = member;
   out.push({
     id: 'NM1',
     elements: [
-      'IL',
+      incorrect === undefined ? 'IL' : '74',
       '1',
       name.last,
       name.first,
@@ -120,7 +125,42 @@ function renderMember(member: Member): Segment[] {
       demographics.gender,
     ],
   });
+  if (incorrect !== undefined) {
+    out.push(...renderIncorrect(incorrect));
+  }
   out.push(...member.coverages.flatMap(renderCoverage));
+  return out;
+}
+
+/** Loop 2100B: NM1*70 and, if the previous demographics are given, DMG. */
+function renderIncorrect(incorrect: IncorrectMember): Segment[] {
+  const { name, ssn, demographics } = incorrect;
+  const out: Segment[] = [
+    {
+      id: 'NM1',
+      elements: [
+        '70',
+        '1',
+        name.last,
+        name.first,
+        name.middle ?? '',
+        '',
+        '',
+        ssn === undefined ? '' : '34',
+        ssn ?? '',
+      ],
+    },
+  ];
+  if (demographics !== undefined) {
+    out.push({
+      id: 'DMG',
+      elements: [
+        'D8',
+        formatCcyymmdd(demographics.birthDate),
+        demographics.gender,
+      ],
+    });
+  }
   return out;
 }
 

@@ -196,4 +196,38 @@ export const rules: readonly Rule[] = [
       return problems;
     },
   ),
+  rule(
+    'incorrect-member-on-change',
+    {
+      source: 'HCA-4.12 #70, #150, #161 (inferred)',
+      description:
+        'A member sent with an incorrect name or demographics (loop 2100B) is a change (INS03 `001`), and loop 2100B differs from loop 2100A in at least one value it carries.',
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        const was = m.incorrect;
+        if (was === undefined) return;
+        const at = `member[${i}]`;
+        if (m.maintenanceType !== '001') {
+          problems.push(
+            `${at} has loop 2100B, but INS03 is '${m.maintenanceType}', not '001'`,
+          );
+        }
+        const same =
+          was.name.last === m.name.last &&
+          was.name.first === m.name.first &&
+          was.name.middle === m.name.middle &&
+          (was.ssn === undefined || was.ssn === m.ssn) &&
+          (was.demographics === undefined ||
+            (compare(was.demographics.birthDate, m.demographics.birthDate) ===
+              0 &&
+              was.demographics.gender === m.demographics.gender));
+        if (same) {
+          problems.push(`${at} loop 2100B repeats loop 2100A: nothing changed`);
+        }
+      });
+      return problems;
+    },
+  ),
 ];
