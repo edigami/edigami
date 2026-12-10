@@ -171,7 +171,12 @@ One scenario or capability per pull request. Each adds its scenario, any new bui
     - pyx12 passes the fixture, every scenario for all three carriers with 3 seeds (45 files), and 40 seeds of the new scenario
     - open, for the user: the guide's INS04 `03` means "involuntary", but in the TR3 `03` is death (TR3 involuntary reasons are codes like `07` termination of benefits or `08` termination of employment); the scenario uses `14` (voluntary withdrawal), which means the same in both. The guide's member-level DTP\*357 (coverage end date, #110, situational) isn't in the model, so the file says when coverage ends only in loop 2300
     - RFC 00002 section 15: moves "~9 scenarios" forward (5 of ~9); closes no checkbox
-21. Terminate only a dependent (`024`).
+21. Terminate only a dependent (`024`). Done 2026-12-10:
+    - no new builder method, model field or rule: `addDependent()` with INS03 `024` and `addCoverage({ end })` already send it, and step 20's `termination-reason-03-or-14` and `termination-ends-coverage` already check it
+    - scenario `terminate-dependent`: an employee on `ESP` since 2026-01-01 takes their spouse off health coverage. The spouse leaves voluntarily (INS `024`/`14`/`A`, HD01 `024`), covered through 2026-12-31; DTP\*348 keeps the original start (HCA-4.12 #197). The subscriber is sent as a change (INS `001`/`XN`/`A`, HD01 `001`) because the family moves to `EMP` (HCA-4.12 #70, #190, #194), the reverse of step 19. Identities are seeded defaults, so the employee matches `change-subscriber-name`'s. Carrier-neutral: `deltaCare` and `eyeMed` come out `same` (G3), so only `ump`'s file is committed. The other fixtures are byte-identical
+    - pyx12 passes the fixture, every scenario for all three carriers with 3 seeds (54 files), and 40 seeds of the new scenario
+    - open, for the user: `household-shares-coverage-level` makes the spouse's ended coverage carry the family's new level (`EMP`), not the `ESP` it had while it ran. That fits #194's FAM-COMPOSITION, but a carrier might expect `ESP` on the ended coverage. As in step 19, with no DTP\*303 row the file says when `EMP` starts only through the spouse's DTP\*349
+    - RFC 00002 section 15: moves "~9 scenarios" forward (6 of ~9); closes no checkbox
 22. Cancel, where coverage never started (`024`, end date equals start date).
 23. Dropped: reinstate (`025`) isn't in the HCA guide. The number is kept so later references stay valid.
 24. Monthly full audit file: several households, `BGN08=4`, every member `030`.
