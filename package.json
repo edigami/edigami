@@ -16,6 +16,7 @@
     "test:watch": "vitest",
     "lint": "biome check .",
     "format": "biome check --write .",
+    "fixtures": "node packages/x12-834-faker/src/cli.ts",
     "changeset": "changeset",
     "version-packages": "changeset version && node scripts/sync-jsr-versions.mjs && biome format --write .",
     "release": "pnpm build && changeset publish"

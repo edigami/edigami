@@ -1,0 +1,30 @@
+# Fixtures
+
+Test input files shared by every package. [RFC 00001](../docs/rfc/00001-fixtures-as-test-data-source.md) explains the layout and why the files are here.
+
+## Provenance rules
+
+- **Every file is synthetic, written for edigami.** Never add an X12 file from an outside source, in whole or in part, verbatim or lightly edited: not the TR3 implementation guide examples, not companion guide samples, not files from other open-source projects. Their licenses don't allow it. Read them for reference only and keep copies outside the repo.
+- **Start from a scenario, not a file.** Each fixture begins as a one-line description, such as "add a subscriber alone", never as a copy of a reference file.
+- **Fake values in realistic shapes** ([RFC 00002](../docs/rfc/00002-x12-834-faker.md), decision 14):
+  - every person's name contains a `TEST` marker
+  - SSNs only from area `900`–`999`, or 987-65-4320 to 987-65-4329 in hand-written files
+  - phone numbers 555-0100 to 555-0199, emails at `example.com`
+  - sender, receiver, carrier and group IDs start with `EDIGAMI` or `TEST`, never a real trading partner's ID or tax ID
+  - real public reference data (WA cities, ZIP and county codes) is fine; street addresses stay fake
+  - dates are fixed by each scenario's `asOf`, never today's date
+- **Every file is listed** in the `SOURCES.md` of its folder, with its scenario and where it came from. A file that isn't listed doesn't belong here. (`SOURCES.md` isn't generated yet; until it is, every file here is written by `pnpm fixtures`.)
+
+## Generated files
+
+Most files are written by `@edigami/x12-834-faker` (`packages/x12-834-faker/`). Don't edit them by hand: change the scenario, then run
+
+```sh
+pnpm fixtures
+```
+
+and commit the result. CI regenerates them and fails if `fixtures/` changes.
+
+## Line endings
+
+`.x12` files are marked `-text` in `.gitattributes`, so Git stores their bytes unchanged. Some fixtures deliberately use CRLF, no newlines or a byte-order mark; check that your editor doesn't "fix" them.
