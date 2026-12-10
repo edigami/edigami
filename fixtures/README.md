@@ -25,6 +25,10 @@ pnpm fixtures
 
 and commit the result. CI regenerates them and fails if `fixtures/` changes.
 
+## Validation
+
+Every file is checked by pyx12: files under `valid/` must pass, files under `invalid/` must fail. Run `pnpm fixtures:check`; [scripts/fixtures-check](../scripts/fixtures-check/README.md) explains the setup. CI runs it too.
+
 ## Line endings
 
 `.x12` files are marked `-text` in `.gitattributes`, so Git stores their bytes unchanged. Some fixtures deliberately use CRLF, no newlines or a byte-order mark; check that your editor doesn't "fix" them.
