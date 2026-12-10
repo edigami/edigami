@@ -184,7 +184,12 @@ One scenario or capability per pull request. Each adds its scenario, any new bui
     - open, for the user: the guide has no cancel code, so a cancel is told from a one-day termination only by convention (end = start, RFC 00002 decision 8); a carrier could read it as one day of coverage. The reason is `14` (voluntary), the same open question about INS04 as step 20. No earlier file in the set enrols this employee for 2027, so the cancel stands alone
     - RFC 00002 section 15: moves "~9 scenarios" forward (7 of ~9); closes no checkbox
 23. Dropped: reinstate (`025`) isn't in the HCA guide. The number is kept so later references stay valid.
-24. Monthly full audit file: several households, `BGN08=4`, every member `030`.
+24. Monthly full audit file: several households, `BGN08=4`, every member `030`. Done 2026-12-10:
+    - no new builder method, model field or rule: `file({ action: '4' })` already sets BGN08, `addSubscriber()` already starts a new household, and step 14's `audit-uses-030-xn` already checks INS03 `030`, INS04 `XN` and HD01 `030`
+    - scenario `monthly-audit`: the full file on 2026-12-01 (BGN08 `4`, HCA-4.12 #41), with four households, one for each coverage level so far (HCA-4.12 #194): an employee alone (`EMP`); an employee, spouse and two children (`FAM`); an employee and spouse (`ESP`); an employee and a baby born 2026-08-14 (`ECH`, the baby covered from birth). Every member is INS `030`/`XN`/`A`, every coverage HD01 `030` with DTP\*348 only (HCA-4.12 #70, #71, #72, #190, #197). Adult identities are seeded defaults; the children's birth dates, and their parent's in the family, are pinned so every seed passes `born-by-coverage-start` and has a parent at least 16 years older. Carrier-neutral: `deltaCare` and `eyeMed` come out `same` (G3), so only `ump`'s file is committed. The other fixtures are byte-identical
+    - pyx12 passes the fixture, every scenario for all three carriers with 3 seeds (72 files), and 40 seeds of the new scenario
+    - open, for the user: no rule forbids DTP\*349 in an audit file. The guide allows it only "on subscriber of dep only acct" (#197), and the thin slice has no dependent-only account to define that by, so the rule waits for one. Seeded identities are per member path, so the first employee here is the same person as in the change scenarios; the audit isn't meant to agree with them as a story. Audit files for UHC hard-code a different REF02 (#45), which matters only when a UHC receiver exists
+    - RFC 00002 section 15: with this, every scenario in decision 8 exists in its mode across the 3 carriers ("~9 scenarios", 8 scenarios covering all 9 items: the daily changes-only item is the mode of the other 7)
 
 ### E. Envelope and invalid fixtures
 
