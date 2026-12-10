@@ -39,7 +39,7 @@ The tools and platforms chosen for the `@edigami` packages.
 
 ## Releases
 
-`.github/workflows/release.yml` runs on every push to `master`:
+`.github/workflows/release.yml` runs on every push to `main`:
 
 - With pending changesets, it opens or updates a "chore: version packages" pull request made by `pnpm version-packages`.
 - With none, for example right after that pull request is merged, it runs `pnpm release` to publish every version not yet on npm, then `jsr publish` in `packages/x12-core` and `packages/x12-834`, in that order. JSR skips versions it already has.
