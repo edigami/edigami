@@ -236,7 +236,12 @@ One scenario or capability per pull request. Each adds its scenario, any new bui
 
 ### G. Docs
 
-30. Package `README.md`, `docs/x12-834-faker/concepts/` (glossary, correctness levels, profiles, determinism) and `architecture.md`.
+30. Package `README.md`, `docs/x12-834-faker/concepts/` (glossary, correctness levels, profiles, determinism) and `architecture.md`. Done 2026-12-10:
+    - `packages/x12-834-faker/README.md`: what the faker is, the three commands, a quick start and links into the docs
+    - `docs/x12-834-faker/concepts/`: `glossary.md` (X12 terms in file order, then faker terms, each a heading so other docs link to it), `correctness-levels.md` (the three levels, their authorities and which check covers each), `profiles.md` (layers, the 15 values, citations, receivers typed to a sender, combinations, departures from the guide) and `determinism.md` (seeds, one stream per field path, `asOf` and `PlainDate`, the banned calls, when a fixture changes)
+    - `docs/x12-834-faker/architecture.md`: guarantees, the build → render → mutate → serialize pipeline, a module map, what `pnpm fixtures` writes, the checks, and the main decisions with their RFC 00002 numbers
+    - the quick start is `src/examples/quick-start.ts`, which imports the package by its own name, as a consumer would. `biome.json` now exempts `@edigami/x12-834-faker` itself from the faker's `@edigami/**` import ban; `@edigami/x12-core` is still refused. Its output passes pyx12
+    - `src/docs.test.ts`: the README's `ts` block is the example file byte for byte, its `text` block is what the example builds, and every relative link in the README and `docs/x12-834-faker/`, anchors included, leads to a file and heading that exist. A changed seed, a stale output block and a misspelled anchor each fail it
 31. `how-to/` guides, with their code examples run as Vitest tests.
 32. `docs/x12/834-primer.md`, with an annotated sample generated from a real scenario, added to the drift check.
 

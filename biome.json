@@ -47,7 +47,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@edigami/**"],
+                    "group": ["@edigami/**", "!@edigami/x12-834-faker"],
                     "message": "The faker must stay independent of the code it tests (RFC 00002). Do not import other @edigami packages."
                   }
                 ]
