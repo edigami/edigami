@@ -7,6 +7,18 @@ Guidance for Claude Code when working in this repository.
 - [Architecture](docs/architecture/README.md) — start here for the tech stack and other architecture decisions
 - [Style](docs/STYLE.md) — conventions to follow, including commit message format
 
+## Test data: never commit third-party X12 files
+
+**Never commit X12/EDI files from outside sources to this repo**, in whole or in part, verbatim or lightly edited. This covers:
+
+- Healthcare-Data-Insight `api-examples`
+- EdiFabric `edifabric-examples-x12`
+- Databricks `x12-edi-parser`
+- the examples in the X12 TR3 implementation guides
+- any other source marked "Reference only" in [RFC 00001](docs/rfc/00001-fixtures-as-test-data-source.md)
+
+Their licenses don't allow it. Read them for reference only, and keep any downloaded copies outside the repo. Every fixture we commit is a synthetic file written for this project.
+
 ## Commands
 
 Run from the repo root:
