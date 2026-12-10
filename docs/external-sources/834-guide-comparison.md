@@ -29,13 +29,13 @@ None of these guides defines the whole 834. Each one describes how a single send
 
 ## Ratings (1–5)
 
-| | Compl. | Fresh | Variab. | Precision | Rules | Examples | Reliab. | Extract |
-|---|---|---|---|---|---|---|---|---|
-| **WAHBE 2025** | 4 | 4 | 4 | 5 | 5 | 4 | 3 | 2 |
-| WAHBE 2021 | 4 | 2 | 3 | 5 | 4 | 3 | 3 | 2 |
-| **WA Medicaid** | 2 | 5 | 5 | 3 | 4 | 1 | 3 | 1 |
-| Apex | 2 | 4 | 2 | 3 | 3 | 3 | 2 | 3 |
-| PEBB | 3 | 1 | 3 | 4 | 3 | 1 | 3 | 3 |
+| | Compl. | Fresh | Variab. | Precision | Rules | Examples | Reliab. | Extract | Total score | Average score (1–5) | Median score (1–5) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **WAHBE 2025** | 4 | 4 | 4 | 5 | 5 | 4 | 3 | 2 | 31 / 40 | 3.88 | 4 |
+| WAHBE 2021 | 4 | 2 | 3 | 5 | 4 | 3 | 3 | 2 | 26 / 40 | 3.25 | 3 |
+| **WA Medicaid** | 2 | 5 | 5 | 3 | 4 | 1 | 3 | 1 | 24 / 40 | 3.00 | 3 |
+| Apex | 2 | 4 | 2 | 3 | 3 | 3 | 2 | 3 | 22 / 40 | 2.75 | 3 |
+| PEBB | 3 | 1 | 3 | 4 | 3 | 1 | 3 | 3 | 21 / 40 | 2.63 | 3 |
 
 ### WAHBE 2025
 
