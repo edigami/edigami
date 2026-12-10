@@ -3,6 +3,7 @@ import {
   addDays,
   addMonths,
   compare,
+  daysBetween,
   daysInMonth,
   endOfMonth,
   firstOfNextMonth,
@@ -126,6 +127,23 @@ describe('addDays', () => {
     expect(() => addDays(d('20250101'), 0.5)).toThrow(RangeError);
     expect(() => addDays(d('99991231'), 1)).toThrow(RangeError);
     expect(() => addDays(d('00010101'), -1)).toThrow(RangeError);
+  });
+});
+
+describe('daysBetween', () => {
+  it('counts across Feb 29 and year-end, and is negative backwards', () => {
+    expect(daysBetween(plainDate(2024, 2, 28), plainDate(2024, 3, 1))).toBe(2);
+    expect(daysBetween(plainDate(2023, 12, 31), plainDate(2024, 1, 1))).toBe(1);
+    expect(daysBetween(plainDate(2024, 1, 1), plainDate(2025, 1, 1))).toBe(366);
+    expect(daysBetween(plainDate(2024, 3, 1), plainDate(2024, 2, 28))).toBe(-2);
+    expect(daysBetween(plainDate(2024, 3, 1), plainDate(2024, 3, 1))).toBe(0);
+  });
+
+  it('undoes addDays', () => {
+    const from = plainDate(1999, 7, 15);
+    for (const days of [-4000, -1, 0, 1, 365, 9000]) {
+      expect(daysBetween(from, addDays(from, days))).toBe(days);
+    }
   });
 });
 

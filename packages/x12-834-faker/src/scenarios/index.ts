@@ -2,6 +2,10 @@
 // Add a new scenario here.
 import type { Scenario } from '../scenario.ts';
 import { addSubscriberAlone } from './add-subscriber-alone.ts';
+import { addSubscriberWithDependents } from './add-subscriber-with-dependents.ts';
 
 /** Every registered scenario. */
-export const scenarios: readonly Scenario[] = [addSubscriberAlone];
+export const scenarios: readonly Scenario[] = [
+  addSubscriberAlone,
+  addSubscriberWithDependents,
+];

@@ -4,6 +4,9 @@
 // `.build()` returns an `Enrollment834`, never X12 text; render.ts and
 // serialize.ts turn it into bytes.
 //
+// Dependents (`addDependent()`) follow the subscriber added before them, in
+// file order, and repeat its REF*0F and REF*1L (HCA-4.12 #81, #85).
+//
 // Member fields that neither the scenario nor the profiles give get seeded,
 // synthetic defaults (identity.ts). Each field path has its own random stream,
 // `rng(seed, 'member[0].dmg.birthDate')`, so giving or adding one field leaves
@@ -11,7 +14,14 @@
 //
 // `.build()` then runs the business rules (rules.ts) that apply to the sender
 // and throws a `RuleViolationError` if the model breaks one.
-import { addDays, addMonths, type PlainDate } from './dates.ts';
+import {
+  addDays,
+  addMonths,
+  compare,
+  daysBetween,
+  formatCcyymmdd,
+  type PlainDate,
+} from './dates.ts';
 import { address, personName, ssn } from './identity.ts';
 import type {
   Address,
@@ -84,6 +94,49 @@ export interface SubscriberInput
   /** N3 and N4. Default: a generated WA address; `null` leaves them out. */
   readonly address?: Address | null;
   /** DMG. Each field given is kept; the rest are generated. */
+  readonly demographics?: Partial<Demographics>;
+}
+
+/** INS02 for a dependent (HCA-4.12 #69). */
+export type DependentRelationship =
+  /** Spouse. */
+  | '01'
+  /** Child. */
+  | '19'
+  /** Foster child. */
+  | '10'
+  /** Domestic partner. */
+  | '53';
+
+/**
+ * A dependent, without the parts the builder fills in: INS01 is `N`, REF*0F
+ * is the subscriber's, and coverages come from `addCoverage()`. INS02 and
+ * the INS03–05 codes say what happens, so they're required; everything else
+ * has a default. A dependent carries no INS08.
+ */
+export interface DependentInput
+  extends Pick<
+    Member,
+    'maintenanceType' | 'maintenanceReason' | 'benefitStatus'
+  > {
+  /** INS02: `01` spouse, `19` child, `10` foster child, `53` partner. */
+  readonly relationship: DependentRelationship;
+  /** REF*1L. Default: the subscriber's. */
+  readonly groupNumber?: string;
+  /**
+   * NM103–105, used as given. Default: a generated `TEST`-marked first name
+   * and middle initial, with the subscriber's last name.
+   */
+  readonly name?: PersonName;
+  /** NM109. Default: a generated 9xx SSN; `null` leaves NM108–109 out. */
+  readonly ssn?: string | null;
+  /** N3 and N4. Default: the subscriber's address; `null` leaves them out. */
+  readonly address?: Address | null;
+  /**
+   * DMG. Each field given is kept; the rest are generated. A spouse or
+   * partner is 22 to 64 on `asOf`; a child or foster child is 0 to 25, and
+   * at least 16 years younger than the subscriber.
+   */
   readonly demographics?: Partial<Demographics>;
 }
 
@@ -176,7 +229,7 @@ export class Transaction834Builder<Sender extends string = string> {
   readonly #sender: string;
   readonly #seed: number;
   #file: FileInput | undefined;
-  readonly #members: { input: SubscriberInput; builder: MemberBuilder }[] = [];
+  readonly #members: MemberEntry[] = [];
 
   /**
    * Stacks the profiles. Throws if the receiver belongs to another sender, or
@@ -220,7 +273,25 @@ export class Transaction834Builder<Sender extends string = string> {
   ): this {
     const builder = new MemberBuilder(this.#receiver);
     coverages?.(builder);
-    this.#members.push({ input, builder });
+    this.#members.push({ kind: 'subscriber', input, builder });
+    return this;
+  }
+
+  /**
+   * Adds a dependent of the subscriber added last: loop 2000 (INS*N, REF*0F,
+   * REF*1L) and loop 2100A (NM1*IL, N3, N4, DMG). `coverages` adds its loop
+   * 2300s. Throws if no subscriber was added yet.
+   */
+  addDependent(
+    input: DependentInput,
+    coverages?: (member: MemberBuilder) => unknown,
+  ): this {
+    if (!this.#members.some((m) => m.kind === 'subscriber')) {
+      throw new Error('add a subscriber before its dependents');
+    }
+    const builder = new MemberBuilder(this.#receiver);
+    coverages?.(builder);
+    this.#members.push({ kind: 'dependent', input, builder });
     return this;
   }
 
@@ -262,17 +333,45 @@ export class Transaction834Builder<Sender extends string = string> {
         idQualifier: v.payerIdQualifier,
         id: v.payerId,
       },
-      members: this.#members.map(({ input, builder }, i) =>
-        subscriber(input, builder.coverages(), v, {
-          seed: this.#seed,
-          path: `member[${i}]`,
-          asOf: file.asOf,
-        }),
-      ),
+      members: members(this.#members, v, this.#seed, file.asOf),
     };
     checkRules(model, this.#sender);
     return model;
   }
+}
+
+type MemberEntry =
+  | {
+      readonly kind: 'subscriber';
+      readonly input: SubscriberInput;
+      readonly builder: MemberBuilder;
+    }
+  | {
+      readonly kind: 'dependent';
+      readonly input: DependentInput;
+      readonly builder: MemberBuilder;
+    };
+
+/** Builds every member in file order; each dependent follows its subscriber. */
+function members(
+  entries: readonly MemberEntry[],
+  v: ProfileValues,
+  seed: number,
+  asOf: PlainDate,
+): Member[] {
+  const out: Member[] = [];
+  let household: Member | undefined;
+  entries.forEach((entry, i) => {
+    const g: Generation = { seed, path: `member[${i}]`, asOf };
+    const coverages = entry.builder.coverages();
+    if (entry.kind === 'subscriber') {
+      household = subscriber(entry.input, coverages, v, g);
+      out.push(household);
+    } else if (household !== undefined) {
+      out.push(dependent(entry.input, coverages, household, g));
+    }
+  });
+  return out;
 }
 
 interface Generation {
@@ -341,10 +440,85 @@ function subscriber(
   };
 }
 
+function dependent(
+  input: DependentInput,
+  coverages: Coverage[],
+  head: Member,
+  g: Generation,
+): Member {
+  const stream = (field: string) => rng(g.seed, `${g.path}.${field}`);
+  const memberSsn = input.ssn === undefined ? ssn(stream('ssn')) : input.ssn;
+  const memberAddress =
+    input.address === undefined ? head.address : (input.address ?? undefined);
+  const dmg = input.demographics ?? {};
+  const child = input.relationship === '19' || input.relationship === '10';
+  const generated = personName({
+    first: stream('name.first'),
+    middle: stream('name.middle'),
+    last: stream('name.last'),
+  });
+  return {
+    subscriber: false,
+    relationship: input.relationship,
+    maintenanceType: input.maintenanceType,
+    maintenanceReason: input.maintenanceReason,
+    benefitStatus: input.benefitStatus,
+    subscriberId: head.subscriberId,
+    ...(head.groupNumber === undefined && input.groupNumber === undefined
+      ? {}
+      : { groupNumber: input.groupNumber ?? head.groupNumber }),
+    name:
+      input.name === undefined
+        ? {
+            last: head.name.last,
+            first: generated.first,
+            ...(generated.middle === undefined
+              ? {}
+              : { middle: generated.middle }),
+          }
+        : { ...input.name },
+    ...(memberSsn === null ? {} : { ssn: memberSsn }),
+    ...(memberAddress === undefined
+      ? {}
+      : { address: { ...memberAddress, lines: memberAddress.lines } }),
+    demographics: {
+      birthDate:
+        dmg.birthDate ??
+        (child
+          ? childBirthDate(
+              stream('dmg.birthDate'),
+              g.asOf,
+              head.demographics.birthDate,
+            )
+          : adultBirthDate(stream('dmg.birthDate'), g.asOf)),
+      gender: dmg.gender ?? stream('dmg.gender').pick(GENDERS),
+    },
+    coverages,
+  };
+}
+
 const GENDERS = ['F', 'M'] as const;
 
 /** A birth date for someone aged 22 to 64 on `asOf`. */
 function adultBirthDate(r: Rng, asOf: PlainDate): PlainDate {
   const age = r.int(22, 64);
   return addDays(addMonths(asOf, -12 * age), -r.int(0, 364));
+}
+
+/**
+ * A birth date for a child aged 0 to 25 on `asOf`, born at least 16 years
+ * after `parent` (RFC 00002, decision 5: a child is younger than the
+ * subscriber). Never after `asOf`.
+ */
+function childBirthDate(r: Rng, asOf: PlainDate, parent: PlainDate): PlainDate {
+  const earliest = addMonths(parent, 12 * 16);
+  const oldest = addMonths(asOf, -12 * 26);
+  const from = compare(earliest, oldest) > 0 ? earliest : addDays(oldest, 1);
+  const span = daysBetween(from, asOf);
+  if (span < 0) {
+    throw new Error(
+      `can't generate a child: the subscriber is under 16 on ${formatCcyymmdd(asOf)}`,
+    );
+  }
+  return addDays(from, r.int(0, span));
 }

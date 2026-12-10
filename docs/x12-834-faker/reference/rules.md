@@ -26,3 +26,10 @@ A member is born on or before the start of each of their coverages (DMG02 ≤ `D
 
 - Source: HCA-4.12 #199 (inferred)
 - Senders: all
+
+## `household-shares-coverage-level`
+
+In a household (a subscriber and the dependents that follow it), every coverage in one line of business has the same coverage level (HD05): it is the family’s composition, not the member’s.
+
+- Source: HCA-4.12 #194 (inferred)
+- Senders: all

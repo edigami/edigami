@@ -68,6 +68,11 @@ export function addDays(date: PlainDate, days: number): PlainDate {
   return fromDayNumber(toDayNumber(date) + days);
 }
 
+/** Whole days from `a` to `b`: negative if `b` is earlier. */
+export function daysBetween(a: PlainDate, b: PlainDate): number {
+  return toDayNumber(b) - toDayNumber(a);
+}
+
 /**
  * Moves by whole months. A day past the end of the target month is clamped to
  * its last day: 2024-01-31 plus one month is 2024-02-29.

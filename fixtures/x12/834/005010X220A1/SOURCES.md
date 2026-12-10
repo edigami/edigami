@@ -11,3 +11,4 @@ Each scenario is also built for every other carrier of its sender. A combination
 | File | Scenario | Tags | Profiles | Seed | Source |
 | --- | --- | --- | --- | --- | --- |
 | [`valid/add-subscriber-alone.x12`](valid/add-subscriber-alone.x12) | One employee enrolls in a health plan with no dependents, in a changes-only file. | `addition`, `subscriber`, `changes-only` | `hcaPebb` → `ump` | 0 | synthetic, written for edigami (scenario `add-subscriber-alone`) |
+| [`valid/add-subscriber-with-dependents.x12`](valid/add-subscriber-with-dependents.x12) | One employee enrolls with a spouse and two children on family coverage, in a changes-only file. | `addition`, `subscriber`, `dependents`, `changes-only` | `hcaPebb` → `ump` | 0 | synthetic, written for edigami (scenario `add-subscriber-with-dependents`) |
