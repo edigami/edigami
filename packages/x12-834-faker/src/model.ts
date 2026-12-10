@@ -119,12 +119,15 @@ export interface Demographics {
   readonly gender: 'F' | 'M' | 'U';
 }
 
+/** HD03: `HLT` health, `DEN` dental, `VIS` vision. */
+export type InsuranceLine = 'HLT' | 'DEN' | 'VIS';
+
 /** One HD segment and its DTP dates. */
 export interface Coverage {
   /** HD01, for example `021` addition. */
   readonly maintenanceType: string;
-  /** HD03: `HLT` health, `DEN` dental, `VIS` vision. */
-  readonly insuranceLine: 'HLT' | 'DEN' | 'VIS';
+  /** HD03. */
+  readonly insuranceLine: InsuranceLine;
   /** HD04: the plan code. */
   readonly plan: string;
   /** HD05, for example `EMP` employee only. */
