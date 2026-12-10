@@ -70,14 +70,14 @@
         "maintenanceReason": "03",
         "benefitStatus": "A",
         "employmentStatus": "AC",
-        "subscriberId": "987654322",
+        "subscriberId": "987014322",
         "groupNumber": "EDIGAMI-GROUP-1",
         "name": {
           "last": "TESTMARSH",
           "first": "TESTLEE",
           "middle": "R"
         },
-        "ssn": "987654322",
+        "ssn": "987014322",
         "demographics": {
           "birthDate": {
             "year": 1972,
