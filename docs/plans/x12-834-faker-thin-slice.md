@@ -32,7 +32,7 @@ RFC 00001's open question (how tests read fixtures) doesn't block the faker. It 
    - RFC 00002 and RFC 00001 record G1, G4 and G7
    - the HCA guide is added to the [834 guide comparison](../external-sources/834-guide-comparison.md)
    - this plan is committed
-1. **Package scaffold** `packages/x12-834-faker/`:
+1. **Package scaffold** `packages/x12-834-faker/`. Done 2026-12-09:
    - `package.json` with `"private": true` and no `jsr.json`
    - `tsconfig.json` extending `tsconfig.base.json` and adding `types: ["node"]` (allowed because the package is private and runs only on Node.js; say so in a comment)
    - one smoke test

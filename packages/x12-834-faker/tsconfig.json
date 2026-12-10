@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Unlike the published packages, which must run on any JS runtime, this
+    // package is private and runs only on Node.js (the fixture CLI writes
+    // files), so it may use Node.js APIs and their types.
+    "types": ["node"]
+  },
+  "include": ["src"]
+}
