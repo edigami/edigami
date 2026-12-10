@@ -74,10 +74,14 @@ RFC 00001's open question (how tests read fixtures) doesn't block the faker. It 
 
 The fixture from step 8 must stay byte-identical through this phase; the drift check proves it.
 
-10. **Domain model and renderer:**
+10. **Domain model and renderer.** Done 2026-12-10:
     - model types: header, sponsor (1000A), payer (1000B), and members with INS, REF, NM1, DMG, HD and DTP
     - a test that the model survives a JSON round trip
     - a renderer from model to segments, replacing step 8's hard-coded list
+    - `Enrollment834` in `src/model.ts` also carries `asOf`, `time`, the envelope parties (ISA05–08, ISA15, GS02–03) and the address (N3/N4), because the step 8 fixture has them
+    - codes stay as X12 strings (`021`, `HLT`), so the model reads like the guide; dates are `PlainDate`s
+    - `render834()` returns ISA…IEA and `render834Body()` the segments between ST and SE; the renderer only maps fields and makes no choices
+    - the round-trip test uses `toStrictEqual`, so an optional field set to `undefined` fails it
 11. **Profiles:**
     - `base`, `hcaPebb` (citing `HCA-4.12 #…`) and `ump` (`HLT`)
     - precedence scenario > receiver > sender > base, tested at each level
