@@ -1,6 +1,6 @@
 # fixtures-check
 
-Validates every X12 fixture with [pyx12](https://github.com/azoner/pyx12), all in one Python process. Every file under a `valid/` folder must pass, and every file under an `invalid/` folder must fail. Checking that an invalid file fails for its recorded reason comes later, with the `.error.json` sidecars. CI runs it in the `fixtures` job.
+Validates every X12 fixture with [pyx12](https://github.com/azoner/pyx12), all in one Python process. Every file under a `valid/` folder must pass, and every file under an `invalid/` folder must fail for the reason its `.error.json` sidecar records. CI runs it in the `fixtures` job.
 
 pyx12 is a tool we run. None of its files are committed. It isn't the official X12 validator, so if it disagrees with the faker, look again before deciding which one is wrong ([RFC 00001](../../docs/rfc/00001-fixtures-as-test-data-source.md#outside-validation)).
 
@@ -23,6 +23,17 @@ python scripts/fixtures-check/check.py path/to/dir file.x12   # or chosen files 
 ```
 
 It prints each file's result and time, then a summary. When a file has the wrong result, it also prints pyx12's errors. It exits with 1 if any file has the wrong result.
+
+## Reasons for invalid files
+
+For an invalid file, pyx12 must report exactly one error, and it must be the one the `.error.json` records. The `REASONS` table in `check.py` maps each `kind` to where pyx12 reports it (interchange, group, transaction, segment or element), its pyx12 error code and a pattern for its message, with the expected and actual values filled in:
+
+| `kind`                          | Level       | Code | pyx12 message                                                  |
+| ------------------------------- | ----------- | ---- | -------------------------------------------------------------- |
+| `se-count-mismatch`             | transaction | `4`  | `SE count of <actual> for SE02=… is wrong. I count <expected>` |
+| `group-control-number-mismatch` | group       | `4`  | `GE id=<actual> does not match GS id=<expected>`               |
+
+A file whose sidecar is missing, or whose `kind` isn't in the table, fails. When the faker gets a new `ErrorKind`, add its row here and in `REASONS`.
 
 The `x12valid` command that comes with pyx12 doesn't work for this: it exits with 1 even when a file passes, and it writes a `.997` file next to each input.
 
