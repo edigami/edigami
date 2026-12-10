@@ -4,7 +4,7 @@
 // fields leave their elements empty, and the serializer drops trailing empty
 // elements.
 import { formatCcyymmdd } from './dates.ts';
-import { renderEnvelope } from './envelope.ts';
+import { type EnvelopeOptions, renderEnvelope } from './envelope.ts';
 import type {
   Coverage,
   Enrollment834,
@@ -16,13 +16,17 @@ import { type Delimiters, defaultDelimiters, type Segment } from './segment.ts';
 /** The 834 implementation this renderer writes: ST03 and GS08. */
 export const implementation834 = '005010X220A1';
 
-/** Returns the whole interchange, ISA to IEA, for one 834 transaction set. */
-export function render834(
-  model: Enrollment834,
-  delimiters: Delimiters = defaultDelimiters,
-): Segment[] {
+/** The ISA values and GS02/GS03 codes for a model's sender and receiver. */
+export interface EnvelopeParties {
+  readonly interchange: EnvelopeOptions['interchange'];
+  readonly senderCode: string;
+  readonly receiverCode: string;
+}
+
+/** Reads a model's sender and receiver IDs for the envelope. */
+export function envelopeParties(model: Enrollment834): EnvelopeParties {
   const { interchange } = model;
-  return renderEnvelope({
+  return {
     interchange: {
       senderQualifier: interchange.senderQualifier,
       senderId: interchange.senderId,
@@ -30,13 +34,26 @@ export function render834(
       receiverId: interchange.receiverId,
       usage: interchange.usage,
     },
+    senderCode: interchange.groupSenderCode,
+    receiverCode: interchange.groupReceiverCode,
+  };
+}
+
+/** Returns the whole interchange, ISA to IEA, for one 834 transaction set. */
+export function render834(
+  model: Enrollment834,
+  delimiters: Delimiters = defaultDelimiters,
+): Segment[] {
+  const { interchange, senderCode, receiverCode } = envelopeParties(model);
+  return renderEnvelope({
+    interchange,
     asOf: model.asOf,
     time: model.time,
     groups: [
       {
         functionalId: 'BE',
-        senderCode: interchange.groupSenderCode,
-        receiverCode: interchange.groupReceiverCode,
+        senderCode,
+        receiverCode,
         transactionSets: [
           {
             code: '834',

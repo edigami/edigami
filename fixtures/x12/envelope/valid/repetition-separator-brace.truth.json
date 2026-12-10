@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "repetition-separator-brace",
+    "description": "One 834 with `{` as the repetition separator in ISA11.",
+    "tags": [
+      "one-group",
+      "one-set",
+      "isa11",
+      "lf"
+    ]
+  },
+  "delimiters": {
+    "element": "*",
+    "component": ":",
+    "repetition": "{",
+    "segment": "~"
+  },
+  "layout": {
+    "newline": "lf",
+    "bom": false
+  },
+  "interchange": {
+    "controlNumber": "000000108",
+    "date": "261210",
+    "time": "0800",
+    "senderId": "EDIGAMI-HCA",
+    "receiverId": "EDIGAMI-UMP"
+  },
+  "groups": [
+    {
+      "controlNumber": "1",
+      "functionalId": "BE",
+      "version": "005010X220A1",
+      "transactionSets": [
+        {
+          "controlNumber": "0001",
+          "code": "834",
+          "segmentCount": 14,
+          "scenario": "add-subscriber-alone"
+        }
+      ]
+    }
+  ]
+}

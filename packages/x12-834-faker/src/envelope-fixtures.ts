@@ -1,0 +1,366 @@
+// The envelope fixtures in `fixtures/x12/envelope/` (RFC 00001, coverage;
+// RFC 00002, section 12): files for x12-core's tests of what doesn't depend
+// on the transaction set, such as several GS groups or ST sets per ISA, other
+// delimiters, ISA11 values and every newline layout.
+//
+// Each transaction set's body is a registered scenario's 834 body, so every
+// file is a real 834 that pyx12 can check, and each set is told apart by its
+// BGN02. Each `.x12` file has a `.truth.json` (an `EnvelopeTruth`) that
+// records the delimiters, the layout and every control number and count, for
+// tests to compare with what a parser reads.
+//
+// A UTF-8 byte-order mark isn't valid X12, so no file here has one; it
+// belongs in the invalid fixtures (RFC 00001).
+import { plainDate } from './dates.ts';
+import { renderEnvelope } from './envelope.ts';
+import type { Fixture } from './fixture.ts';
+import { envelopeParties, implementation834, render834Body } from './render.ts';
+import type { Scenario } from './scenario.ts';
+import { scenarios } from './scenarios/index.ts';
+import {
+  type Delimiters,
+  defaultDelimiters,
+  type Layout,
+  linePerSegment,
+  oneLine,
+  type Segment,
+} from './segment.ts';
+import { serialize } from './serialize.ts';
+
+/** The folder for envelope fixtures. */
+export const envelopeFolder = 'fixtures/x12/envelope';
+
+/** One envelope fixture, before it is built. */
+export interface EnvelopeCase {
+  /** Kebab case; also the file name. */
+  readonly id: string;
+  /** One sentence: what the envelope shows. */
+  readonly description: string;
+  readonly tags: readonly string[];
+  /** ISA13 and IEA02. */
+  readonly controlNumber: number;
+  readonly delimiters: Delimiters;
+  readonly layout: Layout;
+  /**
+   * One entry per GS group, each listing the scenario ids whose 834 bodies
+   * become its transaction sets, in order.
+   */
+  readonly groups: readonly (readonly string[])[];
+}
+
+/** The current envelope `.truth.json` schema version. */
+export const envelopeTruthSchemaVersion = 1;
+
+/** What an envelope fixture's `.truth.json` holds. Every value is JSON-safe. */
+export interface EnvelopeTruth {
+  /** Bumped when a change to this shape would break a reader. */
+  readonly schemaVersion: typeof envelopeTruthSchemaVersion;
+  readonly fixture: {
+    readonly id: string;
+    readonly description: string;
+    readonly tags: readonly string[];
+  };
+  readonly delimiters: Delimiters;
+  readonly layout: Layout;
+  readonly interchange: {
+    /** ISA13 and IEA02, as written: 9 digits. */
+    readonly controlNumber: string;
+    /** ISA09, `YYMMDD`. */
+    readonly date: string;
+    /** ISA10, `HHMM`. */
+    readonly time: string;
+    /** ISA06, without its padding. */
+    readonly senderId: string;
+    /** ISA08, without its padding. */
+    readonly receiverId: string;
+  };
+  readonly groups: readonly {
+    /** GS06 and GE02. */
+    readonly controlNumber: string;
+    /** GS01. */
+    readonly functionalId: string;
+    /** GS08. */
+    readonly version: string;
+    readonly transactionSets: readonly {
+      /** ST02 and SE02. */
+      readonly controlNumber: string;
+      /** ST01. */
+      readonly code: string;
+      /** SE01: the segments from ST to SE, both included. */
+      readonly segmentCount: number;
+      /** The scenario whose body this set is; its 834 fixture has its truth. */
+      readonly scenario: string;
+    }[];
+  }[];
+}
+
+const asOf = plainDate(2026, 12, 10);
+const time = '0800';
+
+/** Every envelope fixture, in the order `SOURCES.md` lists them. */
+export const envelopeCases: readonly EnvelopeCase[] = [
+  {
+    id: 'one-set-line-per-segment',
+    description:
+      'One 834 in one group with the usual delimiters, one segment per line (LF).',
+    tags: ['one-group', 'one-set', 'usual-delimiters', 'lf'],
+    controlNumber: 101,
+    delimiters: defaultDelimiters,
+    layout: linePerSegment,
+    groups: [['add-subscriber-alone']],
+  },
+  {
+    id: 'one-set-one-line',
+    description:
+      'One 834 in one group with the usual delimiters, every segment on one line.',
+    tags: ['one-group', 'one-set', 'usual-delimiters', 'one-line'],
+    controlNumber: 102,
+    delimiters: defaultDelimiters,
+    layout: oneLine,
+    groups: [['add-subscriber-alone']],
+  },
+  {
+    id: 'one-set-crlf',
+    description:
+      'One 834 in one group with the usual delimiters, one segment per line (CRLF).',
+    tags: ['one-group', 'one-set', 'usual-delimiters', 'crlf'],
+    controlNumber: 103,
+    delimiters: defaultDelimiters,
+    layout: { newline: 'crlf', bom: false },
+    groups: [['add-subscriber-alone']],
+  },
+  {
+    id: 'several-sets-one-group',
+    description: 'Three 834s in one group: ST02 runs 0001 to 0003.',
+    tags: ['one-group', 'several-sets', 'usual-delimiters', 'lf'],
+    controlNumber: 104,
+    delimiters: defaultDelimiters,
+    layout: linePerSegment,
+    groups: [
+      [
+        'add-subscriber-alone',
+        'add-subscriber-with-dependents',
+        'change-subscriber-name',
+      ],
+    ],
+  },
+  {
+    id: 'several-groups',
+    description:
+      'Two groups of one 834 each: GS06 runs 1 to 2 and ST02 keeps counting across them.',
+    tags: ['several-groups', 'one-set', 'usual-delimiters', 'lf'],
+    controlNumber: 105,
+    delimiters: defaultDelimiters,
+    layout: linePerSegment,
+    groups: [['add-subscriber-alone'], ['terminate-subscriber']],
+  },
+  {
+    id: 'several-groups-several-sets',
+    description: 'Two groups of two 834s each, every segment on one line.',
+    tags: ['several-groups', 'several-sets', 'usual-delimiters', 'one-line'],
+    controlNumber: 106,
+    delimiters: defaultDelimiters,
+    layout: oneLine,
+    groups: [
+      ['add-subscriber-alone', 'add-dependent-to-subscriber'],
+      ['terminate-dependent', 'cancel-subscriber'],
+    ],
+  },
+  {
+    id: 'pipe-element-separator',
+    description:
+      'One 834 with `|` between elements and `>` between components.',
+    tags: ['one-group', 'one-set', 'other-delimiters', 'lf'],
+    controlNumber: 107,
+    delimiters: { element: '|', component: '>', repetition: '^', segment: '~' },
+    layout: linePerSegment,
+    groups: [['add-subscriber-with-dependents']],
+  },
+  {
+    id: 'repetition-separator-brace',
+    description: 'One 834 with `{` as the repetition separator in ISA11.',
+    tags: ['one-group', 'one-set', 'isa11', 'lf'],
+    controlNumber: 108,
+    delimiters: { ...defaultDelimiters, repetition: '{' },
+    layout: linePerSegment,
+    groups: [['add-subscriber-alone']],
+  },
+  {
+    id: 'all-delimiters-changed',
+    description:
+      'Two 834s with every delimiter changed: `!` elements, `\\` components, `}` repetition and `|` segment terminators, on one line.',
+    tags: [
+      'one-group',
+      'several-sets',
+      'other-delimiters',
+      'isa11',
+      'one-line',
+    ],
+    controlNumber: 109,
+    delimiters: {
+      element: '!',
+      component: '\\',
+      repetition: '}',
+      segment: '|',
+    },
+    layout: oneLine,
+    groups: [['change-subscriber-name', 'monthly-audit']],
+  },
+];
+
+function scenarioById(id: string): Scenario {
+  const found = scenarios.find((s) => s.id === id);
+  if (found === undefined) {
+    throw new Error(`envelope fixture uses unknown scenario '${id}'`);
+  }
+  return found;
+}
+
+/** The interchange for one case, as segments ready to serialize. */
+export function envelopeSegments(c: EnvelopeCase): Segment[] {
+  const models = c.groups.map((ids) =>
+    ids.map((id) => scenarioById(id).build()),
+  );
+  const first = models[0]?.[0];
+  if (first === undefined) {
+    throw new RangeError(`envelope fixture '${c.id}' has no transaction set`);
+  }
+  const parties = envelopeParties(first);
+  for (const model of models.flat()) {
+    if (JSON.stringify(envelopeParties(model)) !== JSON.stringify(parties)) {
+      throw new RangeError(
+        `envelope fixture '${c.id}' mixes senders or receivers`,
+      );
+    }
+  }
+  return renderEnvelope({
+    interchange: parties.interchange,
+    controlNumber: c.controlNumber,
+    asOf,
+    time,
+    delimiters: c.delimiters,
+    groups: models.map((group) => ({
+      functionalId: 'BE',
+      senderCode: parties.senderCode,
+      receiverCode: parties.receiverCode,
+      transactionSets: group.map((model) => ({
+        code: '834',
+        implementation: implementation834,
+        segments: render834Body(model),
+      })),
+    })),
+  });
+}
+
+type SetTruth = EnvelopeTruth['groups'][number]['transactionSets'][number];
+type GroupTruth = Omit<EnvelopeTruth['groups'][number], 'transactionSets'> & {
+  transactionSets: SetTruth[];
+};
+
+/**
+ * The truth for one case, read back from its rendered segments, so it records
+ * the numbers the file really has.
+ */
+export function envelopeTruthOf(
+  c: EnvelopeCase,
+  segments: readonly Segment[] = envelopeSegments(c),
+): EnvelopeTruth {
+  const value = (s: Segment, i: number): string => s.elements[i] as string;
+  const groups: GroupTruth[] = [];
+  let code = '';
+  for (const s of segments) {
+    if (s.id === 'GS') {
+      groups.push({
+        controlNumber: value(s, 5),
+        functionalId: value(s, 0),
+        version: value(s, 7),
+        transactionSets: [],
+      });
+    } else if (s.id === 'ST') {
+      code = value(s, 0);
+    } else if (s.id === 'SE') {
+      const g = groups.length - 1;
+      const group = groups[g] as GroupTruth;
+      group.transactionSets.push({
+        controlNumber: value(s, 1),
+        code,
+        segmentCount: Number(value(s, 0)),
+        scenario: c.groups[g]?.[group.transactionSets.length] as string,
+      });
+    }
+  }
+  const isaSegment = segments[0] as Segment;
+  return {
+    schemaVersion: envelopeTruthSchemaVersion,
+    fixture: { id: c.id, description: c.description, tags: c.tags },
+    delimiters: c.delimiters,
+    layout: c.layout,
+    interchange: {
+      controlNumber: value(isaSegment, 12),
+      date: value(isaSegment, 8),
+      time: value(isaSegment, 9),
+      senderId: value(isaSegment, 5).trimEnd(),
+      receiverId: value(isaSegment, 7).trimEnd(),
+    },
+    groups,
+  };
+}
+
+/** Escapes text for a Markdown table cell. */
+function cell(text: string): string {
+  return text.replaceAll('|', '\\|');
+}
+
+/** `SOURCES.md` for the envelope folder: one row per fixture. */
+export function envelopeSourcesFixture(
+  list: readonly EnvelopeCase[] = envelopeCases,
+): Fixture {
+  const lines = [
+    '<!-- Generated by `pnpm fixtures` from packages/x12-834-faker/src/envelope-fixtures.ts. Do not edit. -->',
+    '',
+    '# Sources: envelope',
+    '',
+    'Where every file in this folder came from. A file that isn’t listed here doesn’t belong here ([fixtures/README.md](../../README.md)).',
+    '',
+    'These files test what doesn’t depend on the transaction set: ISA, GS and ST envelopes, delimiters, control numbers and line layouts. Every file is synthetic, written for edigami by `@edigami/x12-834-faker`; no part of it comes from an outside source. Each transaction set is the 834 body of a scenario in [`../834/005010X220A1/`](../834/005010X220A1/SOURCES.md). Each `.x12` file has a `.truth.json` next to it with its delimiters, layout and every control number and count.',
+    '',
+    '| File | What it shows | Tags | Bodies from | Source |',
+    '| --- | --- | --- | --- | --- |',
+  ];
+  for (const c of list) {
+    const file = `valid/${c.id}.x12`;
+    const bodies = c.groups
+      .map((ids) => ids.map((id) => `\`${id}\``).join(', '))
+      .join('; ');
+    const row = [
+      `[\`${file}\`](${file})`,
+      cell(c.description),
+      c.tags.map((t) => `\`${t}\``).join(', '),
+      bodies,
+      'synthetic, written for edigami',
+    ];
+    lines.push(`| ${row.join(' | ')} |`);
+  }
+  lines.push('');
+  return { path: `${envelopeFolder}/SOURCES.md`, content: lines.join('\n') };
+}
+
+/** Every envelope fixture: each case's `.x12` and `.truth.json`, then `SOURCES.md`. */
+export function envelopeFixtures(): Fixture[] {
+  return [
+    ...envelopeCases.flatMap((c) => {
+      const segments = envelopeSegments(c);
+      return [
+        {
+          path: `${envelopeFolder}/valid/${c.id}.x12`,
+          content: serialize(segments, c.delimiters, c.layout),
+        },
+        {
+          path: `${envelopeFolder}/valid/${c.id}.truth.json`,
+          content: `${JSON.stringify(envelopeTruthOf(c, segments), null, 2)}\n`,
+        },
+      ];
+    }),
+    envelopeSourcesFixture(),
+  ];
+}

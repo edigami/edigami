@@ -17,7 +17,7 @@ Test input files shared by every package. [RFC 00001](../docs/rfc/00001-fixtures
 
 ## Generated files
 
-Most files are written by `@edigami/x12-834-faker` (`packages/x12-834-faker/`). Each valid `.x12` file has a `.truth.json` sidecar next to it: the model the faker built, with the scenario id, seed and profiles. Its shape is the faker's `Truth834` type, versioned by `schemaVersion`. Don't edit them by hand: change the scenario, then run
+Most files are written by `@edigami/x12-834-faker` (`packages/x12-834-faker/`). Each valid `.x12` file has a `.truth.json` sidecar next to it: the model the faker built, with the scenario id, seed and profiles. Its shape is the faker's `Truth834` type, versioned by `schemaVersion`. In `x12/envelope/` the sidecar is an `EnvelopeTruth` instead: the file's delimiters, layout and every control number and count. Don't edit them by hand: change the scenario, then run
 
 ```sh
 pnpm fixtures
