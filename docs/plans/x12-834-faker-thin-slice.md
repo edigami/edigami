@@ -226,7 +226,13 @@ One scenario or capability per pull request. Each adds its scenario, any new bui
 - the invariants, for every seed: the business rules pass; the same seed gives the same bytes; the scenario's own seed gives the committed fixture; SE01, SE02, GE01, GE02, IEA01 and IEA02 are right and ISA is 106 characters; no segment ends with an empty element; only printable ASCII and LF; the truth survives JSON (every 50th seed); every seed gives a different file, except for `add-subscriber-alone`. SE01 off by one in the renderer fails the test for all 8 scenarios
 - `pnpm fixtures:seeds <folder> [--from N] [--count N]` (`src/seeds-cli.ts`) writes the batch; it refuses a `valid/` folder that already holds files. `check.py` gets `--quiet`, which prints only wrong results and the summary
 
-29. 3–5 hand-written cross-check fixtures, a byte-equality test for each (G4), and rows in `SOURCES.md`.
+29. 3–5 hand-written cross-check fixtures, a byte-equality test for each (G4), and rows in `SOURCES.md`. Done 2026-12-10:
+
+- four files in `fixtures/x12/834/005010X220A1/valid/`, written by hand from the HCA guide without running the faker, each pyx12-valid: `cross-check-add-family-dental` (`deltaCare`: spouse and child, a two-line address, a middle name, a child without an SSN), `cross-check-terminate-vision-involuntary` (`eyeMed`: INS04 `03`, DTP*348 and DTP*349, no address), `cross-check-correct-dependent-identity` (`ump`: NM1*74, then loop 2100B with the wrong name, SSN and birth date) and `cross-check-audit-two-households` (`ump`: BGN08 `4`, `030`/`XN`, two group numbers). SSNs come from the 987-65-4320 to 987-65-4329 range for hand-written files
+- `src/cross-checks/`: one scenario per file, with every member field, line and plan given, and every profile value pinned by override (`pinnedValues()`)
+- `src/cross-checks.test.ts`: for each, the faker's output equals the committed file byte for byte (G4); seeds 1, 834 and 2^32 − 1 give the same bytes, so no seeded default reaches the file; the overrides cover every profile key; the file is LF, printable ASCII, one segment per line. All four matched on the first build. A date changed in a file, and NM1*70 rendered as `71`, each fail the test
+- `pnpm fixtures` writes their `.truth.json` sidecars and `SOURCES.md` rows (source: hand-written), never the `.x12` files; `handWrittenPaths()` lets the fixture tests count them as listed files, and a test checks `pnpm fixtures` never writes one
+- `fixtures/README.md` gets a "Hand-written files" section: when the test fails, fix whichever side is wrong, never copy the faker's output into the file
 
 ### G. Docs
 

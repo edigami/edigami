@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "cross-check-terminate-vision-involuntary",
+    "description": "Hand-written: an employee's vision coverage ends, involuntarily, at the end of the month, in a changes-only file; no address is sent.",
+    "tags": [
+      "cross-check",
+      "termination",
+      "changes-only"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "hcaPebb",
+    "receiver": "eyeMed",
+    "overrides": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-HCA",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-EYEMED",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-HCA",
+      "groupReceiverCode": "EDIGAMI-EYEMED",
+      "sponsorName": "EDIGAMI TEST SPONSOR",
+      "sponsorIdQualifier": "FI",
+      "sponsorId": "EDIGAMI-HCA",
+      "payerName": "EDIGAMI TEST PAYER",
+      "payerIdQualifier": "FI",
+      "payerId": "EDIGAMI-EYEMED",
+      "groupNumber": "EDIGAMI-GROUP-1",
+      "employmentStatus": "AC"
+    }
+  },
+  "model": {
+    "asOf": {
+      "year": 2027,
+      "month": 1,
+      "day": 20
+    },
+    "time": "0815",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-HCA",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-EYEMED",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-HCA",
+      "groupReceiverCode": "EDIGAMI-EYEMED"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-CC-0002",
+      "action": "2"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-HCA"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-EYEMED"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "024",
+        "maintenanceReason": "03",
+        "benefitStatus": "A",
+        "employmentStatus": "AC",
+        "subscriberId": "987654322",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTMARSH",
+          "first": "TESTLEE",
+          "middle": "R"
+        },
+        "ssn": "987654322",
+        "demographics": {
+          "birthDate": {
+            "year": 1972,
+            "month": 5,
+            "day": 11
+          },
+          "gender": "F"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "024",
+            "insuranceLine": "VIS",
+            "plan": "EDIGAMI-EYEMED",
+            "coverageLevel": "EMP",
+            "start": {
+              "year": 2025,
+              "month": 1,
+              "day": 1
+            },
+            "end": {
+              "year": 2027,
+              "month": 1,
+              "day": 31
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
