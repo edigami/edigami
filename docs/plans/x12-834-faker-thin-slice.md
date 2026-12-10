@@ -202,7 +202,13 @@ One scenario or capability per pull request. Each adds its scenario, any new bui
 - the serializer's delimiter guard refused `'` as a segment terminator, because a seeded surname is `O'TESTPOPLAR`; that case uses `|`
 - pyx12 passes all 9; copies of three of them with SE01 off by one fail, so pyx12 really reads the other delimiters and CRLF
 
-26. Post-render mutator API and the `.error.json` writer.
+26. Post-render mutator API and the `.error.json` writer. Done 2026-12-10:
+
+- `src/mutate.ts`: the pipeline is build → render → mutate → serialize. A `Mutation` takes a segment list and returns a new one; `setElement` (1-based position, as in `SE01`, with a value or a function of the current one), `removeSegment` and `insertAfter` pick their segment with a `SegmentRef` (`{ id, nth }`, `nth` from 1, negative from the end), and `mutate` applies them in order without changing its input
+- the serializer still runs after the mutations, so it still refuses delimiters inside values and a wrongly sized ISA; breaks in the text itself (cut-off bytes) wait for the invalid fixtures that need them
+- `src/invalid.ts`: `invalidFixtures()` writes a case's `invalid/<id>.x12` and its `.error.json` (`ExpectedError`, `schemaVersion: 1`: the fixture's id, description and tags, and the error's `kind`, `segment`, `element`, `expected` and `actual`, as RFC 00002 section 9 shows). It refuses a case with no mutations, or whose mutations leave the file as it was. `ErrorKind` starts with the two kinds step 27 needs: `se-count-mismatch` and `group-control-number-mismatch`
+- no fixture is written yet, so `pnpm fixtures` doesn't change; files written by the API to a scratch folder (SE01 + 1, GE02 ≠ GS06) fail pyx12
+
 27. 2–3 invalid envelope mutations (wrong SE01, GS06/GE02 mismatch); `fixtures:check` expects each to fail for its mapped reason (G5).
 
 ### F. Quality gates

@@ -62,6 +62,15 @@ export {
   phone,
   ssn,
 } from './identity.ts';
+export {
+  type ErrorKind,
+  type ErrorRecord,
+  type ExpectedError,
+  expectedErrorSchemaVersion,
+  formatExpectedError,
+  type InvalidCase,
+  invalidFixtures,
+} from './invalid.ts';
 export type {
   Address,
   Coverage,
@@ -75,6 +84,15 @@ export type {
   Party,
   PersonName,
 } from './model.ts';
+export {
+  findSegment,
+  insertAfter,
+  type Mutation,
+  mutate,
+  removeSegment,
+  type SegmentRef,
+  setElement,
+} from './mutate.ts';
 export { base } from './profiles/base.ts';
 export { deltaCare } from './profiles/delta-care.ts';
 export { eyeMed } from './profiles/eye-med.ts';
