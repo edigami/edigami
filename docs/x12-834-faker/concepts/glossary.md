@@ -213,4 +213,4 @@ A fixture written by hand from the companion guide, without the faker. The faker
 
 ### Drift check
 
-CI runs `pnpm fixtures` and fails if `fixtures/` or `docs/x12-834-faker/reference/` changes. A code change that changes output must commit the new output with it.
+CI runs `pnpm fixtures` and fails if `fixtures/`, `docs/x12-834-faker/reference/` or the annotated sample in the [834 primer](../../x12/834-primer.md) changes. A code change that changes output must commit the new output with it.

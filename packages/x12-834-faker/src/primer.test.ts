@@ -1,0 +1,151 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { scenarioFixture } from './fixtures.ts';
+import {
+  annotate,
+  primerFixture,
+  primerPath,
+  primerSample,
+  primerScenario,
+  sampleBegin,
+  sampleEnd,
+  segmentsOf,
+  table,
+} from './primer.ts';
+import { scenarios } from './scenarios/index.ts';
+
+const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
+const committed = readFileSync(`${repoRoot}${primerPath}`, 'utf8');
+const sample = scenarioFixture(primerScenario).content;
+
+describe('the 834 primer', () => {
+  // The drift check in CI covers the primer too; this test catches it in
+  // `pnpm test`.
+  it('has the generated block as `pnpm fixtures` writes it', () => {
+    expect(primerFixture(committed).content).toBe(committed);
+  });
+
+  it('samples a registered scenario, so pyx12 validates the same file', () => {
+    expect(scenarios).toContain(primerScenario);
+    expect(
+      existsSync(`${repoRoot}${scenarioFixture(primerScenario).path}`),
+    ).toBe(true);
+  });
+
+  it('shows the fixture byte for byte, and explains every segment once', () => {
+    const block = primerSample();
+    expect(block).toContain(`\`\`\`text\n${sample.trimEnd()}\n\`\`\``);
+    const rows = block.split('\n').filter((l) => /^\| \d+ /.test(l));
+    expect(rows).toHaveLength(segmentsOf(sample).length);
+  });
+
+  it('keeps everything outside the markers', () => {
+    const doc = `# Before\n\n${sampleBegin}\nold\n${sampleEnd}\n\nAfter\n`;
+    const out = primerFixture(doc).content;
+    expect(out.startsWith(`# Before\n\n${sampleBegin}\n`)).toBe(true);
+    expect(out.endsWith(`\n${sampleEnd}\n\nAfter\n`)).toBe(true);
+    expect(out).not.toContain('\nold\n');
+    expect(primerFixture(out).content).toBe(out);
+  });
+
+  it.each([
+    ['no markers', '# Primer\n'],
+    ['no end marker', `${sampleBegin}\n`],
+    ['the end marker first', `${sampleEnd}\n${sampleBegin}\n`],
+    [
+      'a second block',
+      `${sampleBegin}\n${sampleEnd}\n${sampleBegin}\n${sampleEnd}\n`,
+    ],
+  ])('refuses a primer with %s', (_, doc) => {
+    expect(() => primerFixture(doc)).toThrow(/markers exactly once/);
+  });
+});
+
+describe('annotate', () => {
+  const rows = annotate(sample);
+
+  it('names each segment by its loop', () => {
+    expect(rows.map((r) => `${r.name} ${r.loop}`)).toEqual([
+      'ISA Interchange',
+      'GS Functional group',
+      'ST Transaction set',
+      'BGN Header',
+      'N1*P5 1000A',
+      'N1*IN 1000B',
+      'INS 2000',
+      'REF*0F 2000',
+      'REF*1L 2000',
+      'NM1*IL 2100A',
+      'N3 2100A',
+      'N4 2100A',
+      'DMG 2100A',
+      'HD 2300',
+      'DTP*348 2300',
+      'INS 2000',
+      'REF*0F 2000',
+      'REF*1L 2000',
+      'NM1*IL 2100A',
+      'N3 2100A',
+      'N4 2100A',
+      'DMG 2100A',
+      'HD 2300',
+      'DTP*348 2300',
+      'SE Transaction set',
+      'GE Functional group',
+      'IEA Interchange',
+    ]);
+  });
+
+  it('reads the codes from the segments', () => {
+    const meaning = (line: number): string =>
+      rows.find((r) => r.line === line)?.meaning ?? '';
+    expect(meaning(4)).toContain('BGN08 `2` makes it a changes-only file');
+    expect(meaning(7)).toContain(
+      'the subscriber (INS01 `Y`), self (INS02 `18`)',
+    );
+    expect(meaning(16)).toContain("the subscriber's child (INS02 `19`)");
+    expect(meaning(16)).toContain('addition (INS03 `021`)');
+    expect(meaning(16)).toContain('birth (INS04 `02`)');
+    expect(meaning(19)).toContain('NM108–109 are left out');
+    expect(meaning(23)).toContain('employee and children (HD05 `ECH`)');
+    expect(meaning(24)).toBe('Coverage starts 2026-11-24.');
+    expect(meaning(25)).toContain('the set has 23 segments');
+  });
+
+  it('refuses a code it has no words for', () => {
+    const changed = sample.replace('INS*N*19*', 'INS*N*99*');
+    expect(() => annotate(changed)).toThrow(
+      "primer.ts has no words for INS02 '99' at line 16 (INS): add them",
+    );
+  });
+
+  it('refuses a segment it has no words for', () => {
+    const changed = sample.replace('N3*', 'PER*IP**TE*5550100~\nN3*');
+    expect(() => annotate(changed)).toThrow(
+      'primer.ts has no words for segment PER at line 11 (PER): add them',
+    );
+  });
+
+  it('refuses trailers that disagree with their headers', () => {
+    expect(() => annotate(sample.replace('SE*23*', 'SE*22*'))).toThrow(
+      'SE doesn’t close its ST',
+    );
+    expect(() => annotate(sample.replace('GE*1*1~', 'GE*1*2~'))).toThrow(
+      'GE doesn’t close its GS',
+    );
+    expect(() =>
+      annotate(sample.replace('IEA*1*000000001', 'IEA*2*000000001')),
+    ).toThrow('IEA doesn’t close its ISA');
+  });
+});
+
+describe('table', () => {
+  it('pads every column to its widest cell', () => {
+    expect(table(['A', 'Long head'], [['wide cell', 'x']])).toEqual([
+      '| A         | Long head |',
+      '| --------- | --------- |',
+      '| wide cell | x         |',
+    ]);
+  });
+});
