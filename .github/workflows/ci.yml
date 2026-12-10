@@ -38,13 +38,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pip install -r scripts/fixtures-check/requirements.txt
       - run: pnpm fixtures
-      # Drift check: the committed fixtures and generated reference docs must
-      # be exactly what the faker writes. `git status` also catches new files
+      # Drift check: the committed fixtures, generated reference docs and the
+      # primer's annotated sample must be exactly what the faker writes. `git status` also catches new files
       # that were never committed.
       - name: Drift check
         run: |
-          git diff --exit-code fixtures/ docs/x12-834-faker/reference/
-          test -z "$(git status --porcelain fixtures/ docs/x12-834-faker/reference/)" || { git status --porcelain fixtures/ docs/x12-834-faker/reference/; exit 1; }
+          git diff --exit-code fixtures/ docs/x12-834-faker/reference/ docs/x12/834-primer.md
+          test -z "$(git status --porcelain fixtures/ docs/x12-834-faker/reference/ docs/x12/834-primer.md)" || { git status --porcelain fixtures/ docs/x12-834-faker/reference/ docs/x12/834-primer.md; exit 1; }
       - run: pnpm fixtures:check
       # Many-seed property test (RFC 00002, decision 10B): every scenario with
       # seeds 1 to 50 (`prSeedCount`), in one pyx12 batch. The nightly
