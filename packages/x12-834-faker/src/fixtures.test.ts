@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { fixtures } from './fixtures.ts';
+import { referenceDocs } from './reference.ts';
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -20,10 +21,10 @@ describe('fixtures', () => {
     expect(fixtures()).toEqual(fixtures());
   });
 
-  // The drift check in CI (`pnpm fixtures && git diff --exit-code fixtures/`)
-  // catches the same thing; this test catches it in `pnpm test` too.
+  // The drift check in CI (`pnpm fixtures && git diff --exit-code`) catches
+  // the same thing; this test catches it in `pnpm test` too.
   it('matches the committed files: run `pnpm fixtures` after a change', () => {
-    for (const fixture of fixtures()) {
+    for (const fixture of [...fixtures(), ...referenceDocs()]) {
       const committed = readFileSync(`${repoRoot}${fixture.path}`, 'utf8');
       expect(committed, fixture.path).toBe(fixture.content);
     }
