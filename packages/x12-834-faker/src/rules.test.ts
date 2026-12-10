@@ -1,0 +1,246 @@
+import { describe, expect, it } from 'vitest';
+import { Transaction834Builder } from './builder.ts';
+import { plainDate } from './dates.ts';
+import type { Coverage, Enrollment834, Member } from './model.ts';
+import { hcaPebb } from './profiles/hca-pebb.ts';
+import type { SenderProfile } from './profiles/profile.ts';
+import { ump } from './profiles/ump.ts';
+import { rulesReference } from './reference.ts';
+import {
+  appliesTo,
+  checkRules,
+  type Rule,
+  RuleViolationError,
+  rule,
+  rules,
+} from './rules.ts';
+import { addSubscriberAloneModel } from './sample-model.ts';
+import { scenarios } from './scenarios/index.ts';
+
+const sample = addSubscriberAloneModel;
+const [first] = sample.members as [Member];
+const [coverage] = first.coverages as [Coverage];
+
+/** The sample model with its one member and one coverage changed. */
+function withMember(
+  member: Partial<Member>,
+  cov: Partial<Coverage> = {},
+  action: '2' | '4' = '2',
+): Enrollment834 {
+  return {
+    ...sample,
+    header: { ...sample.header, action },
+    members: [{ ...first, ...member, coverages: [{ ...coverage, ...cov }] }],
+  };
+}
+
+function byId(id: string): Rule {
+  const found = rules.find((r) => r.id === id);
+  if (found === undefined) throw new Error(`no rule '${id}'`);
+  return found;
+}
+
+describe('rule()', () => {
+  it('refuses an id that isn’t kebab-case', () => {
+    expect(() =>
+      rule('Audit_Rule', { source: 'test', description: 'x' }, () => []),
+    ).toThrow(/kebab-case/);
+  });
+
+  it('applies to every sender unless it names some', () => {
+    const any = rule('any', { source: 'test', description: 'x' }, () => []);
+    const only = rule(
+      'only',
+      { source: 'test', description: 'x', senders: ['hcaPebb'] },
+      () => [],
+    );
+    expect(appliesTo(any, 'wahbe')).toBe(true);
+    expect(appliesTo(only, 'hcaPebb')).toBe(true);
+    expect(appliesTo(only, 'wahbe')).toBe(false);
+  });
+});
+
+describe('checkRules()', () => {
+  const failing = rule(
+    'always-fails',
+    { source: 'TEST #1', description: 'x', senders: ['hcaPebb'] },
+    () => ['one', 'two'],
+  );
+
+  it('throws for a failing rule, naming the rule, its source and each problem', () => {
+    let error: unknown;
+    try {
+      checkRules(sample, 'hcaPebb', [failing]);
+    } catch (e) {
+      error = e;
+    }
+    expect(error).toBeInstanceOf(RuleViolationError);
+    const v = error as RuleViolationError;
+    expect(v.message).toBe("rule 'always-fails' (TEST #1) failed: one; two");
+    expect(v.ruleId).toBe('always-fails');
+    expect(v.source).toBe('TEST #1');
+    expect(v.problems).toEqual(['one', 'two']);
+  });
+
+  it('skips a rule for another sender', () => {
+    expect(() => checkRules(sample, 'wahbe', [failing])).not.toThrow();
+  });
+
+  it('passes the sample model and every registered scenario', () => {
+    expect(() => checkRules(sample, 'hcaPebb')).not.toThrow();
+    for (const s of scenarios) {
+      for (const seed of [s.seed, 1, 2, 3]) {
+        expect(() => s.build(seed), `${s.id} seed ${seed}`).not.toThrow();
+      }
+    }
+  });
+});
+
+describe('the rule list', () => {
+  it('has unique ids, each with a source and a description', () => {
+    const ids = rules.map((r) => r.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const r of rules) {
+      expect(r.source, r.id).not.toBe('');
+      expect(r.description, r.id).toMatch(/\.$/);
+    }
+  });
+
+  it('names only senders that exist', () => {
+    const known = [hcaPebb.name];
+    for (const r of rules) {
+      for (const s of r.senders ?? []) expect(known, r.id).toContain(s);
+    }
+  });
+});
+
+describe('audit-uses-030-xn', () => {
+  const r = byId('audit-uses-030-xn');
+  const audit = { maintenanceType: '030', maintenanceReason: 'XN' };
+
+  it('passes an audit file of 030/XN and a changes-only file without 030', () => {
+    expect(r.check(withMember(audit, { maintenanceType: '030' }, '4'))).toEqual(
+      [],
+    );
+    expect(r.check(sample)).toEqual([]);
+  });
+
+  it('flags any other INS03, INS04 or HD01 in an audit file', () => {
+    expect(r.check(withMember({}, {}, '4'))).toEqual([
+      "member[0] INS03 is '021', not '030'",
+      "member[0] INS04 is '28', not 'XN'",
+      "member[0].coverage[0] HD01 is '021', not '030'",
+    ]);
+  });
+
+  it('flags 030 in a changes-only file', () => {
+    expect(r.check(withMember(audit, { maintenanceType: '030' }))).toEqual([
+      "member[0] INS03 is '030' in a changes-only file",
+      "member[0].coverage[0] HD01 is '030' in a changes-only file",
+    ]);
+  });
+
+  it('applies only to hcaPebb', () => {
+    expect(r.senders).toEqual(['hcaPebb']);
+  });
+});
+
+describe('coverage-ends-on-or-after-start', () => {
+  const r = byId('coverage-ends-on-or-after-start');
+
+  it('passes an open coverage, a later end and a cancel (end = start)', () => {
+    expect(r.check(sample)).toEqual([]);
+    expect(r.check(withMember({}, { end: plainDate(2027, 6, 30) }))).toEqual(
+      [],
+    );
+    expect(r.check(withMember({}, { end: coverage.start }))).toEqual([]);
+  });
+
+  it('flags an end before the start', () => {
+    expect(r.check(withMember({}, { end: plainDate(2026, 12, 31) }))).toEqual([
+      'member[0].coverage[0] ends 20261231, before it starts 20270101',
+    ]);
+  });
+});
+
+describe('born-by-coverage-start', () => {
+  const r = byId('born-by-coverage-start');
+
+  it('passes a birth on the start date', () => {
+    const born = { ...first.demographics, birthDate: coverage.start };
+    expect(r.check(withMember({ demographics: born }))).toEqual([]);
+  });
+
+  it('flags a birth after the start', () => {
+    const born = { ...first.demographics, birthDate: plainDate(2027, 1, 2) };
+    expect(r.check(withMember({ demographics: born }))).toEqual([
+      'member[0] is born 20270102, after coverage[0] starts 20270101',
+    ]);
+  });
+});
+
+describe('Transaction834Builder runs the rules', () => {
+  const file = {
+    asOf: plainDate(2026, 12, 10),
+    time: '0930',
+    reference: 'EDIGAMI-0001',
+  } as const;
+  const health: Coverage = {
+    maintenanceType: '021',
+    insuranceLine: 'HLT',
+    plan: 'EDIGAMI-UMP-CLASSIC',
+    coverageLevel: 'EMP',
+    start: plainDate(2027, 1, 1),
+  };
+  const addition = {
+    maintenanceType: '021',
+    maintenanceReason: '28',
+    benefitStatus: 'A',
+  } as const;
+
+  it('fails the build of an audit file with an addition', () => {
+    const b = new Transaction834Builder({ sender: hcaPebb, receiver: ump })
+      .file({ ...file, action: '4' })
+      .addSubscriber(addition, (m) => m.addCoverage(health));
+    expect(() => b.build()).toThrow(RuleViolationError);
+    expect(() => b.build()).toThrow(
+      /rule 'audit-uses-030-xn' \(HCA-4\.12 #41, #70, #71, #190\)/,
+    );
+  });
+
+  it('fails the build when a given birth date is after coverage starts', () => {
+    const b = new Transaction834Builder({ sender: hcaPebb, receiver: ump })
+      .file({ ...file, action: '2' })
+      .addSubscriber(
+        { ...addition, demographics: { birthDate: plainDate(2027, 3, 1) } },
+        (m) => m.addCoverage(health),
+      );
+    expect(() => b.build()).toThrow(/born-by-coverage-start/);
+  });
+
+  it('skips sender rules for another sender', () => {
+    // A test-only sender with hcaPebb's values under another name.
+    const other: SenderProfile<'otherSender'> = {
+      ...hcaPebb,
+      name: 'otherSender',
+    };
+    const b = new Transaction834Builder({
+      sender: other,
+      receiver: { ...ump, sender: 'otherSender' },
+    })
+      .file({ ...file, action: '4' })
+      .addSubscriber(addition, (m) => m.addCoverage(health));
+    expect(() => b.build()).not.toThrow();
+  });
+});
+
+describe('reference/rules.md', () => {
+  it('lists every rule with its source', () => {
+    const doc = rulesReference();
+    expect(doc.path).toBe('docs/x12-834-faker/reference/rules.md');
+    for (const r of rules) {
+      expect(doc.content).toContain(`## \`${r.id}\``);
+      expect(doc.content).toContain(`- Source: ${r.source}`);
+    }
+  });
+});

@@ -68,8 +68,18 @@ export {
   type SenderProfile,
 } from './profiles/profile.ts';
 export { ump } from './profiles/ump.ts';
+export { referenceDocs, rulesReference } from './reference.ts';
 export { implementation834, render834, render834Body } from './render.ts';
 export { fnv1a32, mulberry32, type Rng, rng } from './rng.ts';
+export {
+  appliesTo,
+  checkRules,
+  type Rule,
+  type RuleMeta,
+  RuleViolationError,
+  rule,
+  rules,
+} from './rules.ts';
 export { type Scenario, type ScenarioMeta, scenario } from './scenario.ts';
 export { scenarios } from './scenarios/index.ts';
 export {

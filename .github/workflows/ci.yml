@@ -38,10 +38,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pip install -r scripts/fixtures-check/requirements.txt
       - run: pnpm fixtures
-      # Drift check: the committed fixtures must be exactly what the faker
-      # writes. `git status` also catches new files that were never committed.
+      # Drift check: the committed fixtures and generated reference docs must
+      # be exactly what the faker writes. `git status` also catches new files
+      # that were never committed.
       - name: Drift check
         run: |
-          git diff --exit-code fixtures/
-          test -z "$(git status --porcelain fixtures/)" || { git status --porcelain fixtures/; exit 1; }
+          git diff --exit-code fixtures/ docs/x12-834-faker/reference/
+          test -z "$(git status --porcelain fixtures/ docs/x12-834-faker/reference/)" || { git status --porcelain fixtures/ docs/x12-834-faker/reference/; exit 1; }
       - run: pnpm fixtures:check

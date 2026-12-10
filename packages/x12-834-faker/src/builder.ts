@@ -8,6 +8,9 @@
 // synthetic defaults (identity.ts). Each field path has its own random stream,
 // `rng(seed, 'member[0].dmg.birthDate')`, so giving or adding one field leaves
 // every other generated value unchanged.
+//
+// `.build()` then runs the business rules (rules.ts) that apply to the sender
+// and throws a `RuleViolationError` if the model breaks one.
 import { addDays, addMonths, type PlainDate } from './dates.ts';
 import { address, personName, ssn } from './identity.ts';
 import type {
@@ -28,6 +31,7 @@ import {
   type SenderProfile,
 } from './profiles/profile.ts';
 import { type Rng, rng } from './rng.ts';
+import { checkRules } from './rules.ts';
 
 /** The profiles a builder stacks on `base`. Required: there is no default. */
 export interface BuilderProfiles<Sender extends string = string> {
@@ -131,6 +135,7 @@ export class MemberBuilder {
 export class Transaction834Builder<Sender extends string = string> {
   readonly #profile: ResolvedProfile;
   readonly #receiver: ReceiverProfile;
+  readonly #sender: string;
   readonly #seed: number;
   #file: FileInput | undefined;
   readonly #members: { input: SubscriberInput; builder: MemberBuilder }[] = [];
@@ -142,6 +147,7 @@ export class Transaction834Builder<Sender extends string = string> {
   constructor(profiles: BuilderProfiles<Sender>, options: BuilderOptions = {}) {
     this.#profile = resolveProfile({ base, ...profiles });
     this.#receiver = profiles.receiver;
+    this.#sender = profiles.sender.name;
     this.#seed = options.seed ?? 0;
     // rng() validates the seed; fail here rather than inside build().
     rng(this.#seed, '');
@@ -182,7 +188,9 @@ export class Transaction834Builder<Sender extends string = string> {
 
   /**
    * Returns the model. Each call returns new objects, so a built model can't
-   * change later. Throws if `file()` wasn't called or there is no member.
+   * change later. Throws if `file()` wasn't called or there is no member,
+   * and throws a `RuleViolationError` if the model breaks a business rule
+   * for this sender (rules.ts).
    */
   build(): Enrollment834 {
     const file = this.#file;
@@ -193,7 +201,7 @@ export class Transaction834Builder<Sender extends string = string> {
       throw new Error('an 834 needs at least one member');
     }
     const v = this.#profile.values;
-    return {
+    const model: Enrollment834 = {
       asOf: file.asOf,
       time: file.time,
       interchange: {
@@ -224,6 +232,8 @@ export class Transaction834Builder<Sender extends string = string> {
         }),
       ),
     };
+    checkRules(model, this.#sender);
+    return model;
   }
 }
 
