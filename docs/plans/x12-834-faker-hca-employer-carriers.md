@@ -1,0 +1,75 @@
+# Plan: all HCA employer carriers in `@edigami/x12-834-faker`
+
+Written 2026-12-10. Turns milestone 2 of [RFC 00002](../rfc/00002-x12-834-faker.md) (decision 7: all HCA employer carriers, plus Medicare retirees) into small steps. It also covers the follow-ups in both RFCs that the `hcaPebb` sender can cite: the wide scenario set (RFC 00002, decision 8), the rest of the 834 catalog and the invalid catalog ([RFC 00001](../rfc/00001-fixtures-as-test-data-source.md)). It continues the [thin-slice plan](x12-834-faker-thin-slice.md), which is done.
+
+## How to use this plan
+
+- Each step is one small pull request that leaves `main` green.
+- Once a step is merged, tick its box and add the date, as in `Done 2026-12-11: …`.
+- A step that adds a model feature also adds, in the same pull request, its business rules with citations, its TSDoc, its docs (RFC 00002, decision 13) and, for an invalid kind, its pyx12 mapping in `scripts/fixtures-check/check.py`.
+- **Ordering principle:** a new carrier gets a committed fixture of its own only when its files differ in more than its IDs, line of business and plans (G3 in the thin-slice plan, `combinations.ts`). So each group adds the model feature first, then the carrier that makes the feature show up.
+
+## Scope
+
+**In scope:** what the HCA PEBB/SEBB guide v4.12 defines, so every value can be cited to `HCA-4.12`:
+
+- REF\*38 master policy number (DeltaCare, Uniform Dental Plan)
+- loop 2100C mailing address
+- loop 2200 disability (DSB, DTP\*360/361) and INS10
+- INS06 Medicare plan code, REF\*F6 health insurance claim number, loop 2700 Medicare Part D
+- INS12 death date
+- member dates DTP\*286/338/356/357, DTP\*300 signature date
+- REF\*17 HSA/CDHP flag
+- INS02 `10` foster child and `53` domestic partner
+- eligibility types in REF\*1L, such as `C` COBRA and `R` retiree
+- maintenance reasons `01` divorce, `02` birth, `03` death, `04` retire, `07` terminate, `09` COBRA, `21` disable, `22` plan change
+
+**Out of scope:** RFC 00001 catalog rows that the HCA guide doesn't define: BGN08 `RX`, BGN01 `15`, RD8 dates (HCA uses only D8), loops 2100D–H, 2310 and 2320, and reinstate (`025`). Item 14 of the [closing plan](making-plans-for-rfc-00001-and-00002.md) names the sender profile expected to bring each one.
+
+**Receivers:** the rest of RFC 00002's list (`kpWa`, `kpNw`, `premera`, `willamette`, `davisVision`, `metLifeVision`), plus two the guide names that the list didn't: `udp` (Uniform Dental Plan, HD04 `1`) and `uhcMedicare` (UnitedHealthcare Medicare Advantage, HD04 `MB` and `MC`). Regence stays out: the guide names it for REF\*38 but gives it no plan code.
+
+## Steps
+
+### A. Carrier differences
+
+- [ ] **1. REF\*38 master policy number** (HCA-4.12 #43–45). The model gets an optional transaction-level policy number; `deltaCare` sets a placeholder. `deltaCare` files then differ from `ump` files beyond IDs, so the combination check commits them.
+- [ ] **2. `udp` receiver.** Uniform Dental Plan, dental only, HD04 `1`, with its own REF\*38.
+- [ ] **3. `willamette` receiver.** Willamette Dental, dental only, HD04 `3`.
+- [ ] **4. `davisVision` and `metLifeVision` receivers.** Vision only, HD04 `T1P` and `T3P`.
+- [ ] **5. `kpWa` and `kpNw` receivers.** Health, with their plan variants from the guide's PEBB Codes sheet (`C`, `CV`, `CHSA`, … and `D`, `DHSA`, …).
+- [ ] **6. More `ump` plans and the HSA flag.** UMP Classic, Select, CDHP and the accountable care plans, and REF\*17 with the HSA/CDHP flag (HCA-4.12 #206–210) on CDHP coverage.
+
+### B. Wide scenario set
+
+- [ ] **7. Plan change.** One member's HD `024` for the old plan and HD `021` for the new one, reason `22`: several HD loops per member.
+- [ ] **8. Mailing address.** Loop 2100C (HCA-4.12 #167–178), sent when it differs from the residence.
+- [ ] **9. Domestic partner and foster child.** Additions with INS02 `53` and `10`.
+- [ ] **10. Divorce.** A spouse terminated with reason `01`.
+- [ ] **11. Death.** Reason `03` and INS12 death date.
+- [ ] **12. Disability.** Reason `21`, INS10, loop 2200 with DSB and DTP\*360/361.
+- [ ] **13. COBRA.** Reason `09` and eligibility type `C` in REF\*1L.
+- [ ] **14. Member-level dates.** DTP\*286, 338, 356, 357 in loop 2000 and DTP\*300 in loop 2300, where the guide calls for them.
+
+### C. Medicare retirees
+
+- [ ] **15. Retirees.** Eligibility type `R`, reason `04`, INS06 Medicare plan code, REF\*F6.
+- [ ] **16. `premera` receiver.** Medicare Supplement Plans F and G (HD04 `F`, `G`), Medicare-eligible retirees only.
+- [ ] **17. `uhcMedicare` receiver.** UnitedHealthcare Medicare Advantage (HD04 `MB`, `MC`).
+- [ ] **18. Medicare Part D.** Loop 2700 with the Part D indicator and date (HCA-4.12 #212–239).
+- [ ] **19. Everything at once.** One file with every loop and segment the HCA guide allows.
+
+### D. Invalid catalog
+
+- [ ] **20. Count mismatches.** GE01 and IEA01 off by one.
+- [ ] **21. Control-number mismatches.** ISA13/IEA02 and ST02/SE02.
+- [ ] **22. Truncated file.** The last N bytes cut off.
+- [ ] **23. Unknown segment and invalid code.** A segment the guide doesn't define; a code value outside its list.
+- [ ] **24. UTF-8 BOM.** First check whether pyx12 rejects a BOM. If it does, add the invalid fixture. If it doesn't, propose whether a BOM is valid layout, as CRLF is (RFC 00001), before writing anything.
+
+## Checks for every step
+
+- `pnpm lint && pnpm typecheck && pnpm build && pnpm test` pass.
+- `pnpm fixtures` leaves `fixtures/`, `docs/x12-834-faker/reference/` and `docs/x12/834-primer.md` unchanged after commit (drift check).
+- `pnpm fixtures:check` passes: every file in `valid/` passes pyx12, and every file in `invalid/` fails for its recorded reason.
+- The many-seed check (`pnpm fixtures:seeds` then `pnpm fixtures:check --quiet`) passes for seeds 1–500.
+- Hand-written cross-check fixtures still match byte for byte.

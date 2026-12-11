@@ -15,7 +15,7 @@ Written 2026-12-10. The thin slice of [RFC 00002](../rfc/00002-x12-834-faker.md)
 - [x] **2. Split design from delivery.** Done 2026-12-10: both RFCs have a **Follow-ups** table (follow-up, trigger, where it's tracked); RFC 00001's "Order" steps 3–4 point to it. RFC 00002's open dependencies (item 6) and parser-dependent items (item 19) stay separate. Decide whether an RFC can be accepted while delivery is still underway. If it can, give each RFC a **Follow-ups** section (or a link to a delivery plan) that holds the roadmap, so the decisions read as settled:
   - RFC 00001: the rest of the ~50-file catalog (25 exist: 12 valid 834, 10 valid envelope, 3 invalid), "Order" steps 3–4, `.expected.json` snapshots and large files.
   - RFC 00002: decision 7 milestones 2–4 (all HCA carriers plus `premera`/Medicare, `hcaSebb`, `hcaMedicaid`), and the wide scenario set from decision 8.
-- [ ] **3. Delivery plan for what comes next.** A new plan in `docs/plans/` for RFC 00002 milestone 2 and the matching part of RFC 00001's catalog, so the follow-ups from item 2 have a home.
+- [x] **3. Delivery plan for what comes next.** Done 2026-12-10: [HCA employer carriers plan](x12-834-faker-hca-employer-carriers.md), 24 steps in four groups; adds receivers `udp` and `uhcMedicare` to RFC 00002 decision 6. A new plan in `docs/plans/` for RFC 00002 milestone 2 and the matching part of RFC 00001's catalog, so the follow-ups from item 2 have a home.
 
 ## B. Settle the open questions
 
