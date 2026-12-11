@@ -6,6 +6,7 @@ Guidance for Claude Code when working in this repository.
 
 - [Architecture](docs/architecture/README.md) — start here for the tech stack and other architecture decisions
 - [Style](docs/STYLE.md) — conventions to follow, including commit message format
+- [RFCs](docs/rfc/README.md) — how RFCs are written, and what their statuses (DRAFT, ACCEPTED, DONE…) mean
 
 ## Test data: never commit third-party X12 files
 

@@ -11,7 +11,7 @@ Written 2026-12-10. The thin slice of [RFC 00002](../rfc/00002-x12-834-faker.md)
 
 ## A. Decide what "done" means
 
-- [ ] **1. RFC status lifecycle.** Write down the states an RFC can be in and what moves it from one to the next. One option: `DRAFT` → `ACCEPTED` (design settled, binding) → `DONE` (everything it promises is delivered), plus `SUPERSEDED`. Put it in a new `docs/rfc/README.md`, link it from `CLAUDE.md` or `docs/STYLE.md`, and make both RFC headers use the same vocabulary: RFC 00001 says `PROPOSAL`, RFC 00002 says `DRAFT`.
+- [x] **1. RFC status lifecycle.** Done 2026-12-10: `docs/rfc/README.md` defines `DRAFT`, `ACCEPTED`, `DONE`, `SUPERSEDED` and `REJECTED` and what moves an RFC between them; `CLAUDE.md` links it; RFC 00001 now says `DRAFT` too. Write down the states an RFC can be in and what moves it from one to the next. One option: `DRAFT` → `ACCEPTED` (design settled, binding) → `DONE` (everything it promises is delivered), plus `SUPERSEDED`. Put it in a new `docs/rfc/README.md`, link it from `CLAUDE.md` or `docs/STYLE.md`, and make both RFC headers use the same vocabulary: RFC 00001 says `PROPOSAL`, RFC 00002 says `DRAFT`.
 - [ ] **2. Split design from delivery.** Decide whether an RFC can be accepted while delivery is still underway. If it can, give each RFC a **Follow-ups** section (or a link to a delivery plan) that holds the roadmap, so the decisions read as settled:
   - RFC 00001: the rest of the ~50-file catalog (25 exist: 12 valid 834, 10 valid envelope, 3 invalid), "Order" steps 3–4, `.expected.json` snapshots and large files.
   - RFC 00002: decision 7 milestones 2–4 (all HCA carriers plus `premera`/Medicare, `hcaSebb`, `hcaMedicaid`), and the wide scenario set from decision 8.

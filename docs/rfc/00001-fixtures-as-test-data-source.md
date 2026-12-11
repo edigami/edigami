@@ -1,6 +1,6 @@
 # 00001 — Fixtures as the test data source
 
-> **Status: PROPOSAL.** This hasn't been decided yet. Nothing here is binding until the proposal is accepted.
+> **Status: DRAFT.** This hasn't been decided yet. Nothing here is binding until it is accepted ([RFC statuses](README.md#status)).
 
 Proposes where X12 test data comes from, how it's laid out in the repo and how tests use it. The goal is a corpus of 834 files that is varied enough for regression testing, in a layout that also works for other X12 transaction sets (835, 837 and so on) later.
 
