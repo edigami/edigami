@@ -139,8 +139,7 @@ Files with 10,000+ members, for streaming and performance tests, are generated a
 
 1. Ground rules, `SOURCES.md` and the `.gitattributes` change.
 2. The faker's thin slice and the pyx12 check, including the envelope fixtures, which the faker generates with a minimal 834 body. A few hand-written envelope fixtures are fine in the meantime if x12-core can't wait.
-3. The rest of the 834 catalog, following RFC 00002's delivery order (all HCA employer carriers, then SEBB, then Apple Health).
-4. Expected outputs and large files, once the parser exists.
+3. Everything after that is listed in [Follow-ups](#follow-ups).
 
 ### Risks
 
@@ -163,6 +162,17 @@ Files with 10,000+ members, for streaming and performance tests, are generated a
    Tests sit next to the code in `src/` (for example `src/transaction-set.test.ts`), so the extra types can't be scoped by folder. Scope them by file pattern instead: either a separate tsconfig that includes only `*.test.ts`, or a `/// <reference types="…" />` line at the top of each test file that needs them. Either way, the non-test files in `src/`, the ones that get published, keep the strict ES2022-only setup.
 
 3. **Fixture tooling:** the faker in `packages/x12-834-faker/` (private, left out of JSR publishing), root scripts `pnpm fixtures` and `pnpm fixtures:check`, and a CI job that runs the faker, the drift check and the pyx12 check. pyx12 needs Python in CI.
+
+## Follow-ups
+
+Work this RFC describes that is still ahead ([RFC statuses](README.md#moving-between-states)).
+
+| Follow-up                                                                                                                                               | Trigger                                                              | Tracked in                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Rest of the 834 valid catalog: BGN08 `RX`, BGN01 `00` and `15`, several HD loops, RD8 dates, 2100C–H, 2310, 2320, 2700, one file with them all          | The next delivery plan                                               | [Closing plan](../plans/making-plans-for-rfc-00001-and-00002.md), item 3 |
+| Rest of the invalid catalog: wrong GE/IEA counts, ISA13/IEA02 and ST02/SE02 mismatches, a truncated file, a UTF-8 BOM, an unknown loop, an invalid code | The next delivery plan                                               | [Closing plan](../plans/making-plans-for-rfc-00001-and-00002.md), item 3 |
+| `.expected.json` parser snapshots                                                                                                                       | Once the parser exists                                               | —                                                                        |
+| Large files (10,000+ members) generated at test time                                                                                                    | Once the parser exists; streaming output once it has a streaming API | —                                                                        |
 
 ## Open questions
 
