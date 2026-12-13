@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSubscriberAloneModel } from '../sample-model.ts';
+import { addSubscriberAloneUmpModel } from '../sample-model.ts';
 import { addSubscriberAlone } from '../scenarios/add-subscriber-alone.ts';
 import { base } from './base.ts';
 import { davisVision } from './davis-vision.ts';
@@ -117,6 +117,28 @@ describe('resolveProfile', () => {
     expect(() => resolveProfile({ base, sender: hcaPebb, receiver })).toThrow();
   });
 
+  it('pins a value to undefined when the key is present', () => {
+    const withPolicy: ReceiverProfile<'testSender'> = {
+      ...receiver,
+      values: {
+        ...receiver.values,
+        masterPolicyNumber: { value: 'EDIGAMI-POLICY', source: 'test' },
+      },
+    };
+    const pinned = resolveProfile({
+      base,
+      sender,
+      receiver: withPolicy,
+      overrides: { masterPolicyNumber: undefined },
+    });
+    expect(pinned.values.masterPolicyNumber).toBeUndefined();
+    expect(pinned.provenance.masterPolicyNumber.layer).toBe('scenario');
+    expect(
+      resolveProfile({ base, sender, receiver: withPolicy }).values
+        .masterPolicyNumber,
+    ).toBe('EDIGAMI-POLICY');
+  });
+
   it('leaves its inputs alone', () => {
     const before = JSON.stringify([base, sender, receiver]);
     resolveProfile({ base, sender, receiver, overrides: { usage: 'P' } });
@@ -144,7 +166,7 @@ describe('hcaPebb with ump', () => {
       payerId: 'EDIGAMI-UMP',
       groupNumber: 'EDIGAMI-GROUP-1',
       employmentStatus: 'AC',
-      masterPolicyNumber: undefined,
+      masterPolicyNumber: 'EDIGAMI-UMP-POLICY',
     });
   });
 
@@ -152,7 +174,7 @@ describe('hcaPebb with ump', () => {
   // except INS08: the fixture has `FT`, and the guide says `AC`
   // (HCA-4.12 #75), so the scenario pins `FT` as a scenario override.
   it('matches the step 8 fixture except INS08, which the scenario pins', () => {
-    const model = addSubscriberAloneModel;
+    const model = addSubscriberAloneUmpModel;
     const member = model.members[0];
     expect({
       ...model.interchange,

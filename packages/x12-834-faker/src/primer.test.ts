@@ -76,6 +76,7 @@ describe('annotate', () => {
       'GS Functional group',
       'ST Transaction set',
       'BGN Header',
+      'REF*38 Header',
       'N1*P5 1000A',
       'N1*IN 1000B',
       'INS 2000',
@@ -106,16 +107,17 @@ describe('annotate', () => {
     const meaning = (line: number): string =>
       rows.find((r) => r.line === line)?.meaning ?? '';
     expect(meaning(4)).toContain('BGN08 `2` makes it a changes-only file');
-    expect(meaning(7)).toContain(
+    expect(meaning(5)).toBe('Master policy number: `EDIGAMI-UMP-POLICY`.');
+    expect(meaning(8)).toContain(
       'the subscriber (INS01 `Y`), self (INS02 `18`)',
     );
-    expect(meaning(16)).toContain("the subscriber's child (INS02 `19`)");
-    expect(meaning(16)).toContain('addition (INS03 `021`)');
-    expect(meaning(16)).toContain('birth (INS04 `02`)');
-    expect(meaning(19)).toContain('NM108–109 are left out');
-    expect(meaning(23)).toContain('employee and children (HD05 `ECH`)');
-    expect(meaning(24)).toBe('Coverage starts 2026-11-24.');
-    expect(meaning(25)).toContain('the set has 23 segments');
+    expect(meaning(17)).toContain("the subscriber's child (INS02 `19`)");
+    expect(meaning(17)).toContain('addition (INS03 `021`)');
+    expect(meaning(17)).toContain('birth (INS04 `02`)');
+    expect(meaning(20)).toContain('NM108–109 are left out');
+    expect(meaning(24)).toContain('employee and children (HD05 `ECH`)');
+    expect(meaning(25)).toBe('Coverage starts 2026-11-24.');
+    expect(meaning(26)).toContain('the set has 24 segments');
   });
 
   it('reads a mailing address as loop 2100C', () => {
@@ -244,19 +246,19 @@ describe('annotate', () => {
   it('refuses a code it has no words for', () => {
     const changed = sample.replace('INS*N*19*', 'INS*N*99*');
     expect(() => annotate(changed)).toThrow(
-      "primer.ts has no words for INS02 '99' at line 16 (INS): add them",
+      "primer.ts has no words for INS02 '99' at line 17 (INS): add them",
     );
   });
 
   it('refuses a segment it has no words for', () => {
     const changed = sample.replace('N3*', 'PER*IP**TE*5550100~\nN3*');
     expect(() => annotate(changed)).toThrow(
-      'primer.ts has no words for segment PER at line 11 (PER): add them',
+      'primer.ts has no words for segment PER at line 12 (PER): add them',
     );
   });
 
   it('refuses trailers that disagree with their headers', () => {
-    expect(() => annotate(sample.replace('SE*23*', 'SE*22*'))).toThrow(
+    expect(() => annotate(sample.replace('SE*24*', 'SE*23*'))).toThrow(
       'SE doesn’t close its ST',
     );
     expect(() => annotate(sample.replace('GE*1*1~', 'GE*1*2~'))).toThrow(

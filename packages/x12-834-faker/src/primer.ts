@@ -104,6 +104,7 @@ const employmentStatuses: Codes = { AC: 'active', FT: 'full-time' };
 const references: Codes = {
   '0F': 'Subscriber number',
   '1L': 'Group or policy number',
+  '38': 'Master policy number',
   F6: 'Medicare claim number',
 };
 const nameEntities: Codes = {

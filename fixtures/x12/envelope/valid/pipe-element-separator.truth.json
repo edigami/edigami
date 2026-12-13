@@ -36,7 +36,7 @@
         {
           "controlNumber": "0001",
           "code": "834",
-          "segmentCount": 41,
+          "segmentCount": 42,
           "scenario": "add-subscriber-with-dependents"
         }
       ]

@@ -24,6 +24,6 @@ Each file in `invalid/` is a valid file above with one value broken after render
 
 | File | What is broken | Error | Based on | Source |
 | --- | --- | --- | --- | --- |
-| [`invalid/se-count-one-too-many.x12`](invalid/se-count-one-too-many.x12) | SE01 counts one segment more than the set has. | `se-count-mismatch` (SE01: 15, not 14) | [`one-set-line-per-segment`](valid/one-set-line-per-segment.x12) | synthetic, written for edigami |
-| [`invalid/se-count-one-too-few-other-delimiters.x12`](invalid/se-count-one-too-few-other-delimiters.x12) | The second set’s SE01 counts one segment fewer than it has, in a file with every delimiter changed, on one line. | `se-count-mismatch` (SE01: 85, not 86) | [`all-delimiters-changed`](valid/all-delimiters-changed.x12) | synthetic, written for edigami |
+| [`invalid/se-count-one-too-many.x12`](invalid/se-count-one-too-many.x12) | SE01 counts one segment more than the set has. | `se-count-mismatch` (SE01: 16, not 15) | [`one-set-line-per-segment`](valid/one-set-line-per-segment.x12) | synthetic, written for edigami |
+| [`invalid/se-count-one-too-few-other-delimiters.x12`](invalid/se-count-one-too-few-other-delimiters.x12) | The second set’s SE01 counts one segment fewer than it has, in a file with every delimiter changed, on one line. | `se-count-mismatch` (SE01: 86, not 87) | [`all-delimiters-changed`](valid/all-delimiters-changed.x12) | synthetic, written for edigami |
 | [`invalid/ge02-repeats-first-group.x12`](invalid/ge02-repeats-first-group.x12) | The second group’s GE02 repeats the first group’s control number instead of its own GS06. | `group-control-number-mismatch` (GE02: 1, not 2) | [`several-groups`](valid/several-groups.x12) | synthetic, written for edigami |

@@ -62,3 +62,15 @@ export const addSubscriberAloneModel: Enrollment834 = {
     },
   ],
 };
+
+/**
+ * The same model as UMP's file sends it since plan step 18a: with UMP's
+ * REF*38 master policy number. The scenario builds this one.
+ */
+export const addSubscriberAloneUmpModel: Enrollment834 = {
+  ...addSubscriberAloneModel,
+  header: {
+    ...addSubscriberAloneModel.header,
+    policyNumber: 'EDIGAMI-UMP-POLICY',
+  },
+};

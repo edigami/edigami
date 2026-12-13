@@ -14,7 +14,7 @@
     "kind": "se-count-mismatch",
     "segment": "SE",
     "element": "SE01",
-    "expected": 86,
-    "actual": 85
+    "expected": 87,
+    "actual": 86
   }
 }

@@ -99,6 +99,7 @@ describe('add a subscriber alone', () => {
       'GS',
       'ST',
       'BGN',
+      'REF',
       'N1',
       'N1',
       'INS',
@@ -116,7 +117,8 @@ describe('add a subscriber alone', () => {
       '', // after the final newline
     ]);
     expect(lines).toContain('ST*834*0001*005010X220A1~');
-    expect(lines).toContain('SE*14*0001~');
+    expect(lines).toContain('REF*38*EDIGAMI-UMP-POLICY~');
+    expect(lines).toContain('SE*15*0001~');
   });
 
   it('dates the envelope and BGN from asOf, not the clock', () => {

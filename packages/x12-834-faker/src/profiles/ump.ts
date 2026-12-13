@@ -13,10 +13,9 @@
 // and its sample Regence file is addressed to UMP: `UNIFORM MEDICAL ALL
 // PLANS`, with UMP's tax ID and the policy number the plan sheet lists next
 // to UMP's plans. So what the guide sends to Regence goes to `ump`: the
-// signature date (DTP*300, HCA-4.12 #202) and Medicare Part D (loop 2700,
-// #212–239). The guide sends REF*38 to Regence too (#45), but `ump` sets no
-// `masterPolicyNumber` yet: that is plan step 18a, since it changes every
-// `ump` fixture.
+// signature date (DTP*300, HCA-4.12 #202), Medicare Part D (loop 2700,
+// #212–239) and the master policy number (REF*38, #45, a placeholder like
+// the other carriers').
 //
 // The CDHP plans (`UHSA`, `UHSW`) are what a dental file's HSA/CDHP flag
 // (REF*17, `Coverage.familyHsa`) is about. HCA sends that flag to the
@@ -68,5 +67,9 @@ export const ump: ReceiverProfile<'hcaPebb'> = {
     receiverId: { value: umpId, source: 'HCA-4.12 #11 (placeholder)' },
     groupReceiverCode: { value: umpId, source: 'HCA-4.12 #23 (placeholder)' },
     payerId: { value: umpId, source: 'HCA-4.12 #64 (placeholder)' },
+    masterPolicyNumber: {
+      value: 'EDIGAMI-UMP-POLICY',
+      source: 'HCA-4.12 #45 (placeholder)',
+    },
   },
 };

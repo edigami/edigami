@@ -18,18 +18,24 @@
 //
 // Refined in step 1 of the employer-carriers plan: some differences are the
 // carrier's constants, the same in every file the carrier gets, such as
-// DeltaCare's and UDP's REF*38 master policy numbers. One committed fixture
-// shows such a difference; repeating it for every scenario would add files
-// but no case.
+// the REF*38 master policy numbers of DeltaCare, UDP and UMP. One committed
+// fixture shows such a difference; repeating it for every scenario would add
+// files but no case.
 // So a build that differs only in the carrier's constants is
 // `carrier-constant`, and the registry test asks for exactly one committed
-// combination per carrier that has constants. The safeguard: a value counts
+// combination per carrier that has constants and receives no scenario of
+// its own. The safeguard: a value counts
 // as a constant only while the file carries exactly the receiver profile's
 // value. If a scenario pins another value, the build is `differs` again and
 // must be committed. A constant may depend on the kind of file the profile
 // itself declares: UnitedHealthcare's REF*38 is one number for changes and
 // another for the full file (`PolicyNumberByFile`), and either counts as the
 // carrier's constant in a file of its kind.
+//
+// Refined in step 18a: the scenario's own receiver can have constants too
+// (UMP's REF*38). They come out of the reference build, so a carrier
+// without constants still compares `same`, and the own receiver's fixtures
+// already show its constants: it needs no combination for them.
 //
 // The carrier's constants today:
 //
@@ -113,10 +119,10 @@ export function combinations(
   receivers: readonly ReceiverProfile[],
 ): Combination[] {
   const { sender, receiver: own } = scenario.profiles;
-  const ownModel = scenario.build();
-  const reference = JSON.stringify(withoutCarrier(ownModel));
-  const looseReference = JSON.stringify(
-    withoutCarrier(withoutCarrierConstants(ownModel, own)),
+  // The own receiver's constants come out of the reference: a carrier
+  // without constants then compares `same`, not `carrier-constant`.
+  const reference = JSON.stringify(
+    withoutCarrier(withoutCarrierConstants(scenario.build(), own)),
   );
   return receivers
     .filter((r) => r.sender === sender.name && r.name !== own.name)
@@ -138,7 +144,7 @@ export function combinations(
       );
       return {
         receiver: r.name,
-        outcome: loose === looseReference ? 'carrier-constant' : 'differs',
+        outcome: loose === reference ? 'carrier-constant' : 'differs',
       };
     });
 }

@@ -133,6 +133,7 @@ describe('withoutCarrierConstants', () => {
 
   it('knows which carriers have constants', () => {
     expect(receivers.filter(hasCarrierConstants).map((r) => r.name)).toEqual([
+      'ump',
       'deltaCare',
       'udp',
       'uhcMedicare',
@@ -284,7 +285,8 @@ describe('combinations', () => {
 // G3 applied to the registry: a combination that actually differs must be
 // committed as its own scenario, with `combinationOf` naming this one. A
 // combination that differs only in the carrier's constants is committed for
-// exactly one scenario per carrier.
+// exactly one scenario per carrier, unless the carrier receives scenarios of
+// its own: their fixtures already show its constants (UMP's REF*38).
 describe('the registry', () => {
   const own = scenarios.filter((x) => x.combinationOf === undefined);
   const outcomes = new Map(own.map((s) => [s.id, combinations(s, receivers)]));
@@ -310,8 +312,10 @@ describe('the registry', () => {
     });
   }
 
+  const ownReceivers = new Set(own.map((s) => s.profiles.receiver.name));
   for (const r of receivers.filter(hasCarrierConstants)) {
-    it(`commits exactly one combination that shows ${r.name}'s constants`, () => {
+    const expected = ownReceivers.has(r.name) ? 0 : 1;
+    it(`commits ${expected} combination(s) that show ${r.name}'s constants`, () => {
       const shown = own.filter(
         (s) =>
           committedFor(s.id).includes(r.name) &&
@@ -321,7 +325,7 @@ describe('the registry', () => {
               (c) => c.receiver === r.name && c.outcome === 'carrier-constant',
             ),
       );
-      expect(shown.map((s) => s.id)).toHaveLength(1);
+      expect(shown.map((s) => s.id)).toHaveLength(expected);
     });
   }
 

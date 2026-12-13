@@ -162,7 +162,10 @@ export interface ProfileLayers<Sender extends string> {
   readonly base: BaseProfile;
   readonly sender: SenderProfile<Sender>;
   readonly receiver: ReceiverProfile<NoInfer<Sender>>;
-  /** Values the scenario pins. They win over every profile. */
+  /**
+   * Values the scenario pins. They win over every profile. A key that is
+   * present pins its value even when the value is undefined.
+   */
   readonly overrides?: Partial<ProfileValues>;
 }
 
@@ -182,11 +185,12 @@ export function resolveProfile<Sender extends string>(
   const values: Record<string, unknown> = {};
   const provenance: Record<string, Provenance> = {};
   for (const key of Object.keys(base.values) as ProfileKey[]) {
-    const pinned = overrides[key];
     const fromReceiver = receiver.values[key];
     const fromSender = sender.values[key];
-    if (pinned !== undefined) {
-      values[key] = pinned;
+    // A key the scenario sets is pinned even when its value is undefined:
+    // a cross-check pins "no REF*38" that way (cross-checks/pins.ts).
+    if (Object.hasOwn(overrides, key)) {
+      values[key] = overrides[key];
       provenance[key] = {
         layer: 'scenario',
         profile: 'scenario',

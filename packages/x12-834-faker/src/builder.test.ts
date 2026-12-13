@@ -21,7 +21,7 @@ import { udp } from './profiles/udp.ts';
 import { uhcMedicare } from './profiles/uhc-medicare.ts';
 import { ump } from './profiles/ump.ts';
 import { willamette } from './profiles/willamette.ts';
-import { addSubscriberAloneModel } from './sample-model.ts';
+import { addSubscriberAloneUmpModel } from './sample-model.ts';
 import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
 import { addSubscriberSignatureDate } from './scenarios/add-subscriber-signature-date.ts';
 import { changeDependentDisability } from './scenarios/change-dependent-disability.ts';
@@ -70,7 +70,9 @@ function builder(): Transaction834Builder<'hcaPebb'> {
 
 describe('Transaction834Builder', () => {
   it('builds "add a subscriber alone" exactly as step 8 wrote it by hand', () => {
-    expect(addSubscriberAlone.build()).toStrictEqual(addSubscriberAloneModel);
+    expect(addSubscriberAlone.build()).toStrictEqual(
+      addSubscriberAloneUmpModel,
+    );
   });
 
   it('fills the envelope, sponsor, payer, REF*1L and INS08 from the profiles', () => {

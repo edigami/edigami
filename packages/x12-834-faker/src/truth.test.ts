@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { sourcesFixture, truthFixture } from './fixtures.ts';
 import { hcaPebb } from './profiles/hca-pebb.ts';
 import { ump } from './profiles/ump.ts';
-import { addSubscriberAloneModel as sampleModel } from './sample-model.ts';
+import {
+  addSubscriberAloneUmpModel,
+  addSubscriberAloneModel as sampleModel,
+} from './sample-model.ts';
 import { scenario } from './scenario.ts';
 import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
 import { scenarios } from './scenarios/index.ts';
@@ -30,7 +33,7 @@ describe('truthOf', () => {
       overrides: { employmentStatus: 'FT' },
     });
     // The step 8 oracle: the scenario builds exactly the hand-written model.
-    expect(truth.model).toEqual(sampleModel);
+    expect(truth.model).toEqual(addSubscriberAloneUmpModel);
   });
 
   it('records `{}` when the scenario pins nothing, and the seed it was given', () => {

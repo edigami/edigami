@@ -36,7 +36,7 @@
         {
           "controlNumber": "0001",
           "code": "834",
-          "segmentCount": 14,
+          "segmentCount": 15,
           "scenario": "add-subscriber-alone"
         }
       ]

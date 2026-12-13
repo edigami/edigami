@@ -35,7 +35,8 @@
     "header": {
       "purpose": "00",
       "reference": "EDIGAMI-0008",
-      "action": "4"
+      "action": "4",
+      "policyNumber": "EDIGAMI-UMP-POLICY"
     },
     "sponsor": {
       "name": "EDIGAMI TEST SPONSOR",

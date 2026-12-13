@@ -36,13 +36,13 @@
         {
           "controlNumber": "0001",
           "code": "834",
-          "segmentCount": 14,
+          "segmentCount": 15,
           "scenario": "add-subscriber-alone"
         },
         {
           "controlNumber": "0002",
           "code": "834",
-          "segmentCount": 23,
+          "segmentCount": 24,
           "scenario": "add-dependent-to-subscriber"
         }
       ]
@@ -55,13 +55,13 @@
         {
           "controlNumber": "0003",
           "code": "834",
-          "segmentCount": 24,
+          "segmentCount": 25,
           "scenario": "terminate-dependent"
         },
         {
           "controlNumber": "0004",
           "code": "834",
-          "segmentCount": 15,
+          "segmentCount": 16,
           "scenario": "cancel-subscriber"
         }
       ]

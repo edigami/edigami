@@ -37,13 +37,13 @@
         {
           "controlNumber": "0001",
           "code": "834",
-          "segmentCount": 15,
+          "segmentCount": 16,
           "scenario": "change-subscriber-name"
         },
         {
           "controlNumber": "0002",
           "code": "834",
-          "segmentCount": 86,
+          "segmentCount": 87,
           "scenario": "monthly-audit"
         }
       ]
