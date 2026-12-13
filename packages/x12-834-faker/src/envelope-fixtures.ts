@@ -9,12 +9,12 @@
 // records the delimiters, the layout and every control number and count, for
 // tests to compare with what a parser reads.
 //
-// A UTF-8 byte-order mark isn't valid X12, so no file here has one; it
+// A UTF-8 byte-order mark isn't valid X12, so no valid file here has one; it
 // belongs in the invalid fixtures (RFC 00001).
 //
 // The invalid envelope fixtures in `invalid/` are valid ones with one control
-// value broken after rendering (mutate.ts), or with the end of the file cut
-// off. Each has a `.error.json` (an
+// value broken after rendering (mutate.ts), with the end of the file cut
+// off, or with a BOM in front. Each has a `.error.json` (an
 // `ExpectedError`, invalid.ts) instead of a truth; `pnpm fixtures:check`
 // checks that pyx12 rejects the file for that reason.
 import { plainDate } from './dates.ts';
@@ -327,7 +327,7 @@ export interface EnvelopeInvalidCase {
    * What breaks the base, and the error a parser should report. Gets the
    * valid segments and the valid file's text, and reads the expected value
    * from them, so it can't drift. `cut` is how many bytes to cut off the end
-   * of the file, after the mutations.
+   * of the file, after the mutations; `bom` puts a UTF-8 BOM in front.
    */
   readonly breaks: (
     segments: readonly Segment[],
@@ -335,6 +335,7 @@ export interface EnvelopeInvalidCase {
   ) => {
     readonly mutations: readonly Mutation[];
     readonly cut?: number;
+    readonly bom?: boolean;
     readonly error: ErrorRecord;
   };
 }
@@ -449,6 +450,20 @@ function truncate(
       },
     };
   };
+}
+
+/** A UTF-8 BOM in front of the file, where its ISA should start it. */
+function withBom(): EnvelopeInvalidCase['breaks'] {
+  return (_, text) => ({
+    mutations: [],
+    bom: true,
+    error: {
+      kind: 'bom',
+      segment: 'ISA',
+      expected: text.slice(0, 3),
+      actual: 'EF BB BF',
+    },
+  });
 }
 
 /** `n` plus one, padded with zeros to `n`'s width. */
@@ -590,6 +605,14 @@ export const envelopeInvalidCases: readonly EnvelopeInvalidCase[] = [
     base: 'several-groups',
     breaks: truncate((text) => text.lastIndexOf('IEA')),
   },
+  {
+    id: 'bom-crlf',
+    description:
+      'The file starts with a UTF-8 byte-order mark, as some Windows editors save it, in a CRLF file.',
+    tags: ['bom', 'one-group', 'crlf'],
+    base: 'one-set-crlf',
+    breaks: withBom(),
+  },
 ];
 
 function envelopeCaseById(id: string): EnvelopeCase {
@@ -615,7 +638,7 @@ export function envelopeInvalidFixtures(
 ): [Fixture, Fixture] {
   const base = envelopeCaseById(c.base);
   const segments = envelopeSegments(base);
-  const { mutations, cut, error } = c.breaks(
+  const { mutations, cut, bom, error } = c.breaks(
     segments,
     serialize(segments, base.delimiters, base.layout),
   );
@@ -627,6 +650,7 @@ export function envelopeInvalidFixtures(
     segments,
     mutations,
     ...(cut === undefined ? {} : { cut }),
+    ...(bom === undefined ? {} : { bom }),
     delimiters: base.delimiters,
     layout: base.layout,
     error,
@@ -638,7 +662,9 @@ function errorCell(error: ErrorRecord): string {
   const what =
     error.kind === 'truncated'
       ? `${error.actual} of ${error.expected} bytes left`
-      : `${error.element ?? error.segment}: ${error.actual}, not ${error.expected}`;
+      : error.kind === 'bom'
+        ? `${error.actual} where the valid file has ${error.expected}`
+        : `${error.element ?? error.segment}: ${error.actual}, not ${error.expected}`;
   return `\`${error.kind}\` (${what})`;
 }
 
@@ -682,7 +708,7 @@ export function envelopeSourcesFixture(
     '',
     '## Invalid files',
     '',
-    'Each file in `invalid/` is a valid file above with one value broken after rendering, or with the end of the file cut off. Its `.error.json` records the error a parser should report: the kind, the segment and element, and the expected and actual values. `pnpm fixtures:check` checks that pyx12 rejects the file for that reason.',
+    'Each file in `invalid/` is a valid file above with one value broken after rendering, with the end of the file cut off, or with a UTF-8 BOM in front. Its `.error.json` records the error a parser should report: the kind, the segment and element, and the expected and actual values. `pnpm fixtures:check` checks that pyx12 rejects the file for that reason.',
     '',
     '| File | What is broken | Error | Based on | Source |',
     '| --- | --- | --- | --- | --- |',

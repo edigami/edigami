@@ -2,7 +2,8 @@
 // with one thing broken after rendering (mutate.ts). In place of a
 // `.truth.json`, each `.x12` file in an `invalid/` folder has a `.error.json`
 // sidecar: the error a parser should report, an `ExpectedError`. A break in
-// the text itself, such as a cut-off end, is applied to the serialized file.
+// the text itself, such as a cut-off end or a UTF-8 BOM in front, is applied
+// to the serialized file.
 import type { Fixture } from './fixture.ts';
 import { type Mutation, mutate } from './mutate.ts';
 import type { Delimiters, Layout, Segment } from './segment.ts';
@@ -25,6 +26,8 @@ export const expectedErrorSchemaVersion = 1;
  * - `invalid-code`: an element's value isn't in its code list.
  * - `truncated`: the file ends before its IEA does. `expected` and `actual`
  *   are the file's length in bytes before and after the cut.
+ * - `bom`: the file starts with a UTF-8 byte-order mark, not ISA.
+ *   `expected` is `ISA`; `actual` is the BOM's bytes, `EF BB BF`.
  */
 export type ErrorKind =
   | 'se-count-mismatch'
@@ -35,7 +38,8 @@ export type ErrorKind =
   | 'transaction-control-number-mismatch'
   | 'unknown-segment'
   | 'invalid-code'
-  | 'truncated';
+  | 'truncated'
+  | 'bom';
 
 /** The error itself: what a parser should report. Every value is JSON-safe. */
 export interface ErrorRecord {
@@ -78,13 +82,16 @@ export interface InvalidCase {
   readonly tags: readonly string[];
   /** The valid file's rendered segments. */
   readonly segments: readonly Segment[];
-  /** What breaks its segments, applied in order. At least one, unless `cut` is given. */
+  /** What breaks its segments, applied in order. At least one, unless `cut` or `bom` is given. */
   readonly mutations: readonly Mutation[];
   /**
    * How many bytes to cut off the end of the serialized file, after the
-   * mutations. Every fixture is ASCII, so a byte is a character.
+   * mutations. Every fixture is ASCII, so a byte is a character; the BOM
+   * isn't counted.
    */
   readonly cut?: number;
+  /** Whether a UTF-8 BOM goes in front of the file, after the cut. */
+  readonly bom?: boolean;
   readonly delimiters: Delimiters;
   readonly layout: Layout;
   readonly error: ErrorRecord;
@@ -92,12 +99,17 @@ export interface InvalidCase {
 
 /**
  * The `.x12` file and its `.error.json` sidecar for one invalid case.
- * Throws if the mutations and the cut leave the file as it was.
+ * Throws if the mutations, the cut and the BOM leave the file as it was.
  */
 export function invalidFixtures(c: InvalidCase): [Fixture, Fixture] {
-  if (c.mutations.length === 0 && c.cut === undefined) {
+  if (c.mutations.length === 0 && c.cut === undefined && c.bom !== true) {
     throw new RangeError(
-      `invalid fixture '${c.id}' has no mutations and no cut`,
+      `invalid fixture '${c.id}' has no mutations, no cut and no BOM`,
+    );
+  }
+  if (c.bom === true && c.layout.bom) {
+    throw new RangeError(
+      `the layout of invalid fixture '${c.id}' already has a BOM`,
     );
   }
   const valid = serialize(c.segments, c.delimiters, c.layout);
@@ -114,8 +126,9 @@ export function invalidFixtures(c: InvalidCase): [Fixture, Fixture] {
       `the cut of invalid fixture '${c.id}' must be 1 to ${mutated.length - 1} bytes, got ${c.cut}`,
     );
   }
-  const content =
+  const cut =
     c.cut === undefined ? mutated : mutated.slice(0, mutated.length - c.cut);
+  const content = c.bom === true ? `\uFEFF${cut}` : cut;
   if (content === valid) {
     throw new RangeError(
       `the mutations of invalid fixture '${c.id}' don't change the file`,

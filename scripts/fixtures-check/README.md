@@ -46,7 +46,9 @@ A failing run prints the files that failed; their names give the scenario and se
 
 ## Reasons for invalid files
 
-For an invalid file, pyx12 must report exactly one error, and it must be the one the `.error.json` records. The `REASONS` table in `check.py` maps each `kind` to where pyx12 reports it (interchange, group, transaction, segment or element), its pyx12 error code and a pattern for its message, with the expected and actual values, and the element, filled in. A segment's `SEG_8_has_data_element_errors` isn't counted when the segment has an element error: it only sums up the element errors under it, as IK3 code 8 does for the IK4s in a 999.
+For an invalid file, pyx12 must report exactly one error, and it must be the one the `.error.json` records. The `REASONS` table in `check.py` maps each `kind` to where pyx12 reports it (file, interchange, group, transaction, segment or element), its pyx12 error code and a pattern for its message, with the expected and actual values, and the element, filled in. A segment's `SEG_8_has_data_element_errors` isn't counted when the segment has an element error: it only sums up the element errors under it, as IK3 code 8 does for the IK4s in a 999.
+
+Each file is read as latin-1, as pyx12 reads a path itself, so every byte reaches pyx12. A file that doesn't start with `ISA`, such as one with a UTF-8 BOM in front, isn't read as X12 at all: pyx12 writes no report and only logs why. Each error it logs is then a `file` error with no code (`-`).
 
 | `kind`                                | Level       | Code                              | pyx12 message                                                     |
 | ------------------------------------- | ----------- | --------------------------------- | ----------------------------------------------------------------- |
@@ -59,6 +61,7 @@ For an invalid file, pyx12 must report exactly one error, and it must be the one
 | `truncated`                           | interchange | `ISA_023_premature_eof`           | `Mandatory segment "Interchange Control Trailer" (IEA=…) missing` |
 | `unknown-segment`                     | segment     | `SEG_1_segment_not_found`         | `Segment <actual>… not found. Started at …`                       |
 | `invalid-code`                        | element     | `ELE_7_invalid_code`              | `(<actual>) is not a valid code for … (<element>)`                |
+| `bom`                                 | file        | `-`                               | `"…" does not look like an X12 data file`                         |
 
 A file whose sidecar is missing, or whose `kind` isn't in the table, fails. When the faker gets a new `ErrorKind`, add its row here and in `REASONS`.
 

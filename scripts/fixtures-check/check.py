@@ -31,12 +31,15 @@ import pyx12.x12n_document
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ROOT = REPO_ROOT / "fixtures" / "x12"
 
+# The code of an error pyx12 only logs, for a file it can't read as X12.
+NO_CODE = "-"
+
 
 class Reason(NamedTuple):
     """What pyx12 reports for one `.error.json` kind."""
 
-    level: str  # interchange, group, transaction, segment or element
-    code: str  # pyx12's err_cde at that level
+    level: str  # file, interchange, group, transaction, segment or element
+    code: str  # pyx12's err_cde at that level; NO_CODE at the file level
     message: str  # a regex; {expected} and {actual} are filled in, escaped
 
 
@@ -103,6 +106,13 @@ REASONS: dict[str, Reason] = {
         "ISA_023_premature_eof",
         r'Mandatory segment "Interchange Control Trailer" \(IEA=\S+\) missing',
     ),
+    # No 999 code: a file that doesn't start with "ISA" isn't read as X12 at
+    # all. pyx12 logs it and writes no report (validate).
+    "bom": Reason(
+        "file",
+        NO_CODE,
+        r'".*" does not look like an X12 data file',
+    ),
 }
 
 
@@ -154,17 +164,26 @@ def display(path: Path) -> str:
 def validate(
     path: Path, param: pyx12.params.ParamsBase, log: Collect
 ) -> tuple[bool, list[tuple[str, str, str]]]:
-    """pyx12's verdict, and every error it reports as (level, code, message)."""
+    """pyx12's verdict, and every error it reports as (level, code, message).
+
+    The file is read as latin-1, as pyx12 reads a path itself, so every byte
+    reaches pyx12, a BOM included. When pyx12 can't read the file as X12 it
+    writes no report, only logs why; each error it logs is then a file-level
+    error with no code.
+    """
     log.messages.clear()
     # pyx12 writes a 997/999 acknowledgement; keep it in memory.
     ack = io.StringIO()
     report = io.StringIO()
-    with path.open(encoding="ascii", newline="") as src:
+    with path.open(encoding="latin-1", newline="") as src:
         passed = pyx12.x12n_document.x12n_document(
             param=param, src_file=src, fd_997=ack, fd_html=None, fd_json=report
         )
     text = report.getvalue()
-    return passed, errors_in(json.loads(text)) if text else []
+    if text:
+        return passed, errors_in(json.loads(text))
+    logged = [m.removeprefix("ERROR: ") for m in log.messages if m.startswith("ERROR: ")]
+    return passed, [("file", NO_CODE, m) for m in logged]
 
 
 def errors_in(report: dict[str, Any]) -> list[tuple[str, str, str]]:

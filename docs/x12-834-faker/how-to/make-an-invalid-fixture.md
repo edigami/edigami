@@ -10,7 +10,7 @@ An invalid envelope fixture breaks one of the valid files in [`fixtures/x12/enve
 
 An error only the 834 guide can tell, such as a segment it doesn't define or a code outside an element's list, goes in [`fixtures/x12/834/005010X220A1/invalid/`](../../../fixtures/x12/834/005010X220A1/SOURCES.md) instead. Add it to `guideInvalidCases` in `invalid-834-fixtures.ts`, with `base` set to a registered scenario's id; the rest of this guide works the same. An inserted segment changes the set's segment count, so bump SE01 too, as `unknownSegment()` there does, or the file fails for two reasons.
 
-The error must be a kind pyx12 can report. The kinds are the `ErrorKind` type in `invalid.ts`: `se-count-mismatch`, `ge-count-mismatch`, `iea-count-mismatch`, `interchange-control-number-mismatch`, `group-control-number-mismatch`, `transaction-control-number-mismatch`, `truncated`, `unknown-segment` and `invalid-code`.
+The error must be a kind pyx12 can report. The kinds are the `ErrorKind` type in `invalid.ts`: `se-count-mismatch`, `ge-count-mismatch`, `iea-count-mismatch`, `interchange-control-number-mismatch`, `group-control-number-mismatch`, `transaction-control-number-mismatch`, `truncated`, `bom`, `unknown-segment` and `invalid-code`.
 
 ## 2. Write the case
 
@@ -52,7 +52,8 @@ export const seCountTwoTooFew: EnvelopeInvalidCase = {
 - `breaks` gets the valid segments and returns the mutations and the error. Read the expected value from the segments, so the error can't drift from the file.
 - `setElement`, `removeSegment` and `insertAfter` in `mutate.ts` make the mutations. Each picks a segment by its ID and, with `nth`, which one: `-1` is the last.
 - To cut off the end of the file instead, return `mutations: []` and `cut`, the number of bytes to cut. `breaks` also gets the valid file's text as its second argument, to work the cut out from. `truncate()` in `envelope-fixtures.ts` does this, and keeps the cut inside the IEA: a deeper cut also loses the GE or SE, and pyx12 reports each missing trailer as another error.
-- `invalidFixtures()` throws if the mutations and the cut leave the file as it was.
+- To put a UTF-8 BOM in front of the file, return `mutations: []` and `bom: true`. `withBom()` in `envelope-fixtures.ts` does this. The BOM goes on after the mutations and the cut.
+- `invalidFixtures()` throws if the mutations, the cut and the BOM leave the file as it was.
 
 ## 3. Write the fixture and check it
 

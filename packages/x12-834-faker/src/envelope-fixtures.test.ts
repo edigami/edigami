@@ -148,16 +148,24 @@ describe('envelope fixtures', () => {
 describe('invalid envelope fixtures', () => {
   const baseOf = (id: string): EnvelopeCase =>
     envelopeCases.find((c) => c.id === id) as EnvelopeCase;
-  const changing = envelopeInvalidCases.filter(
-    (c) => envelopeBreaksOf(c).cut === undefined,
-  );
+  const changing = envelopeInvalidCases.filter((c) => {
+    const { cut, bom } = envelopeBreaksOf(c);
+    return cut === undefined && bom === undefined;
+  });
   const cutting = envelopeInvalidCases.filter(
     (c) => envelopeBreaksOf(c).cut !== undefined,
   );
+  const withBom = envelopeInvalidCases.filter(
+    (c) => envelopeBreaksOf(c).bom === true,
+  );
 
-  it('has cases that change an element and cases that cut the file', () => {
+  it('has cases that change an element, cut the file or add a BOM', () => {
     expect(changing.length).toBeGreaterThan(0);
     expect(cutting.length).toBeGreaterThan(0);
+    expect(withBom.length).toBeGreaterThan(0);
+    expect(changing.length + cutting.length + withBom.length).toBe(
+      envelopeInvalidCases.length,
+    );
   });
 
   it('has distinct ids, none shared with a valid file', () => {
@@ -169,8 +177,8 @@ describe('invalid envelope fixtures', () => {
   });
 
   // RFC 00002, section 15: wrong SE01 and mismatched control numbers; the
-  // HCA employer carriers plan, steps 20–22: wrong GE01 and IEA01,
-  // mismatched ISA13/IEA02 and ST02/SE02, and a file cut off.
+  // HCA employer carriers plan, steps 20–22 and 24: wrong GE01 and IEA01,
+  // mismatched ISA13/IEA02 and ST02/SE02, a file cut off, and a UTF-8 BOM.
   // The guide's own errors (unknown segment, invalid code) are in
   // invalid-834-fixtures.ts.
   it('covers every envelope kind', () => {
@@ -186,6 +194,7 @@ describe('invalid envelope fixtures', () => {
         'group-control-number-mismatch',
         'transaction-control-number-mismatch',
         'truncated',
+        'bom',
       ]),
     );
   });
@@ -254,6 +263,25 @@ describe('invalid envelope fixtures', () => {
         text.lastIndexOf('IEA'),
       );
       expect(x12.content.length).toBeLessThan(text.trimEnd().length);
+    },
+  );
+
+  it.each(withBom)(
+    '$id: is its base with a UTF-8 BOM in front, and nothing else',
+    (c) => {
+      const text = content(baseOf(c.base));
+      const [x12, sidecar] = envelopeInvalidFixtures(c);
+      expect(x12.content).toBe(`\uFEFF${text}`);
+      expect(Buffer.from(x12.content, 'utf8').subarray(0, 6)).toEqual(
+        Buffer.from([0xef, 0xbb, 0xbf, 0x49, 0x53, 0x41]),
+      );
+      const { error } = JSON.parse(sidecar.content) as ExpectedError;
+      expect(error).toEqual({
+        kind: 'bom',
+        segment: 'ISA',
+        expected: 'ISA',
+        actual: 'EF BB BF',
+      });
     },
   );
 

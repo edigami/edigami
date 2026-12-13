@@ -20,7 +20,7 @@ These files test what doesn’t depend on the transaction set: ISA, GS and ST en
 
 ## Invalid files
 
-Each file in `invalid/` is a valid file above with one value broken after rendering, or with the end of the file cut off. Its `.error.json` records the error a parser should report: the kind, the segment and element, and the expected and actual values. `pnpm fixtures:check` checks that pyx12 rejects the file for that reason.
+Each file in `invalid/` is a valid file above with one value broken after rendering, with the end of the file cut off, or with a UTF-8 BOM in front. Its `.error.json` records the error a parser should report: the kind, the segment and element, and the expected and actual values. `pnpm fixtures:check` checks that pyx12 rejects the file for that reason.
 
 | File | What is broken | Error | Based on | Source |
 | --- | --- | --- | --- | --- |
@@ -39,3 +39,4 @@ Each file in `invalid/` is a valid file above with one value broken after render
 | [`invalid/truncated-inside-iea02-crlf.x12`](invalid/truncated-inside-iea02-crlf.x12) | The file is cut off inside IEA02, four digits short, in a CRLF file. | `truncated` (620 of 627 bytes left) | [`one-set-crlf`](valid/one-set-crlf.x12) | synthetic, written for edigami |
 | [`invalid/truncated-before-iea-one-line.x12`](invalid/truncated-before-iea-one-line.x12) | The file is cut off just before the IEA, in a file on one line. | `truncated` (573 of 589 bytes left) | [`one-set-one-line`](valid/one-set-one-line.x12) | synthetic, written for edigami |
 | [`invalid/truncated-before-iea.x12`](invalid/truncated-before-iea.x12) | The file is cut off just before the IEA, in a file with several groups. | `truncated` (1110 of 1127 bytes left) | [`several-groups`](valid/several-groups.x12) | synthetic, written for edigami |
+| [`invalid/bom-crlf.x12`](invalid/bom-crlf.x12) | The file starts with a UTF-8 byte-order mark, as some Windows editors save it, in a CRLF file. | `bom` (EF BB BF where the valid file has ISA) | [`one-set-crlf`](valid/one-set-crlf.x12) | synthetic, written for edigami |

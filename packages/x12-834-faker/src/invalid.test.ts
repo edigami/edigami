@@ -130,6 +130,42 @@ describe('invalidFixtures', () => {
       );
     });
   });
+
+  describe('with a BOM', () => {
+    const valid = serialize(segments, defaultDelimiters, linePerSegment);
+    const bom: InvalidCase = {
+      ...wrongSe01,
+      id: 'bom',
+      mutations: [],
+      bom: true,
+      error: {
+        kind: 'bom',
+        segment: 'ISA',
+        expected: 'ISA',
+        actual: 'EF BB BF',
+      },
+    };
+
+    it('puts a BOM in front of the valid file', () => {
+      const [file] = invalidFixtures(bom);
+      expect(file.content).toBe(`\uFEFF${valid}`);
+    });
+
+    it('puts it in front after the mutations and the cut', () => {
+      const [file] = invalidFixtures({
+        ...bom,
+        mutations: wrongSe01.mutations,
+        cut: 5,
+      });
+      expect(file.content).toBe(`\uFEFF${x12.content.slice(0, -5)}`);
+    });
+
+    it('refuses a layout that already has a BOM', () => {
+      expect(() =>
+        invalidFixtures({ ...bom, layout: { ...linePerSegment, bom: true } }),
+      ).toThrow(/already has a BOM/);
+    });
+  });
 });
 
 describe('formatExpectedError', () => {
