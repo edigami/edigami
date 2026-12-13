@@ -13,6 +13,7 @@ import { changeSubscriberName } from './change-subscriber-name.ts';
 import { changeSubscriberPlan } from './change-subscriber-plan.ts';
 import { monthlyAudit } from './monthly-audit.ts';
 import { terminateDependent } from './terminate-dependent.ts';
+import { terminateSpouseDeath } from './terminate-spouse-death.ts';
 import { terminateSpouseDivorce } from './terminate-spouse-divorce.ts';
 import { terminateSubscriber } from './terminate-subscriber.ts';
 
@@ -32,4 +33,5 @@ export const scenarios: readonly Scenario[] = [
   changeSubscriberMailingAddress,
   addSubscriberWithPartnerAndFosterChild,
   terminateSpouseDivorce,
+  terminateSpouseDeath,
 ];

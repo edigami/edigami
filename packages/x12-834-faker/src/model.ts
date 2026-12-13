@@ -81,6 +81,12 @@ export interface Member {
   readonly benefitStatus: string;
   /** INS08, for example `FT` full-time. Subscribers only. */
   readonly employmentStatus?: string;
+  /**
+   * INS12, written with INS11 `D8`: the date the member died
+   * (HCA-4.12 #77, #78). Sent on a member terminated (INS03 `024`) for
+   * reason `03` (rule `death-date-on-a-death`).
+   */
+  readonly deathDate?: PlainDate;
   /** REF*0F: the subscriber's identifier, repeated on every member. */
   readonly subscriberId: string;
   /** REF*1L: the group or policy number. */

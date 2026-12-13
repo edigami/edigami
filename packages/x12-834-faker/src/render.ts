@@ -113,6 +113,9 @@ function renderMember(member: Member): Segment[] {
         '',
         '',
         member.employmentStatus ?? '',
+        ...(member.deathDate === undefined
+          ? []
+          : ['', '', 'D8', formatCcyymmdd(member.deathDate)]),
       ],
     },
     { id: 'REF', elements: ['0F', member.subscriberId] },

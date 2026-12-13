@@ -838,3 +838,70 @@ describe('divorce-ends-a-spouse', () => {
     );
   });
 });
+
+describe('death-date-on-a-death', () => {
+  const r = byId('death-date-on-a-death');
+  const born = { birthDate: plainDate(1980, 1, 15), gender: 'F' } as const;
+  const died = (deathDate: ReturnType<typeof plainDate>, more = {}) =>
+    withMember({
+      maintenanceType: '024',
+      maintenanceReason: '03',
+      demographics: born,
+      deathDate,
+      ...more,
+    });
+
+  it('applies to hcaPebb only', () => {
+    expect(r.senders).toEqual(['hcaPebb']);
+  });
+
+  it('passes a death on the file date, and reason 03 without a date', () => {
+    expect(r.check(died(plainDate(2026, 12, 10)))).toEqual([]);
+    expect(
+      r.check(withMember({ maintenanceType: '024', maintenanceReason: '03' })),
+    ).toEqual([]);
+  });
+
+  it('flags a death date on a member who isn’t terminated for reason 03', () => {
+    expect(
+      r.check(died(plainDate(2026, 12, 3), { maintenanceReason: '14' })),
+    ).toEqual([
+      "member[0] died 20261203 (INS12), but has INS03 '024' and INS04 '14', not '024' and '03'",
+    ]);
+    expect(
+      r.check(died(plainDate(2026, 12, 3), { maintenanceType: '001' })),
+    ).toEqual([
+      "member[0] died 20261203 (INS12), but has INS03 '001' and INS04 '03', not '024' and '03'",
+    ]);
+  });
+
+  it('flags a death before the birth date or after the file date', () => {
+    expect(r.check(died(plainDate(1979, 12, 31)))).toEqual([
+      'member[0] died 19791231 (INS12), before being born 19800115',
+    ]);
+    expect(r.check(died(plainDate(2026, 12, 11)))).toEqual([
+      'member[0] died 20261211 (INS12), after the file date 20261210',
+    ]);
+  });
+
+  it('fails a build that sends a death date on a change', () => {
+    expect(() =>
+      new Transaction834Builder({ sender: hcaPebb, receiver: ump }, { seed: 1 })
+        .file({
+          asOf: plainDate(2026, 12, 10),
+          time: '0930',
+          reference: 'EDIGAMI-0001',
+          action: '2',
+        })
+        .addSubscriber({
+          maintenanceType: '001',
+          maintenanceReason: 'XN',
+          benefitStatus: 'A',
+          deathDate: plainDate(2026, 12, 3),
+        })
+        .build(),
+    ).toThrow(
+      "rule 'death-date-on-a-death' (HCA-4.12 #71, #77, #78 (inferred)) failed: member[0] died 20261203 (INS12), but has INS03 '001' and INS04 'XN', not '024' and '03'",
+    );
+  });
+});

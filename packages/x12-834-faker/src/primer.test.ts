@@ -153,6 +153,20 @@ describe('annotate', () => {
     expect(spouse[0]?.meaning).toContain("the subscriber's spouse");
   });
 
+  it('reads INS12 as the date of death', () => {
+    const death = scenarios.find((s) => s.id === 'terminate-spouse-death');
+    if (death === undefined) throw new Error('no death scenario');
+    const spouse = annotate(scenarioFixture(death).content).filter(
+      (r) => r.name === 'INS' && r.meaning.includes('died'),
+    );
+    expect(spouse).toHaveLength(1);
+    expect(spouse[0]?.meaning).toContain("the subscriber's spouse");
+    expect(spouse[0]?.meaning).toContain('such as a death');
+    expect(spouse[0]?.meaning).toContain(
+      'The member died on 2026-12-03 (INS12 `20261203`, a `D8` date per INS11 `D8`).',
+    );
+  });
+
   it('refuses a code it has no words for', () => {
     const changed = sample.replace('INS*N*19*', 'INS*N*99*');
     expect(() => annotate(changed)).toThrow(

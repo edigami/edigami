@@ -73,7 +73,7 @@ const maintenanceTypes: Codes = {
 const maintenanceReasons: Codes = {
   '01': 'divorce',
   '02': 'birth',
-  '03': 'involuntary termination',
+  '03': 'involuntary termination, such as a death',
   '14': 'voluntary withdrawal',
   '28': 'initial enrollment',
   XN: 'notification only',
@@ -215,7 +215,11 @@ export function annotate(content: string): Annotation[] {
           e(8) === ''
             ? ''
             : `, employment status ${code(employmentStatuses, 8)} (${ref(8)})`;
-        meaning = `A new member starts: ${member}. What happened: ${code(maintenanceTypes, 3)} (${ref(3)}), for the reason ${code(maintenanceReasons, 4)} (${ref(4)}). Benefit status ${code(benefitStatuses, 5)} (${ref(5)})${employment}.`;
+        const death =
+          e(12) === ''
+            ? ''
+            : ` The member died on ${isoDate(e(12))} (${ref(12)}, a ${c(e(11))} date per ${ref(11)}).`;
+        meaning = `A new member starts: ${member}. What happened: ${code(maintenanceTypes, 3)} (${ref(3)}), for the reason ${code(maintenanceReasons, 4)} (${ref(4)}). Benefit status ${code(benefitStatuses, 5)} (${ref(5)})${employment}.${death}`;
         break;
       }
       case 'REF':

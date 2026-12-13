@@ -96,3 +96,10 @@ Divorce (INS04 `01`) is sent only on a spouse (INS02 `01`) who is being terminat
 
 - Source: HCA-4.12 #69, #71 (inferred)
 - Senders: `hcaPebb`
+
+## `death-date-on-a-death`
+
+A death date (INS12) is sent only on a member terminated (INS03 `024`) for reason `03`, and falls on or after the birth date (DMG02) and on or before the file date (BGN03). Reason `03` without a death date is an involuntary termination for another cause.
+
+- Source: HCA-4.12 #71, #77, #78 (inferred)
+- Senders: `hcaPebb`

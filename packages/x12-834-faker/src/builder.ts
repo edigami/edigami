@@ -84,6 +84,8 @@ export interface SubscriberInput
   > {
   /** INS08. Default: the profiles' `employmentStatus`. */
   readonly employmentStatus?: string;
+  /** INS12, with INS11 `D8`: the date the subscriber died. Default: none. */
+  readonly deathDate?: PlainDate;
   /** REF*0F. Default: the SSN, or a generated one if `ssn` is `null`. */
   readonly subscriberId?: string;
   /** REF*1L. Default: the profiles' `groupNumber`. */
@@ -129,6 +131,8 @@ export interface DependentInput
   > {
   /** INS02: `01` spouse, `19` child, `10` foster child, `53` partner. */
   readonly relationship: DependentRelationship;
+  /** INS12, with INS11 `D8`: the date the dependent died. Default: none. */
+  readonly deathDate?: PlainDate;
   /** REF*1L. Default: the subscriber's. */
   readonly groupNumber?: string;
   /**
@@ -459,6 +463,7 @@ function subscriber(
     maintenanceReason: input.maintenanceReason,
     benefitStatus: input.benefitStatus,
     employmentStatus: input.employmentStatus ?? v.employmentStatus,
+    ...(input.deathDate === undefined ? {} : { deathDate: input.deathDate }),
     subscriberId:
       input.subscriberId ?? memberSsn ?? ssn(stream('subscriberId')),
     groupNumber: input.groupNumber ?? v.groupNumber,
@@ -513,6 +518,7 @@ function dependent(
     maintenanceType: input.maintenanceType,
     maintenanceReason: input.maintenanceReason,
     benefitStatus: input.benefitStatus,
+    ...(input.deathDate === undefined ? {} : { deathDate: input.deathDate }),
     subscriberId: head.subscriberId,
     ...(head.groupNumber === undefined && input.groupNumber === undefined
       ? {}

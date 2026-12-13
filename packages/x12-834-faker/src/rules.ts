@@ -461,6 +461,38 @@ export const rules: readonly Rule[] = [
       return problems;
     },
   ),
+  rule(
+    'death-date-on-a-death',
+    {
+      source: 'HCA-4.12 #71, #77, #78 (inferred)',
+      description:
+        'A death date (INS12) is sent only on a member terminated (INS03 `024`) for reason `03`, and falls on or after the birth date (DMG02) and on or before the file date (BGN03). Reason `03` without a death date is an involuntary termination for another cause.',
+      senders: ['hcaPebb'],
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        const died = m.deathDate;
+        if (died === undefined) return;
+        const at = `member[${i}] died ${formatCcyymmdd(died)} (INS12)`;
+        if (m.maintenanceType !== '024' || m.maintenanceReason !== '03') {
+          problems.push(
+            `${at}, but has INS03 '${m.maintenanceType}' and INS04 '${m.maintenanceReason}', not '024' and '03'`,
+          );
+        }
+        const born = m.demographics.birthDate;
+        if (compare(died, born) < 0) {
+          problems.push(`${at}, before being born ${formatCcyymmdd(born)}`);
+        }
+        if (compare(died, model.asOf) > 0) {
+          problems.push(
+            `${at}, after the file date ${formatCcyymmdd(model.asOf)}`,
+          );
+        }
+      });
+      return problems;
+    },
+  ),
 ];
 
 function sameAddress(a: Address, b: Address): boolean {

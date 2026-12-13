@@ -59,6 +59,20 @@ describe('render834Body', () => {
     ]);
   });
 
+  it('writes INS11 D8 and INS12 after an empty INS09 and INS10 for a death', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        maintenanceType: '024',
+        maintenanceReason: '03',
+        deathDate: plainDate(2026, 12, 3),
+      }),
+    );
+    expect(lines.filter((l) => l.startsWith('INS*'))).toEqual([
+      'INS*Y*18*024*03*A***FT***D8*20261203',
+    ]);
+  });
+
   it('writes the middle name, a second address line and the end date', () => {
     const lines = body(
       withMember({

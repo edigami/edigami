@@ -21,6 +21,7 @@ import { ump } from './profiles/ump.ts';
 import { willamette } from './profiles/willamette.ts';
 import { addSubscriberAloneModel } from './sample-model.ts';
 import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
+import { terminateSpouseDeath } from './scenarios/terminate-spouse-death.ts';
 
 const file = {
   asOf: plainDate(2026, 12, 10),
@@ -469,6 +470,12 @@ describe('addDependent', () => {
     expect(() => builder().addDependent(child)).toThrow(
       'add a subscriber before its dependents',
     );
+  });
+
+  it('carries a death date given, and none by default', () => {
+    const [head, dep] = terminateSpouseDeath.build().members;
+    expect(head).not.toHaveProperty('deathDate');
+    expect(dep?.deathDate).toStrictEqual(plainDate(2026, 12, 3));
   });
 
   it('writes INS*N with INS02, and no INS08', () => {
