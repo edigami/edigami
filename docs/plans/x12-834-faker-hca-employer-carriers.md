@@ -57,12 +57,12 @@ Written 2026-12-10. Turns milestone 2 of [RFC 00002](../rfc/00002-x12-834-faker.
 
 ### C. Medicare retirees
 
-- [ ] **15. Retirees.** Eligibility type `R`, reason `04`, INS06 Medicare plan code, REF\*F6, and the loop 2000 dates DTP\*286 retirement and DTP\*338 Medicare Part A/B (HCA-4.12 #110).
-- [ ] **16. `premera` receiver.** Medicare Supplement Plans F and G (HD04 `F`, `G`), Medicare-eligible retirees only.
-- [ ] **17. `uhcMedicare` receiver.** UnitedHealthcare Medicare Advantage (HD04 `MB`, `MC`).
-- [ ] **18. Medicare Part D.** Loop 2700 with the Part D indicator and date (HCA-4.12 #212–239).
-- [ ] **18a. REF\*38 for `ump`.** The guide sends a master policy number to Regence (HCA-4.12 #45), which is `ump` (step 18). Giving `ump` a placeholder `masterPolicyNumber` changes the bytes of every `ump` fixture.
-- [ ] **19. Everything at once.** One file with every loop and segment the HCA guide allows.
+- [x] **15. Retirees.** Eligibility type `R`, reason `04`, INS06 Medicare plan code, REF\*F6, and the loop 2000 dates DTP\*286 retirement and DTP\*338 Medicare Part A/B (HCA-4.12 #110).
+- [x] **16. `premera` receiver.** Medicare Supplement Plans F and G (HD04 `F`, `G`), Medicare-eligible retirees only.
+- [x] **17. `uhcMedicare` receiver.** UnitedHealthcare Medicare Advantage (HD04 `MB`, `MC`).
+- [x] **18. Medicare Part D.** Loop 2700 with the Part D indicator and date (HCA-4.12 #212–239).
+- [x] **18a. REF\*38 for `ump`.** The guide sends a master policy number to Regence (HCA-4.12 #45), which is `ump` (step 18). Giving `ump` a placeholder `masterPolicyNumber` changes the bytes of every `ump` fixture.
+- [x] **19. Everything at once.** One file with every loop and segment the HCA guide allows.
 
 ### D. Invalid catalog
 
