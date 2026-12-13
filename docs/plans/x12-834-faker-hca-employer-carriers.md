@@ -46,14 +46,14 @@ Written 2026-12-10. Turns milestone 2 of [RFC 00002](../rfc/00002-x12-834-faker.
 
 ### B. Wide scenario set
 
-- [ ] **7. Plan change.** One member's HD `024` for the old plan and HD `021` for the new one, reason `22`: several HD loops per member.
-- [ ] **8. Mailing address.** Loop 2100C (HCA-4.12 #167–178), sent when it differs from the residence.
-- [ ] **9. Domestic partner and foster child.** Additions with INS02 `53` and `10`.
-- [ ] **10. Divorce.** A spouse terminated with reason `01`.
-- [ ] **11. Death.** Reason `03` and INS12 death date.
-- [ ] **12. Disability.** Reason `21`, INS10, loop 2200 with DSB and DTP\*360/361.
-- [ ] **13. COBRA.** Reason `09` and eligibility type `C` in REF\*1L.
-- [ ] **14. Signature date.** DTP\*300 in loop 2300, for Kaiser WA and NW (HCA-4.12 #202). The loop 2000 dates DTP\*286 and 338 belong to retirees and move to step 15; DTP\*356/357 are out of scope.
+- [x] **7. Plan change.** One member's HD `024` for the old plan and HD `021` for the new one, reason `22`: several HD loops per member.
+- [x] **8. Mailing address.** Loop 2100C (HCA-4.12 #167–178), sent when it differs from the residence.
+- [x] **9. Domestic partner and foster child.** Additions with INS02 `53` and `10`.
+- [x] **10. Divorce.** A spouse terminated with reason `01`.
+- [x] **11. Death.** Reason `03` and INS12 death date.
+- [x] **12. Disability.** Reason `21`, INS10, loop 2200 with DSB and DTP\*360/361.
+- [x] **13. COBRA.** Reason `09` and eligibility type `C` in REF\*1L.
+- [x] **14. Signature date.** DTP\*300 in loop 2300, for Kaiser WA and NW (HCA-4.12 #202). The loop 2000 dates DTP\*286 and 338 belong to retirees and move to step 15; DTP\*356/357 are out of scope.
 
 ### C. Medicare retirees
 
