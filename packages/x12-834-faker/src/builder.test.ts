@@ -15,6 +15,7 @@ import { hcaPebb } from './profiles/hca-pebb.ts';
 import { kpNw } from './profiles/kp-nw.ts';
 import { kpWa } from './profiles/kp-wa.ts';
 import { metLifeVision } from './profiles/met-life-vision.ts';
+import { premera } from './profiles/premera.ts';
 import type { ReceiverProfile, SenderProfile } from './profiles/profile.ts';
 import { udp } from './profiles/udp.ts';
 import { ump } from './profiles/ump.ts';
@@ -299,6 +300,71 @@ describe('Transaction834Builder', () => {
       });
     },
   );
+
+  describe('a plan for Medicare members only', () => {
+    const { insuranceLine: _, plan: __, ...neutral } = health;
+    const medicare = {
+      medicarePlan: 'C',
+      medicareClaimNumber: '900010002A',
+      medicareStart: plainDate(2026, 11, 1),
+    } as const;
+    const builder = () =>
+      new Transaction834Builder({ sender: hcaPebb, receiver: premera }).file(
+        file,
+      );
+
+    it('is refused for a member with no INS06', () => {
+      const refuse = () =>
+        builder().addSubscriber(person, (m) => m.addCoverage(neutral));
+      expect(refuse).toThrow(CoverageRefusedError);
+      expect(refuse).toThrow(
+        "receiver 'premera' plan 'EDIGAMI-PREMERA-PLAN-F' is for Medicare members; the member has no INS06",
+      );
+    });
+
+    it('is given to a member with INS06, Plan F first', () => {
+      const model = builder()
+        .addSubscriber({ ...person, ...medicare }, (m) =>
+          m.addCoverage(neutral),
+        )
+        .build();
+      expect(model.members[0]?.coverages[0]).toStrictEqual({
+        ...health,
+        plan: 'EDIGAMI-PREMERA-PLAN-F',
+      });
+    });
+
+    it("is refused for a dependent with no INS06, whatever the subscriber's", () => {
+      const refuse = () =>
+        builder()
+          .addSubscriber({ ...person, ...medicare }, (m) =>
+            m.addCoverage(neutral),
+          )
+          .addDependent(
+            {
+              relationship: '01',
+              maintenanceType: '021',
+              maintenanceReason: '28',
+              benefitStatus: 'A',
+            },
+            (m) =>
+              m.addCoverage({ ...neutral, plan: 'EDIGAMI-PREMERA-PLAN-G' }),
+          );
+      expect(refuse).toThrow(
+        "receiver 'premera' plan 'EDIGAMI-PREMERA-PLAN-G' is for Medicare members; the member has no INS06",
+      );
+    });
+
+    it("is refused for Kaiser WA's Medicare plan too", () => {
+      const refuse = () =>
+        new Transaction834Builder({ sender: hcaPebb, receiver: kpWa })
+          .file(file)
+          .addSubscriber(person, (m) =>
+            m.addCoverage({ ...health, plan: 'EDIGAMI-KPWA-MEDICARE' }),
+          );
+      expect(refuse).toThrow(CoverageRefusedError);
+    });
+  });
 
   it('takes the first plan under a given line', () => {
     const { plan: _, ...noPlan } = health;

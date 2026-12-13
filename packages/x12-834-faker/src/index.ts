@@ -110,6 +110,7 @@ export { receivers } from './profiles/index.ts';
 export { kpNw } from './profiles/kp-nw.ts';
 export { kpWa } from './profiles/kp-wa.ts';
 export { metLifeVision } from './profiles/met-life-vision.ts';
+export { premera } from './profiles/premera.ts';
 export {
   type BaseProfile,
   type Cited,

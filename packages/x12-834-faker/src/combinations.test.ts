@@ -16,6 +16,7 @@ import { udp } from './profiles/udp.ts';
 import { ump } from './profiles/ump.ts';
 import { scenario } from './scenario.ts';
 import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
+import { changeSubscriberRetire } from './scenarios/change-subscriber-retire.ts';
 import { scenarios } from './scenarios/index.ts';
 
 const file = {
@@ -145,6 +146,7 @@ describe('combinations', () => {
       { receiver: 'metLifeVision', outcome: 'same' },
       { receiver: 'kpWa', outcome: 'same' },
       { receiver: 'kpNw', outcome: 'same' },
+      { receiver: 'premera', outcome: 'refused' },
     ]);
   });
 
@@ -173,6 +175,7 @@ describe('combinations', () => {
       { receiver: 'metLifeVision', outcome: 'same' },
       { receiver: 'kpWa', outcome: 'same' },
       { receiver: 'kpNw', outcome: 'same' },
+      { receiver: 'premera', outcome: 'refused' },
     ]);
   });
 
@@ -208,6 +211,7 @@ describe('combinations', () => {
       { receiver: 'metLifeVision', outcome: 'refused' },
       { receiver: 'kpWa', outcome: 'same' },
       { receiver: 'kpNw', outcome: 'same' },
+      { receiver: 'premera', outcome: 'refused' },
     ]);
   });
 
@@ -285,6 +289,16 @@ describe('the registry', () => {
     });
   }
 
+  // Premera's plans are for Medicare members only, so of the hcaPebb
+  // scenarios it takes only the Medicare retiree, which differs from ump's
+  // build only in the carrier's identity.
+  it('builds change-subscriber-retire for premera, the same as for ump', () => {
+    expect(combinations(changeSubscriberRetire, receivers)).toContainEqual({
+      receiver: 'premera',
+      outcome: 'same',
+    });
+  });
+
   it('names a registered scenario in every combinationOf', () => {
     const ids = new Set(scenarios.map((s) => s.id));
     for (const s of scenarios) {
@@ -304,6 +318,7 @@ describe('the registry', () => {
       { receiver: 'metLifeVision', outcome: 'same' },
       { receiver: 'kpWa', outcome: 'same' },
       { receiver: 'kpNw', outcome: 'same' },
+      { receiver: 'premera', outcome: 'refused' },
     ]);
   });
 });

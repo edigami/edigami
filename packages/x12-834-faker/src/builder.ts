@@ -230,11 +230,13 @@ export class CoverageRefusedError extends Error {
 /** Adds coverage to one member. */
 export class MemberBuilder {
   readonly #receiver: ReceiverProfile;
+  readonly #medicarePlan: MedicarePlan | undefined;
   readonly #coverages: Coverage[] = [];
 
   /** @internal Made by `Transaction834Builder.addSubscriber()`. */
-  constructor(receiver: ReceiverProfile) {
+  constructor(receiver: ReceiverProfile, medicarePlan?: MedicarePlan) {
     this.#receiver = receiver;
+    this.#medicarePlan = medicarePlan;
   }
 
   /**
@@ -246,8 +248,9 @@ export class MemberBuilder {
    * receiver of its sender (`Scenario.build(seed, receiver)`).
    *
    * Throws a `CoverageRefusedError` if the receiver doesn't offer the line of
-   * business or the plan, or if `insuranceLine` is left out and the receiver
-   * offers several lines.
+   * business or the plan, if `insuranceLine` is left out and the receiver
+   * offers several lines, or if the plan is for Medicare members only and
+   * the member has no INS06 (`medicarePlan`).
    */
   addCoverage(input: CoverageInput): this {
     const receiver = this.#receiver;
@@ -266,6 +269,12 @@ export class MemberBuilder {
       throw new CoverageRefusedError(
         receiver.name,
         `receiver '${receiver.name}' has no ${line} plan${code === undefined ? '' : ` '${code}'`}`,
+      );
+    }
+    if (plan.medicare === true && this.#medicarePlan === undefined) {
+      throw new CoverageRefusedError(
+        receiver.name,
+        `receiver '${receiver.name}' plan '${code}' is for Medicare members; the member has no INS06`,
       );
     }
     this.#coverages.push({ ...input, insuranceLine: line, plan: code });
@@ -338,7 +347,7 @@ export class Transaction834Builder<Sender extends string = string> {
     input: SubscriberInput,
     coverages?: (member: MemberBuilder) => unknown,
   ): this {
-    const builder = new MemberBuilder(this.#receiver);
+    const builder = new MemberBuilder(this.#receiver, input.medicarePlan);
     coverages?.(builder);
     this.#members.push({ kind: 'subscriber', input, builder });
     return this;
@@ -356,7 +365,7 @@ export class Transaction834Builder<Sender extends string = string> {
     if (!this.#members.some((m) => m.kind === 'subscriber')) {
       throw new Error('add a subscriber before its dependents');
     }
-    const builder = new MemberBuilder(this.#receiver);
+    const builder = new MemberBuilder(this.#receiver, input.medicarePlan);
     coverages?.(builder);
     this.#members.push({ kind: 'dependent', input, builder });
     return this;

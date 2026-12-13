@@ -10,6 +10,7 @@ import { receivers } from './index.ts';
 import { kpNw } from './kp-nw.ts';
 import { kpWa } from './kp-wa.ts';
 import { metLifeVision } from './met-life-vision.ts';
+import { premera } from './premera.ts';
 import {
   type ProfileKey,
   type ReceiverProfile,
@@ -188,6 +189,7 @@ describe('the hcaPebb carriers', () => {
       metLifeVision,
       kpWa,
       kpNw,
+      premera,
     ]);
     expect(receivers.map((r) => r.lines.value)).toStrictEqual([
       ['HLT'],
@@ -197,6 +199,7 @@ describe('the hcaPebb carriers', () => {
       ['DEN'],
       ['VIS'],
       ['VIS'],
+      ['HLT'],
       ['HLT'],
       ['HLT'],
     ]);
@@ -243,6 +246,7 @@ describe('the hcaPebb carriers', () => {
       ['C', 'CV', 'CHSA', 'CMED', 'CW', 'CVW', 'CHSW', 'C1', 'C1W'],
     ],
     ['kpNw', kpNw, ['D', 'DHSA', 'DW', 'DHSW']],
+    ['premera', premera, ['F', 'G']],
   ] as const)('%s offers every plan the sheet lists for it', (_, r, codes) => {
     expect(r.plans.map((p) => p.source)).toStrictEqual(
       codes.map((c) => `HCA-4.12 PEBB codes: ${c} (placeholder)`),
@@ -252,6 +256,18 @@ describe('the hcaPebb carriers', () => {
       expect(plan.line).toBe('HLT');
       expect(plan.code.length).toBeLessThanOrEqual(50);
     }
+  });
+
+  // The plans the PEBB Codes sheet names as Medicare plans, and no others.
+  it('marks only the Medicare plans as for Medicare members', () => {
+    const marked = receivers.flatMap((r) =>
+      r.plans.filter((p) => p.medicare === true).map((p) => p.code),
+    );
+    expect(marked).toStrictEqual([
+      'EDIGAMI-KPWA-MEDICARE',
+      'EDIGAMI-PREMERA-PLAN-F',
+      'EDIGAMI-PREMERA-PLAN-G',
+    ]);
   });
 
   it('cites the HCA guide for every sender and receiver value', () => {

@@ -8,7 +8,7 @@ Every builder stacks four layers. When two layers set the same value, the higher
 
 ```text
 scenario override   values a scenario pins, such as employmentStatus: 'FT'
-receiver            one carrier: ump, deltaCare, eyeMed, udp, willamette, davisVision, metLifeVision, kpWa, kpNw
+receiver            one carrier: ump, deltaCare, eyeMed, udp, willamette, davisVision, metLifeVision, kpWa, kpNw, premera
 sender              one sender's companion guide: hcaPebb
 base                TR3 structure and edigami's placeholders
 ```
@@ -72,7 +72,7 @@ plans: [{ code: 'EDIGAMI-DELTACARE', line: 'DEN', name: 'DeltaCare', source: 'â€
 
 ## Carrier-neutral scenarios and combinations
 
-A scenario that leaves out the line and plan builds for any receiver of its sender. `Scenario.build(seed, receiver)` builds it for another carrier, and the combination check (`combinations.ts`) builds every scenario for every carrier.
+A scenario that leaves out the line and plan builds for any receiver of its sender, unless the receiver's plans are for Medicare members only and the scenario's members have no Medicare (Premera's [Medicare Supplement](glossary.md#medicare-supplement) plans). `Scenario.build(seed, receiver)` builds it for another carrier, and the combination check (`combinations.ts`) builds every scenario for every carrier.
 
 Most of those builds differ only in the carrier's identity: ISA08, GS03, the payer's name and ID, and each HD03 and HD04. A parser reads those the same way for every carrier, so a fixture per carrier would add bytes but no new case. Only a build that differs in anything else is committed, as its own scenario with `combinationOf` naming the one it repeats. A test fails while such a combination isn't committed.
 

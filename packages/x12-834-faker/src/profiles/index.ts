@@ -7,6 +7,7 @@ import { eyeMed } from './eye-med.ts';
 import { kpNw } from './kp-nw.ts';
 import { kpWa } from './kp-wa.ts';
 import { metLifeVision } from './met-life-vision.ts';
+import { premera } from './premera.ts';
 import type { ReceiverProfile } from './profile.ts';
 import { udp } from './udp.ts';
 import { ump } from './ump.ts';
@@ -23,4 +24,5 @@ export const receivers: readonly ReceiverProfile[] = [
   metLifeVision,
   kpWa,
   kpNw,
+  premera,
 ];

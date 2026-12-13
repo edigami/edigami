@@ -9,9 +9,10 @@
 // other carriers'; each plan's source gives the guide's HD04 code. Classic is
 // first, so it is the default plan (builder.ts, `addCoverage`).
 //
-// The sheet's Kaiser WA Medicare plan (`CMED`) is for Medicare retirees,
-// which arrive in step 15 of the HCA employer carriers plan. It is listed so
-// the carrier's plans match the sheet; no scenario picks it until then.
+// The sheet's Kaiser WA Medicare plan (`CMED`) is for Medicare members, so
+// it is marked `medicare` and the builder refuses it for a member with no
+// INS06. It is listed so the carrier's plans match the sheet; no scenario
+// picks it.
 //
 // Kaiser WA gets no master policy number (REF*38 goes only to DeltaCare, UDP
 // and Regence, HCA-4.12 #45), so its files differ from `ump`'s only in the
@@ -23,10 +24,16 @@ import type { Plan, ReceiverProfile } from './profile.ts';
 const kpWaId = 'EDIGAMI-KPWA';
 
 /** One Kaiser WA health plan, cited to its HD04 code in the guide. */
-const plan = (code: string, name: string, hd04: string): Plan => ({
+const plan = (
+  code: string,
+  name: string,
+  hd04: string,
+  medicare?: true,
+): Plan => ({
   code,
   line: 'HLT',
   name,
+  ...(medicare === undefined ? {} : { medicare }),
   source: `HCA-4.12 PEBB codes: ${hd04} (placeholder)`,
 });
 
@@ -40,7 +47,7 @@ export const kpWa: ReceiverProfile<'hcaPebb'> = {
     plan('EDIGAMI-KPWA-CLASSIC', 'Kaiser WA Classic', 'C'),
     plan('EDIGAMI-KPWA-VALUE', 'Kaiser WA Value', 'CV'),
     plan('EDIGAMI-KPWA-CDHP', 'Kaiser WA CDHP', 'CHSA'),
-    plan('EDIGAMI-KPWA-MEDICARE', 'Kaiser WA Medicare', 'CMED'),
+    plan('EDIGAMI-KPWA-MEDICARE', 'Kaiser WA Medicare', 'CMED', true),
     plan('EDIGAMI-KPWA-CLASSIC-SH', 'Kaiser WA Classic SmartHealth', 'CW'),
     plan('EDIGAMI-KPWA-VALUE-SH', 'Kaiser WA Value SmartHealth', 'CVW'),
     plan('EDIGAMI-KPWA-CDHP-SH', 'Kaiser WA CDHP SmartHealth', 'CHSW'),

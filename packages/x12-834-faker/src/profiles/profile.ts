@@ -96,6 +96,12 @@ export interface Plan {
   readonly line: InsuranceLine;
   /** The plan's name in the guide. */
   readonly name: string;
+  /**
+   * Whether the plan is for Medicare members only, such as a Medicare
+   * Supplement plan. The builder refuses it for a member with no INS06
+   * Medicare plan code. Default: left out, for anyone.
+   */
+  readonly medicare?: true;
   readonly source: string;
 }
 

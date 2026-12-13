@@ -54,6 +54,7 @@ export const davisVision: ReceiverProfile<'hcaPebb'> = {
 - `sender` must be the sender profile's name. `ReceiverProfile<'hcaPebb'>` makes TypeScript refuse it with any other sender, and `resolveProfile()` refuses it at run time too.
 - Set only the values that differ from the sender and the base profile. Anything left out comes from the layers below ([the layers](../concepts/profiles.md#the-layers)).
 - List every line of business in `lines` and every plan in `plans`. A coverage that leaves out its line and plan gets the carrier's line, if it offers only one, and the first plan under it.
+- Mark a plan `medicare: true` if it is for Medicare members only, such as a Medicare Supplement plan. The builder refuses it for a member with no INS06.
 
 When you copy the file into `profiles/`, the import becomes `./profile.ts`.
 
@@ -68,7 +69,7 @@ pnpm test
 pnpm fixtures
 ```
 
-`combinations.test.ts` builds every scenario of the sender for the new carrier. If a build differs in more than the carrier's IDs, line and plan, the test asks for a scenario for that combination ([add a scenario](add-a-scenario.md#if-the-test-asks-for-a-combination)). If the carrier sets a constant, such as `masterPolicyNumber` (`REF*38`), the test asks for exactly one combination that shows it ([carrier constants](../concepts/profiles.md#carrier-neutral-scenarios-and-combinations)). A scenario that pins a line or plan the carrier doesn't offer is skipped for it.
+`combinations.test.ts` builds every scenario of the sender for the new carrier. If a build differs in more than the carrier's IDs, line and plan, the test asks for a scenario for that combination ([add a scenario](add-a-scenario.md#if-the-test-asks-for-a-combination)). If the carrier sets a constant, such as `masterPolicyNumber` (`REF*38`), the test asks for exactly one combination that shows it ([carrier constants](../concepts/profiles.md#carrier-neutral-scenarios-and-combinations)). A scenario that pins a line or plan the carrier doesn't offer is skipped for it, and so is one whose members have no Medicare when the carrier's plan is for Medicare members only.
 
 Then name the new carrier where the docs list the receivers: [the layers](../concepts/profiles.md#the-layers) and the module table in [architecture](../architecture.md#modules).
 
