@@ -75,3 +75,10 @@ A plan change (INS04 `22`) is a change (INS03 `001`) that, in one line of busine
 
 - Source: HCA-4.12 #70, #71, #190 (inferred)
 - Senders: all
+
+## `mailing-address-differs-from-residence`
+
+A member with a mailing address (loop 2100C) also has a residence address (N3 and N4 in loop 2100A), and the two differ: 2100C is sent only when mail goes somewhere else.
+
+- Source: HCA-4.12 #132–142, #167–178 (inferred)
+- Senders: all

@@ -145,6 +145,39 @@ describe('Transaction834Builder', () => {
     expect(member?.subscriberId).toBe('900010002');
   });
 
+  it('sends no mailing address unless one is given', () => {
+    const member = builder().file(file).addSubscriber(person).build()
+      .members[0];
+    expect(member).not.toHaveProperty('mailingAddress');
+  });
+
+  it('copies a given mailing address and places it after 2100B', () => {
+    const mailing = {
+      lines: ['PO BOX 100'],
+      city: 'OLYMPIA',
+      state: 'WA',
+      zip: '98501',
+    } as const;
+    const member = builder()
+      .file(file)
+      .addSubscriber({
+        ...person,
+        maintenanceType: '001',
+        mailingAddress: mailing,
+        incorrect: {},
+      })
+      .build().members[0];
+    expect(member?.mailingAddress).toStrictEqual(mailing);
+    expect(member?.mailingAddress).not.toBe(mailing);
+    const keys = Object.keys(member ?? {});
+    expect(keys.indexOf('incorrect')).toBeLessThan(
+      keys.indexOf('mailingAddress'),
+    );
+    expect(keys.indexOf('mailingAddress')).toBeLessThan(
+      keys.indexOf('coverages'),
+    );
+  });
+
   it('builds a model that survives a JSON round trip', () => {
     const model = builder()
       .file(file)
@@ -478,6 +511,36 @@ describe('addDependent', () => {
     expect(dep).not.toHaveProperty('ssn');
     expect(dep).not.toHaveProperty('address');
     expect(dep?.demographics.gender).toBe('U');
+  });
+
+  it('repeats the subscriber’s mailing address, unless it is given or null', () => {
+    const mailing = {
+      lines: ['PO BOX 100'],
+      city: 'OLYMPIA',
+      state: 'WA',
+      zip: '98501',
+    } as const;
+    const own = { ...mailing, lines: ['PO BOX 200'] } as const;
+    const b = new Transaction834Builder(
+      { sender: hcaPebb, receiver: ump },
+      { seed: 4 },
+    )
+      .file(file)
+      .addSubscriber({ ...addition, mailingAddress: mailing }, (m) =>
+        m.addCoverage(family),
+      );
+    for (const d of [
+      spouse,
+      { ...child, mailingAddress: own },
+      { ...child, mailingAddress: null },
+    ]) {
+      b.addDependent(d, (m) => m.addCoverage(family));
+    }
+    const [head, same, given, none] = b.build().members as Member[];
+    expect(same?.mailingAddress).toStrictEqual(head?.mailingAddress);
+    expect(same?.mailingAddress).not.toBe(head?.mailingAddress);
+    expect(given?.mailingAddress).toStrictEqual(own);
+    expect(none).not.toHaveProperty('mailingAddress');
   });
 
   it('makes a spouse or partner 22 to 64 on the file date', () => {

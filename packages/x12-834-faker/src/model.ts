@@ -67,7 +67,7 @@ export interface Party {
   readonly id: string;
 }
 
-/** One member: loop 2000 and its 2100A and 2300 loops. */
+/** One member: loop 2000 and its 2100A–C and 2300 loops. */
 export interface Member {
   /** INS01: `true` writes `Y` (the subscriber), `false` writes `N`. */
   readonly subscriber: boolean;
@@ -99,6 +99,11 @@ export interface Member {
    * NM101 is `74` (corrected insured) instead of `IL`.
    */
   readonly incorrect?: IncorrectMember;
+  /**
+   * Loop 2100C (NM1*31, N3, N4): where the member's mail goes, sent only
+   * when it differs from the residence address (HCA-4.12 #167–178).
+   */
+  readonly mailingAddress?: Address;
   /** Loop 2300, one HD each. */
   readonly coverages: readonly Coverage[];
 }

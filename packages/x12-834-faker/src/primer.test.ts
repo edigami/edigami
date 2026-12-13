@@ -113,6 +113,23 @@ describe('annotate', () => {
     expect(meaning(25)).toContain('the set has 23 segments');
   });
 
+  it('reads a mailing address as loop 2100C', () => {
+    const mailing = scenarios.find(
+      (s) => s.id === 'change-subscriber-mailing-address',
+    );
+    if (mailing === undefined) throw new Error('no mailing address scenario');
+    const named = annotate(scenarioFixture(mailing).content);
+    const at = named.findIndex((r) => r.name === 'NM1*31');
+    expect(named.slice(at, at + 3).map((r) => `${r.name} ${r.loop}`)).toEqual([
+      'NM1*31 2100C',
+      'N3 2100C',
+      'N4 2100C',
+    ]);
+    expect(named[at]?.meaning).toContain(
+      'the postal mailing address (NM101 `31`)',
+    );
+  });
+
   it('refuses a code it has no words for', () => {
     const changed = sample.replace('INS*N*19*', 'INS*N*99*');
     expect(() => annotate(changed)).toThrow(

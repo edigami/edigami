@@ -6,6 +6,7 @@
 import { formatCcyymmdd } from './dates.ts';
 import { type EnvelopeOptions, renderEnvelope } from './envelope.ts';
 import type {
+  Address,
   Coverage,
   Enrollment834,
   IncorrectMember,
@@ -119,7 +120,8 @@ function renderMember(member: Member): Segment[] {
   if (member.groupNumber !== undefined) {
     out.push({ id: 'REF', elements: ['1L', member.groupNumber] });
   }
-  const { name, ssn, address, demographics, incorrect } = member;
+  const { name, ssn, address, demographics, incorrect, mailingAddress } =
+    member;
   out.push({
     id: 'NM1',
     elements: [
@@ -135,10 +137,7 @@ function renderMember(member: Member): Segment[] {
     ],
   });
   if (address !== undefined) {
-    out.push(
-      { id: 'N3', elements: [...address.lines] },
-      { id: 'N4', elements: [address.city, address.state, address.zip] },
-    );
+    out.push(...renderAddress(address));
   }
   out.push({
     id: 'DMG',
@@ -151,8 +150,24 @@ function renderMember(member: Member): Segment[] {
   if (incorrect !== undefined) {
     out.push(...renderIncorrect(incorrect));
   }
+  if (mailingAddress !== undefined) {
+    // Loop 2100C: NM1*31 (postal mailing address) and NM102 `1`, as the
+    // guide shows it (HCA-4.12 #168-169); it carries no name.
+    out.push(
+      { id: 'NM1', elements: ['31', '1'] },
+      ...renderAddress(mailingAddress),
+    );
+  }
   out.push(...member.coverages.flatMap(renderCoverage));
   return out;
+}
+
+/** N3 and N4, for the residence (2100A) or the mailing address (2100C). */
+function renderAddress(address: Address): Segment[] {
+  return [
+    { id: 'N3', elements: [...address.lines] },
+    { id: 'N4', elements: [address.city, address.state, address.zip] },
+  ];
 }
 
 /** Loop 2100B: NM1*70 and, if the previous demographics are given, DMG. */

@@ -104,6 +104,30 @@ describe('render834Body', () => {
     ]);
   });
 
+  it('writes loop 2100C after 2100B, with NM1*31 and its own N3 and N4', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        maintenanceType: '001',
+        incorrect: { name: { last: 'TESTOLD', first: 'TESTALPHA' } },
+        mailingAddress: {
+          lines: ['PO BOX 100', 'ATTN TESTALPHA'],
+          city: 'LACEY',
+          state: 'WA',
+          zip: '98503',
+        },
+      }),
+    );
+    expect(lines.slice(9, 14)).toEqual([
+      'DMG*D8*19800115*F',
+      'NM1*70*1*TESTOLD*TESTALPHA',
+      'NM1*31*1',
+      'N3*PO BOX 100*ATTN TESTALPHA',
+      'N4*LACEY*WA*98503',
+    ]);
+    expect(lines[14]).toMatch(/^HD\*/);
+  });
+
   it('writes the previous SSN and demographics in loop 2100B', () => {
     const lines = body(
       withMember({

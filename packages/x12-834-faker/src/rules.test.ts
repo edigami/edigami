@@ -594,3 +594,78 @@ describe('plan-change-ends-one-adds-another', () => {
     expect(r.check(withCoverages(planChange, [open, added]))).toEqual([]);
   });
 });
+
+describe('mailing-address-differs-from-residence', () => {
+  const r = byId('mailing-address-differs-from-residence');
+  const residence = first.address;
+  if (residence === undefined) throw new Error('the sample has no address');
+  const poBox = { ...residence, lines: ['PO BOX 100'] } as const;
+
+  it('applies to every sender', () => {
+    expect(r.senders).toBeUndefined();
+  });
+
+  it('passes a member without a mailing address', () => {
+    expect(r.check(sample)).toEqual([]);
+  });
+
+  it('passes a mailing address that differs from the residence', () => {
+    expect(r.check(withMember({ mailingAddress: poBox }))).toEqual([]);
+    for (const other of [
+      { ...residence, city: 'LACEY' },
+      { ...residence, zip: '98599' },
+      { ...residence, state: 'OR' },
+      { ...residence, lines: [residence.lines[0], 'APT 1'] as const },
+    ]) {
+      expect(r.check(withMember({ mailingAddress: other }))).toEqual([]);
+    }
+  });
+
+  it('flags a mailing address that repeats the residence', () => {
+    expect(r.check(withMember({ mailingAddress: { ...residence } }))).toEqual([
+      'member[0] loop 2100C repeats the residence address: leave it out',
+    ]);
+  });
+
+  it('flags a mailing address without a residence', () => {
+    const { address: _, ...homeless } = first;
+    const model: Enrollment834 = {
+      ...sample,
+      members: [{ ...homeless, mailingAddress: poBox }],
+    };
+    expect(r.check(model)).toEqual([
+      'member[0] has a mailing address (loop 2100C) but no residence address (2100A N3 and N4)',
+    ]);
+  });
+
+  it('flags a dependent that repeats the residence it shares', () => {
+    const model = new Transaction834Builder(
+      { sender: hcaPebb, receiver: ump },
+      { seed: 1 },
+    ).file({
+      asOf: plainDate(2026, 12, 10),
+      time: '0930',
+      reference: 'EDIGAMI-0001',
+      action: '2',
+    });
+    expect(() =>
+      model
+        .addSubscriber({
+          maintenanceType: '021',
+          maintenanceReason: '28',
+          benefitStatus: 'A',
+          address: residence,
+        })
+        .addDependent({
+          relationship: '01',
+          maintenanceType: '021',
+          maintenanceReason: '28',
+          benefitStatus: 'A',
+          mailingAddress: residence,
+        })
+        .build(),
+    ).toThrow(
+      "rule 'mailing-address-differs-from-residence' (HCA-4.12 #132–142, #167–178 (inferred)) failed: member[1] loop 2100C repeats the residence address: leave it out",
+    );
+  });
+});

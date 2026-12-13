@@ -63,6 +63,7 @@ A group of segments that repeats as a unit. The 834 loops the faker writes:
 | 2000  | `INS`         | one member: who they are in the household, what happened |
 | 2100A | `NM1*IL`      | the member's name, address and birth date                |
 | 2100B | `NM1*70`      | what the member was known as before a correction         |
+| 2100C | `NM1*31`      | where the member's mail goes, if not to the residence    |
 | 2300  | `HD`          | one coverage and its dates                               |
 
 ### BGN

@@ -9,7 +9,7 @@
 // Rule ids are stable: tests, docs and error messages name them. Add new
 // rules at the end of `rules`.
 import { addDays, compare, formatCcyymmdd } from './dates.ts';
-import type { Enrollment834 } from './model.ts';
+import type { Address, Enrollment834 } from './model.ts';
 
 /** What a rule says about itself. */
 export interface RuleMeta {
@@ -387,4 +387,39 @@ export const rules: readonly Rule[] = [
       return problems;
     },
   ),
+  rule(
+    'mailing-address-differs-from-residence',
+    {
+      source: 'HCA-4.12 #132–142, #167–178 (inferred)',
+      description:
+        'A member with a mailing address (loop 2100C) also has a residence address (N3 and N4 in loop 2100A), and the two differ: 2100C is sent only when mail goes somewhere else.',
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        const mailing = m.mailingAddress;
+        if (mailing === undefined) return;
+        const at = `member[${i}]`;
+        if (m.address === undefined) {
+          problems.push(
+            `${at} has a mailing address (loop 2100C) but no residence address (2100A N3 and N4)`,
+          );
+        } else if (sameAddress(m.address, mailing)) {
+          problems.push(
+            `${at} loop 2100C repeats the residence address: leave it out`,
+          );
+        }
+      });
+      return problems;
+    },
+  ),
 ];
+
+function sameAddress(a: Address, b: Address): boolean {
+  return (
+    a.lines.join('\n') === b.lines.join('\n') &&
+    a.city === b.city &&
+    a.state === b.state &&
+    a.zip === b.zip
+  );
+}

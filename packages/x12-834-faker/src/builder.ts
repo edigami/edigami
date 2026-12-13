@@ -98,6 +98,11 @@ export interface SubscriberInput
   readonly demographics?: Partial<Demographics>;
   /** Loop 2100B: what the subscriber was known as before a change. */
   readonly incorrect?: IncorrectInput;
+  /**
+   * Loop 2100C: where mail goes, when it differs from `address`
+   * (HCA-4.12 #167–178). Default: none.
+   */
+  readonly mailingAddress?: Address;
 }
 
 /** INS02 for a dependent (HCA-4.12 #69). */
@@ -143,6 +148,11 @@ export interface DependentInput
   readonly demographics?: Partial<Demographics>;
   /** Loop 2100B: what the dependent was known as before a change. */
   readonly incorrect?: IncorrectInput;
+  /**
+   * Loop 2100C: where mail goes, when it differs from `address`
+   * (HCA-4.12 #167–178). Default: the subscriber's; `null` leaves it out.
+   */
+  readonly mailingAddress?: Address | null;
 }
 
 /**
@@ -469,6 +479,9 @@ function subscriber(
         dmg.birthDate ?? adultBirthDate(stream('dmg.birthDate'), g.asOf),
       gender: dmg.gender ?? stream('dmg.gender').pick(GENDERS),
     },
+    ...(input.mailingAddress === undefined
+      ? {}
+      : { mailingAddress: copyAddress(input.mailingAddress) }),
     coverages,
   });
 }
@@ -483,6 +496,10 @@ function dependent(
   const memberSsn = input.ssn === undefined ? ssn(stream('ssn')) : input.ssn;
   const memberAddress =
     input.address === undefined ? head.address : (input.address ?? undefined);
+  const mailing =
+    input.mailingAddress === undefined
+      ? head.mailingAddress
+      : (input.mailingAddress ?? undefined);
   const dmg = input.demographics ?? {};
   const child = input.relationship === '19' || input.relationship === '10';
   const generated = personName({
@@ -526,13 +543,19 @@ function dependent(
           : adultBirthDate(stream('dmg.birthDate'), g.asOf)),
       gender: dmg.gender ?? stream('dmg.gender').pick(GENDERS),
     },
+    ...(mailing === undefined ? {} : { mailingAddress: copyAddress(mailing) }),
     coverages,
   });
 }
 
+/** A copy of an address, so the model doesn't share the input's object. */
+function copyAddress(a: Address): Address {
+  return { ...a, lines: a.lines };
+}
+
 /**
- * Adds loop 2100B to a built member, placed before its coverages so the
- * model's keys follow file order. Fields the input leaves out are the
+ * Adds loop 2100B to a built member, placed before its 2100C and coverages
+ * so the model's keys follow file order. Fields the input leaves out are the
  * member's current ones; a left-out name gets a generated, different last
  * name.
  */
@@ -542,7 +565,7 @@ function withIncorrect(
   member: Member,
 ): Member {
   if (input === undefined) return member;
-  const { coverages, ...rest } = member;
+  const { mailingAddress, coverages, ...rest } = member;
   const current = member.name;
   const given = input.name ?? {};
   const last =
@@ -568,7 +591,12 @@ function withIncorrect(
           },
         }),
   };
-  return { ...rest, incorrect, coverages };
+  return {
+    ...rest,
+    incorrect,
+    ...(mailingAddress === undefined ? {} : { mailingAddress }),
+    coverages,
+  };
 }
 
 /** A generated last name that isn't `current`. */

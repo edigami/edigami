@@ -87,6 +87,7 @@ const nameEntities: Codes = {
   IL: 'insured or subscriber',
   '74': 'corrected insured',
   '70': 'prior incorrect insured',
+  '31': 'postal mailing address',
 };
 const memberIdQualifiers: Codes = { '34': 'Social Security number' };
 const genders: Codes = { M: 'male', F: 'female', U: 'unknown' };
@@ -221,8 +222,12 @@ export function annotate(content: string): Annotation[] {
         meaning = `${code(references, 1)}: ${c(e(2))}.`;
         break;
       case 'NM1': {
-        loop = e(1) === '70' ? '2100B' : '2100A';
+        loop = e(1) === '70' ? '2100B' : e(1) === '31' ? '2100C' : '2100A';
         name = `NM1*${e(1)}`;
+        if (e(1) === '31') {
+          meaning = `Where the member's mail goes: the ${code(nameEntities, 1)} (${ref(1)}), sent when it differs from the residence. The N3 and N4 after it are that address.`;
+          break;
+        }
         const person = e(2) === '1' ? 'a person' : code({}, 2);
         const parts = [
           `last ${c(e(3))}`,
