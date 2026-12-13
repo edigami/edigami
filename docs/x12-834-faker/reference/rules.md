@@ -68,3 +68,10 @@ The HSA/CDHP flag (`REF*17`) is only on a subscriber's dental coverage (HD03 `DE
 
 - Source: HCA-4.12 #207
 - Senders: `hcaPebb`
+
+## `plan-change-ends-one-adds-another`
+
+A plan change (INS04 `22`) is a change (INS03 `001`) that, in one line of business, ends a coverage (HD01 `024`) and adds one for another plan (HD01 `021`) starting the day after the old one ends.
+
+- Source: HCA-4.12 #70, #71, #190 (inferred)
+- Senders: all

@@ -8,6 +8,7 @@ import { addSubscriberAloneUdp } from './add-subscriber-alone-udp.ts';
 import { addSubscriberWithDependents } from './add-subscriber-with-dependents.ts';
 import { cancelSubscriber } from './cancel-subscriber.ts';
 import { changeSubscriberName } from './change-subscriber-name.ts';
+import { changeSubscriberPlan } from './change-subscriber-plan.ts';
 import { monthlyAudit } from './monthly-audit.ts';
 import { terminateDependent } from './terminate-dependent.ts';
 import { terminateSubscriber } from './terminate-subscriber.ts';
@@ -24,4 +25,5 @@ export const scenarios: readonly Scenario[] = [
   monthlyAudit,
   addSubscriberAloneDeltaCare,
   addSubscriberAloneUdp,
+  changeSubscriberPlan,
 ];

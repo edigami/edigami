@@ -512,3 +512,85 @@ describe('hsa-flag-on-dental-subscriber', () => {
     }
   });
 });
+
+describe('plan-change-ends-one-adds-another', () => {
+  const r = byId('plan-change-ends-one-adds-another');
+  const planChange = { maintenanceType: '001', maintenanceReason: '22' };
+  const ended: Coverage = {
+    ...coverage,
+    maintenanceType: '024',
+    plan: 'EDIGAMI-UMP-CLASSIC',
+    start: plainDate(2026, 1, 1),
+    end: plainDate(2026, 12, 31),
+  };
+  const added: Coverage = {
+    ...coverage,
+    maintenanceType: '021',
+    plan: 'EDIGAMI-UMP-SELECT',
+    start: plainDate(2027, 1, 1),
+  };
+
+  /** The sample model with one member and the given coverages. */
+  function withCoverages(
+    member: Partial<Member>,
+    coverages: readonly Coverage[],
+  ): Enrollment834 {
+    return { ...sample, members: [{ ...first, ...member, coverages }] };
+  }
+
+  it('applies to every sender', () => {
+    expect(r.senders).toBeUndefined();
+  });
+
+  it('passes a change that ends one plan and adds another the next day', () => {
+    expect(r.check(withCoverages(planChange, [ended, added]))).toEqual([]);
+  });
+
+  it('ignores a member who isn’t a plan change', () => {
+    expect(r.check(sample)).toEqual([]);
+  });
+
+  it('flags a plan change that isn’t a change', () => {
+    const model = withCoverages({ ...planChange, maintenanceType: '021' }, [
+      ended,
+      added,
+    ]);
+    expect(r.check(model)).toEqual([
+      "member[0] is a plan change (INS04 '22'), but INS03 is '021', not '001'",
+    ]);
+  });
+
+  it('flags a plan change with no ended and added coverage in one line', () => {
+    const dental: Coverage = { ...added, insuranceLine: 'DEN' };
+    for (const coverages of [[ended], [added], [ended, dental]]) {
+      expect(r.check(withCoverages(planChange, coverages))).toEqual([
+        "member[0] is a plan change (INS04 '22'), but no line of business has both an ended (HD01 '024') and an added (HD01 '021') coverage",
+      ]);
+    }
+  });
+
+  it('flags a plan change back to the same plan', () => {
+    const same: Coverage = { ...added, plan: ended.plan };
+    expect(r.check(withCoverages(planChange, [ended, same]))).toEqual([
+      'member[0].coverage[0] and coverage[1] are both HLT EDIGAMI-UMP-CLASSIC: a plan change moves to another plan',
+    ]);
+  });
+
+  it('flags a new plan that doesn’t start the day after the old one ends', () => {
+    const starts = [
+      [plainDate(2027, 1, 2), '20270102'],
+      [plainDate(2026, 12, 31), '20261231'],
+    ] as const;
+    for (const [start, text] of starts) {
+      const late: Coverage = { ...added, start };
+      expect(r.check(withCoverages(planChange, [ended, late]))).toEqual([
+        `member[0].coverage[1] starts ${text}, not the day after coverage[0] ends 20261231`,
+      ]);
+    }
+  });
+
+  it('leaves a missing end date to termination-ends-coverage', () => {
+    const { end: _, ...open } = ended;
+    expect(r.check(withCoverages(planChange, [open, added]))).toEqual([]);
+  });
+});

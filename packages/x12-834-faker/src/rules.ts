@@ -8,7 +8,7 @@
 //
 // Rule ids are stable: tests, docs and error messages name them. Add new
 // rules at the end of `rules`.
-import { compare, formatCcyymmdd } from './dates.ts';
+import { addDays, compare, formatCcyymmdd } from './dates.ts';
 import type { Enrollment834 } from './model.ts';
 
 /** What a rule says about itself. */
@@ -333,6 +333,56 @@ export const rules: readonly Rule[] = [
             );
           }
         });
+      });
+      return problems;
+    },
+  ),
+  rule(
+    'plan-change-ends-one-adds-another',
+    {
+      source: 'HCA-4.12 #70, #71, #190 (inferred)',
+      description:
+        'A plan change (INS04 `22`) is a change (INS03 `001`) that, in one line of business, ends a coverage (HD01 `024`) and adds one for another plan (HD01 `021`) starting the day after the old one ends.',
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        if (m.maintenanceReason !== '22') return;
+        const at = `member[${i}]`;
+        if (m.maintenanceType !== '001') {
+          problems.push(
+            `${at} is a plan change (INS04 '22'), but INS03 is '${m.maintenanceType}', not '001'`,
+          );
+        }
+        const indexed = m.coverages.map((c, j) => ({ c, j }));
+        let pairs = 0;
+        for (const { c: ended, j } of indexed) {
+          if (ended.maintenanceType !== '024') continue;
+          for (const { c: added, j: k } of indexed) {
+            if (added.maintenanceType !== '021') continue;
+            if (added.insuranceLine !== ended.insuranceLine) continue;
+            pairs++;
+            if (added.plan === ended.plan) {
+              problems.push(
+                `${at}.coverage[${j}] and coverage[${k}] are both ${ended.insuranceLine} ${ended.plan}: a plan change moves to another plan`,
+              );
+            }
+            // A missing end date is `termination-ends-coverage`'s to report.
+            if (
+              ended.end !== undefined &&
+              compare(addDays(ended.end, 1), added.start) !== 0
+            ) {
+              problems.push(
+                `${at}.coverage[${k}] starts ${formatCcyymmdd(added.start)}, not the day after coverage[${j}] ends ${formatCcyymmdd(ended.end)}`,
+              );
+            }
+          }
+        }
+        if (pairs === 0) {
+          problems.push(
+            `${at} is a plan change (INS04 '22'), but no line of business has both an ended (HD01 '024') and an added (HD01 '021') coverage`,
+          );
+        }
       });
       return problems;
     },
