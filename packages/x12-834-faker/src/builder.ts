@@ -266,6 +266,9 @@ export class MemberBuilder {
       coverageLevel: c.coverageLevel,
       start: c.start,
       ...(c.end === undefined ? {} : { end: c.end }),
+      ...(c.signatureDate === undefined
+        ? {}
+        : { signatureDate: c.signatureDate }),
       ...(c.familyHsa === undefined ? {} : { familyHsa: c.familyHsa }),
     }));
   }

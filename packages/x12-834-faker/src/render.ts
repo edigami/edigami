@@ -246,6 +246,12 @@ function renderCoverage(coverage: Coverage): Segment[] {
       elements: ['349', 'D8', formatCcyymmdd(coverage.end)],
     });
   }
+  if (coverage.signatureDate !== undefined) {
+    out.push({
+      id: 'DTP',
+      elements: ['300', 'D8', formatCcyymmdd(coverage.signatureDate)],
+    });
+  }
   if (coverage.familyHsa !== undefined) {
     // Fixed length (HCA-4.12 #208–210): positions 1–5 blank, 6 the flag.
     out.push({

@@ -111,6 +111,13 @@ Loop 2200 and INS04 `21` (disability) are sent only on a member marked disabled 
 - Source: HCA-4.12 #76, #181, #185 (inferred)
 - Senders: `hcaPebb`
 
+## `signature-date-for-kaiser-and-medicare`
+
+The signature date (`DTP*300`) goes only to the carriers the guide names: Kaiser WA and Kaiser NW here (Medicare Advantage and Regence have no profile yet).
+
+- Source: HCA-4.12 #202
+- Senders: `hcaPebb`
+
 ## `cobra-eligibility-type`
 
 A member sent for INS04 `09` (COBRA) has a REF*1L whose first byte, the eligibility type, is `C`; HCA leaves INS07 unused (HCA-4.12 #74).

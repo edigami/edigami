@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "add-subscriber-signature-date",
+    "description": "One employee enrolls with Kaiser WA, which gets the date the enrollment was signed (DTP*300), in a changes-only file.",
+    "tags": [
+      "addition",
+      "subscriber",
+      "signature-date",
+      "changes-only"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "hcaPebb",
+    "receiver": "kpWa",
+    "overrides": {}
+  },
+  "model": {
+    "asOf": {
+      "year": 2026,
+      "month": 12,
+      "day": 12
+    },
+    "time": "1100",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-HCA",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-KPWA",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-HCA",
+      "groupReceiverCode": "EDIGAMI-KPWA"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-0017",
+      "action": "2"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-HCA"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-KPWA"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "021",
+        "maintenanceReason": "28",
+        "benefitStatus": "A",
+        "employmentStatus": "AC",
+        "subscriberId": "922144398",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTPINE-CEDAR",
+          "first": "TESTGOLF"
+        },
+        "ssn": "922144398",
+        "address": {
+          "lines": [
+            "1473 TESTPOPLAR PL"
+          ],
+          "city": "WENATCHEE",
+          "state": "WA",
+          "zip": "98801"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1978,
+            "month": 7,
+            "day": 19
+          },
+          "gender": "M"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "021",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-KPWA-CLASSIC",
+            "coverageLevel": "EMP",
+            "start": {
+              "year": 2027,
+              "month": 1,
+              "day": 1
+            },
+            "signatureDate": {
+              "year": 2026,
+              "month": 11,
+              "day": 20
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

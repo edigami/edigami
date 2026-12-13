@@ -192,6 +192,14 @@ export interface Coverage {
   /** DTP*349: the last day of coverage. */
   readonly end?: PlainDate;
   /**
+   * DTP*300, after DTP*348 and DTP*349: the signature date (HCA-4.12 #202).
+   * On HD01 `001`, `021` or `030` it is the date the signature takes effect;
+   * on `024`, the date it ends. HCA sends it only to Kaiser WA and NW (and to
+   * Medicare Advantage and Regence, which have no profile yet; rule
+   * `signature-date-for-kaiser-and-medicare`). Default: left out.
+   */
+  readonly signatureDate?: PlainDate;
+  /**
    * REF*17, after the DTPs: whether the subscriber's family is enrolled in an
    * HSA/CDHP health plan, rendered as five blanks and then `Y` or `N`
    * (HCA-4.12 #207–210). Situational: HCA sends it on a subscriber's dental

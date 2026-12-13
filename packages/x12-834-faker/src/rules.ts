@@ -10,6 +10,8 @@
 // rules at the end of `rules`.
 import { addDays, compare, formatCcyymmdd } from './dates.ts';
 import type { Address, Enrollment834 } from './model.ts';
+import { kpNw } from './profiles/kp-nw.ts';
+import { kpWa } from './profiles/kp-wa.ts';
 
 /** What a rule says about itself. */
 export interface RuleMeta {
@@ -541,6 +543,29 @@ export const rules: readonly Rule[] = [
               `${at} is permanent (DSB01 '3'), but ends ${formatCcyymmdd(d.end)} (DTP*361)`,
             );
           }
+        });
+      });
+      return problems;
+    },
+  ),
+  rule(
+    'signature-date-for-kaiser-and-medicare',
+    {
+      source: 'HCA-4.12 #202',
+      description:
+        'The signature date (`DTP*300`) goes only to the carriers the guide names: Kaiser WA and Kaiser NW here (Medicare Advantage and Regence have no profile yet).',
+      senders: ['hcaPebb'],
+    },
+    (model) => {
+      const payers = [kpWa, kpNw].map((r) => r.values.payerId?.value);
+      if (payers.includes(model.payer.id)) return [];
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        m.coverages.forEach((c, j) => {
+          if (c.signatureDate === undefined) return;
+          problems.push(
+            `member[${i}].coverage[${j}] has DTP*300, but the payer is '${model.payer.id}', not Kaiser WA or NW`,
+          );
         });
       });
       return problems;

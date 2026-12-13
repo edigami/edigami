@@ -135,6 +135,10 @@ Coverage a former employee keeps paying for after leaving the job. HCA doesn't u
 
 One plan for one member: loop 2300. HD03 is the line of business, HD04 the plan, HD05 the coverage level. `DTP*348` is the start date and `DTP*349` the end date. On a subscriber's dental coverage, HCA can add `REF*17`: whether the family is in an HSA/CDHP health plan, set by the scenario (`familyHsa`).
 
+### Signature date
+
+`DTP*300` in loop 2300: when the member signed the enrollment, or, on a termination (HD01 `024`), when the signature ends. HCA sends it only to Medicare Advantage, Kaiser WA, Kaiser NW and Regence (HCA-4.12 #202).
+
 ### Line of business
 
 HD03: `HLT` health, `DEN` dental, `VIS` vision. Each receiver profile declares the lines it offers.

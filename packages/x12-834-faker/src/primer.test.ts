@@ -13,6 +13,7 @@ import {
   segmentsOf,
   table,
 } from './primer.ts';
+import { addSubscriberSignatureDate } from './scenarios/add-subscriber-signature-date.ts';
 import { changeDependentDisability } from './scenarios/change-dependent-disability.ts';
 import { changeSubscriberCobra } from './scenarios/change-subscriber-cobra.ts';
 import { scenarios } from './scenarios/index.ts';
@@ -195,6 +196,12 @@ describe('annotate', () => {
     const ins = rows.find((r) => r.name === 'INS');
     expect(ins?.meaning).toContain('for the reason COBRA (INS04 `09`)');
     expect(rows.find((r) => r.name === 'REF*1L')).toBeDefined();
+  });
+
+  it('reads DTP*300 as the signature date', () => {
+    const rows = annotate(scenarioFixture(addSubscriberSignatureDate).content);
+    const dtp = rows.find((r) => r.name === 'DTP*300');
+    expect(dtp?.meaning).toContain('Signed on');
   });
 
   it('refuses a code it has no words for', () => {

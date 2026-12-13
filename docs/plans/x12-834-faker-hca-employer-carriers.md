@@ -19,13 +19,13 @@ Written 2026-12-10. Turns milestone 2 of [RFC 00002](../rfc/00002-x12-834-faker.
 - loop 2200 disability (DSB, DTP\*360/361) and INS10
 - INS06 Medicare plan code, REF\*F6 health insurance claim number, loop 2700 Medicare Part D
 - INS12 death date
-- member dates DTP\*286/338/356/357, DTP\*300 signature date
+- member dates DTP\*286 retirement and DTP\*338 Medicare Part A/B, DTP\*300 signature date
 - REF\*17 HSA/CDHP flag
 - INS02 `10` foster child and `53` domestic partner
 - eligibility types in REF\*1L, such as `C` COBRA and `R` retiree
 - maintenance reasons `01` divorce, `02` birth, `03` death, `04` retire, `07` terminate, `09` COBRA, `21` disable, `22` plan change
 
-**Out of scope:** RFC 00001 catalog rows that the HCA guide doesn't define: BGN08 `RX`, BGN01 `15`, RD8 dates (HCA uses only D8), loops 2100D–H, 2310 and 2320, and reinstate (`025`). Item 14 of the [closing plan](making-plans-for-rfc-00001-and-00002.md) names the sender profile expected to bring each one.
+**Out of scope:** RFC 00001 catalog rows that the HCA guide doesn't define: BGN08 `RX`, BGN01 `15`, RD8 dates (HCA uses only D8), loops 2100D–H, 2310 and 2320, reinstate (`025`), and member dates DTP\*356/357 (HCA-4.12 #110 lists them but notes they are commented out, so HCA doesn't send them). Item 14 of the [closing plan](making-plans-for-rfc-00001-and-00002.md) names the sender profile expected to bring each one.
 
 **Receivers:** the rest of RFC 00002's list (`kpWa`, `kpNw`, `premera`, `willamette`, `davisVision`, `metLifeVision`), plus two the guide names that the list didn't: `udp` (Uniform Dental Plan, HD04 `1`) and `uhcMedicare` (UnitedHealthcare Medicare Advantage, HD04 `MB` and `MC`). Regence stays out: the guide names it for REF\*38 but gives it no plan code.
 
@@ -53,11 +53,11 @@ Written 2026-12-10. Turns milestone 2 of [RFC 00002](../rfc/00002-x12-834-faker.
 - [ ] **11. Death.** Reason `03` and INS12 death date.
 - [ ] **12. Disability.** Reason `21`, INS10, loop 2200 with DSB and DTP\*360/361.
 - [ ] **13. COBRA.** Reason `09` and eligibility type `C` in REF\*1L.
-- [ ] **14. Member-level dates.** DTP\*286, 338, 356, 357 in loop 2000 and DTP\*300 in loop 2300, where the guide calls for them.
+- [ ] **14. Signature date.** DTP\*300 in loop 2300, for Kaiser WA and NW (HCA-4.12 #202). The loop 2000 dates DTP\*286 and 338 belong to retirees and move to step 15; DTP\*356/357 are out of scope.
 
 ### C. Medicare retirees
 
-- [ ] **15. Retirees.** Eligibility type `R`, reason `04`, INS06 Medicare plan code, REF\*F6.
+- [ ] **15. Retirees.** Eligibility type `R`, reason `04`, INS06 Medicare plan code, REF\*F6, and the loop 2000 dates DTP\*286 retirement and DTP\*338 Medicare Part A/B (HCA-4.12 #110).
 - [ ] **16. `premera` receiver.** Medicare Supplement Plans F and G (HD04 `F`, `G`), Medicare-eligible retirees only.
 - [ ] **17. `uhcMedicare` receiver.** UnitedHealthcare Medicare Advantage (HD04 `MB`, `MC`).
 - [ ] **18. Medicare Part D.** Loop 2700 with the Part D indicator and date (HCA-4.12 #212–239).

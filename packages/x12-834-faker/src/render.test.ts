@@ -234,6 +234,26 @@ describe('render834Body', () => {
     }
   });
 
+  it('writes DTP*300 after the coverage dates and before REF*17', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        coverages: subscriber.coverages.map((c) => ({
+          ...c,
+          end: plainDate(2027, 12, 31),
+          signatureDate: plainDate(2026, 11, 20),
+          familyHsa: true,
+        })),
+      }),
+    );
+    expect(lines.slice(-4)).toEqual([
+      'DTP*348*D8*20270101',
+      'DTP*349*D8*20271231',
+      'DTP*300*D8*20261120',
+      'REF*17*     Y',
+    ]);
+  });
+
   it('writes members and coverages in model order', () => {
     const dental = {
       ...(subscriber.coverages[0] as Member['coverages'][number]),

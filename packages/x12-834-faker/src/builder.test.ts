@@ -21,6 +21,7 @@ import { ump } from './profiles/ump.ts';
 import { willamette } from './profiles/willamette.ts';
 import { addSubscriberAloneModel } from './sample-model.ts';
 import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
+import { addSubscriberSignatureDate } from './scenarios/add-subscriber-signature-date.ts';
 import { changeDependentDisability } from './scenarios/change-dependent-disability.ts';
 import { changeSubscriberCobra } from './scenarios/change-subscriber-cobra.ts';
 import { terminateSpouseDeath } from './scenarios/terminate-spouse-death.ts';
@@ -488,6 +489,11 @@ describe('addDependent', () => {
     expect(dep?.disabilities).toStrictEqual([
       { type: '3', start: plainDate(2018, 3, 1) },
     ]);
+  });
+
+  it('carries a given signature date on the coverage', () => {
+    const [m] = addSubscriberSignatureDate.build().members;
+    expect(m?.coverages[0]?.signatureDate).toEqual(plainDate(2026, 11, 20));
   });
 
   it('carries a given REF*1L, with reason 09 and the gender it ends in', () => {

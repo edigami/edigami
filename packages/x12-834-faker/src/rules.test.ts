@@ -3,6 +3,8 @@ import { Transaction834Builder } from './builder.ts';
 import { plainDate } from './dates.ts';
 import type { Coverage, Disability, Enrollment834, Member } from './model.ts';
 import { hcaPebb } from './profiles/hca-pebb.ts';
+import { kpNw } from './profiles/kp-nw.ts';
+import { kpWa } from './profiles/kp-wa.ts';
 import type { SenderProfile } from './profiles/profile.ts';
 import { ump } from './profiles/ump.ts';
 import { rulesReference } from './reference.ts';
@@ -1054,6 +1056,64 @@ describe('cobra-eligibility-type', () => {
         .build(),
     ).toThrow(
       "rule 'cobra-eligibility-type' (HCA-4.12 #71, #87 (inferred)) failed: member[0] has INS04 '09' (COBRA), but REF*1L begins 'E', not 'C'",
+    );
+  });
+});
+
+describe('signature-date-for-kaiser-and-medicare', () => {
+  const r = byId('signature-date-for-kaiser-and-medicare');
+  const signed = { signatureDate: plainDate(2026, 11, 20) };
+  const toPayer = (model: Enrollment834, id: string): Enrollment834 => ({
+    ...model,
+    payer: { ...model.payer, id },
+  });
+
+  it('applies to hcaPebb only', () => {
+    expect(r.senders).toEqual(['hcaPebb']);
+  });
+
+  it('passes DTP*300 to Kaiser WA and NW, and any payer without it', () => {
+    for (const k of [kpWa, kpNw]) {
+      expect(
+        r.check(toPayer(withMember({}, signed), k.values.payerId?.value ?? '')),
+      ).toEqual([]);
+    }
+    expect(r.check(withMember({}))).toEqual([]);
+  });
+
+  it('flags DTP*300 to another payer', () => {
+    const model = withMember({}, signed);
+    expect(r.check(model)).toEqual([
+      `member[0].coverage[0] has DTP*300, but the payer is '${model.payer.id}', not Kaiser WA or NW`,
+    ]);
+  });
+
+  it('fails a build that sends DTP*300 to ump', () => {
+    expect(() =>
+      new Transaction834Builder({ sender: hcaPebb, receiver: ump }, { seed: 1 })
+        .file({
+          asOf: plainDate(2026, 12, 12),
+          time: '1100',
+          reference: 'EDIGAMI-0001',
+          action: '2',
+        })
+        .addSubscriber(
+          {
+            maintenanceType: '021',
+            maintenanceReason: '28',
+            benefitStatus: 'A',
+          },
+          (m) =>
+            m.addCoverage({
+              maintenanceType: '021',
+              coverageLevel: 'EMP',
+              start: plainDate(2027, 1, 1),
+              ...signed,
+            }),
+        )
+        .build(),
+    ).toThrow(
+      /rule 'signature-date-for-kaiser-and-medicare' \(HCA-4\.12 #202\) failed: member\[0\]\.coverage\[0\] has DTP\*300, but the payer is '[^']+', not Kaiser WA or NW/,
     );
   });
 });

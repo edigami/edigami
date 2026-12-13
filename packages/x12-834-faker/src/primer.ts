@@ -105,6 +105,7 @@ const disabilityTypes: Codes = { '1': 'short-term', '3': 'permanent' };
 const dates: Codes = {
   '348': 'Coverage starts',
   '349': 'Coverage ends',
+  '300': 'Signed on',
   '360': 'Disability begins',
   '361': 'Disability ends',
 };
