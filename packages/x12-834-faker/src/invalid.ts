@@ -20,6 +20,9 @@ export const expectedErrorSchemaVersion = 1;
  * - `interchange-control-number-mismatch`: IEA02 isn't the ISA13.
  * - `group-control-number-mismatch`: GE02 isn't the group's GS06.
  * - `transaction-control-number-mismatch`: SE02 isn't the set's ST02.
+ * - `unknown-segment`: a segment the guide doesn't define. `segment` and
+ *   `actual` are its ID; `expected` is the ID the valid file has there.
+ * - `invalid-code`: an element's value isn't in its code list.
  * - `truncated`: the file ends before its IEA does. `expected` and `actual`
  *   are the file's length in bytes before and after the cut.
  */
@@ -30,6 +33,8 @@ export type ErrorKind =
   | 'interchange-control-number-mismatch'
   | 'group-control-number-mismatch'
   | 'transaction-control-number-mismatch'
+  | 'unknown-segment'
+  | 'invalid-code'
   | 'truncated';
 
 /** The error itself: what a parser should report. Every value is JSON-safe. */

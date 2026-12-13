@@ -8,7 +8,9 @@ The builder never makes a broken file. A [mutation](../concepts/glossary.md#muta
 
 An invalid envelope fixture breaks one of the valid files in [`fixtures/x12/envelope/`](../../../fixtures/x12/envelope/SOURCES.md), named by its case id in `envelope-fixtures.ts`. Break one thing only, so the file fails for one reason.
 
-The error must be a kind pyx12 can report. The kinds are the `ErrorKind` type in `invalid.ts`: `se-count-mismatch`, `ge-count-mismatch`, `iea-count-mismatch`, `interchange-control-number-mismatch`, `group-control-number-mismatch`, `transaction-control-number-mismatch` and `truncated`.
+An error only the 834 guide can tell, such as a segment it doesn't define or a code outside an element's list, goes in [`fixtures/x12/834/005010X220A1/invalid/`](../../../fixtures/x12/834/005010X220A1/SOURCES.md) instead. Add it to `guideInvalidCases` in `invalid-834-fixtures.ts`, with `base` set to a registered scenario's id; the rest of this guide works the same. An inserted segment changes the set's segment count, so bump SE01 too, as `unknownSegment()` there does, or the file fails for two reasons.
+
+The error must be a kind pyx12 can report. The kinds are the `ErrorKind` type in `invalid.ts`: `se-count-mismatch`, `ge-count-mismatch`, `iea-count-mismatch`, `interchange-control-number-mismatch`, `group-control-number-mismatch`, `transaction-control-number-mismatch`, `truncated`, `unknown-segment` and `invalid-code`.
 
 ## 2. Write the case
 

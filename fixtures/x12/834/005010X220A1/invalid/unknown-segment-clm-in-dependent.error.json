@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "unknown-segment-clm-in-dependent",
+    "description": "A CLM segment, which the 837 defines but the 834 guide doesn’t, follows the spouse’s DMG in loop 2100A.",
+    "tags": [
+      "unknown-segment",
+      "dependent"
+    ]
+  },
+  "error": {
+    "kind": "unknown-segment",
+    "segment": "CLM",
+    "expected": "HD",
+    "actual": "CLM"
+  }
+}

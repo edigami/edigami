@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "unknown-segment-in-member",
+    "description": "A ZZZ segment, which isn’t an X12 segment at all, follows the subscriber’s DMG in loop 2100A.",
+    "tags": [
+      "unknown-segment",
+      "subscriber"
+    ]
+  },
+  "error": {
+    "kind": "unknown-segment",
+    "segment": "ZZZ",
+    "expected": "HD",
+    "actual": "ZZZ"
+  }
+}

@@ -46,7 +46,7 @@ A failing run prints the files that failed; their names give the scenario and se
 
 ## Reasons for invalid files
 
-For an invalid file, pyx12 must report exactly one error, and it must be the one the `.error.json` records. The `REASONS` table in `check.py` maps each `kind` to where pyx12 reports it (interchange, group, transaction, segment or element), its pyx12 error code and a pattern for its message, with the expected and actual values filled in:
+For an invalid file, pyx12 must report exactly one error, and it must be the one the `.error.json` records. The `REASONS` table in `check.py` maps each `kind` to where pyx12 reports it (interchange, group, transaction, segment or element), its pyx12 error code and a pattern for its message, with the expected and actual values, and the element, filled in. A segment's `SEG_8_has_data_element_errors` isn't counted when the segment has an element error: it only sums up the element errors under it, as IK3 code 8 does for the IK4s in a 999.
 
 | `kind`                                | Level       | Code                              | pyx12 message                                                     |
 | ------------------------------------- | ----------- | --------------------------------- | ----------------------------------------------------------------- |
@@ -57,6 +57,8 @@ For an invalid file, pyx12 must report exactly one error, and it must be the one
 | `group-control-number-mismatch`       | group       | `4`                               | `GE id=<actual> does not match GS id=<expected>`                  |
 | `transaction-control-number-mismatch` | transaction | `3`                               | `SE id=<actual> does not match ST id=<expected>`                  |
 | `truncated`                           | interchange | `ISA_023_premature_eof`           | `Mandatory segment "Interchange Control Trailer" (IEA=…) missing` |
+| `unknown-segment`                     | segment     | `SEG_1_segment_not_found`         | `Segment <actual>… not found. Started at …`                       |
+| `invalid-code`                        | element     | `ELE_7_invalid_code`              | `(<actual>) is not a valid code for … (<element>)`                |
 
 A file whose sidecar is missing, or whose `kind` isn't in the table, fails. When the faker gets a new `ErrorKind`, add its row here and in `REASONS`.
 

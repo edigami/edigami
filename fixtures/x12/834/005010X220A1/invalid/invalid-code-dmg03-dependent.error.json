@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "invalid-code-dmg03-dependent",
+    "description": "The first child’s DMG03, the gender code, is X, which isn’t in its code list.",
+    "tags": [
+      "invalid-code",
+      "dependent"
+    ]
+  },
+  "error": {
+    "kind": "invalid-code",
+    "segment": "DMG",
+    "element": "DMG03",
+    "expected": "F",
+    "actual": "X"
+  }
+}

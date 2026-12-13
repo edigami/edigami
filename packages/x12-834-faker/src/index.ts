@@ -77,6 +77,12 @@ export {
   type InvalidCase,
   invalidFixtures,
 } from './invalid.ts';
+export {
+  type GuideInvalidCase,
+  guideInvalidBase,
+  guideInvalidCases,
+  guideInvalidFixtures,
+} from './invalid-834-fixtures.ts';
 export type {
   Address,
   Coverage,

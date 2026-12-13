@@ -171,7 +171,9 @@ describe('invalid envelope fixtures', () => {
   // RFC 00002, section 15: wrong SE01 and mismatched control numbers; the
   // HCA employer carriers plan, steps 20–22: wrong GE01 and IEA01,
   // mismatched ISA13/IEA02 and ST02/SE02, and a file cut off.
-  it('covers every kind', () => {
+  // The guide's own errors (unknown segment, invalid code) are in
+  // invalid-834-fixtures.ts.
+  it('covers every envelope kind', () => {
     const kinds = envelopeInvalidCases.map(
       (c) => envelopeBreaksOf(c).error.kind,
     );

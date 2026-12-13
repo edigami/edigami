@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "invalid-code-hd03-second-coverage",
+    "description": "The subscriber’s second HD03, the insurance line, is XYZ, which isn’t in its code list.",
+    "tags": [
+      "invalid-code",
+      "coverage",
+      "several-coverages"
+    ]
+  },
+  "error": {
+    "kind": "invalid-code",
+    "segment": "HD",
+    "element": "HD03",
+    "expected": "HLT",
+    "actual": "XYZ"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "invalid-code-bgn08",
+    "description": "BGN08, the action code, is 9, which isn’t in its code list, in a full file.",
+    "tags": [
+      "invalid-code",
+      "header",
+      "audit"
+    ]
+  },
+  "error": {
+    "kind": "invalid-code",
+    "segment": "BGN",
+    "element": "BGN08",
+    "expected": "4",
+    "actual": "9"
+  }
+}

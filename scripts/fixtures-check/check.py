@@ -82,6 +82,20 @@ REASONS: dict[str, Reason] = {
         "3",
         r"SE id={actual} does not match ST id={expected}",
     ),
+    # IK3 code 1: unrecognized segment ID. pyx12 says where in the guide it
+    # started looking for it.
+    "unknown-segment": Reason(
+        "segment",
+        "SEG_1_segment_not_found",
+        r"Segment {actual}\S* not found\.\s+Started at \S+",
+    ),
+    # IK4 code 7: invalid code value. pyx12 names the element; its IK3 code 8
+    # roll-up is left out (errors_in).
+    "invalid-code": Reason(
+        "element",
+        "ELE_7_invalid_code",
+        r"\({actual}\) is not a valid code for .+ \({element}\)",
+    ),
     # TA1 code 023: premature end of file. The cut stays inside the IEA, so
     # this is the only error; the message names ISA13, not the lengths.
     "truncated": Reason(
@@ -90,6 +104,10 @@ REASONS: dict[str, Reason] = {
         r'Mandatory segment "Interchange Control Trailer" \(IEA=\S+\) missing',
     ),
 }
+
+
+# pyx12's segment error that only says the segment has element errors.
+ROLL_UP = "SEG_8_has_data_element_errors"
 
 
 class Collect(logging.Handler):
@@ -150,12 +168,18 @@ def validate(
 
 
 def errors_in(report: dict[str, Any]) -> list[tuple[str, str, str]]:
-    """Flattens pyx12's JSON error report."""
+    """Flattens pyx12's JSON error report.
+
+    A segment's SEG_8 ("Segment has data element errors") only sums up the
+    element errors under it, as IK3 code 8 does for the IK4s in a 999, so it
+    is left out when the segment has an element error.
+    """
     found: list[tuple[str, str, str]] = []
 
-    def add(level: str, node: dict[str, Any]) -> None:
+    def add(level: str, node: dict[str, Any], skip: str | None = None) -> None:
         for e in node.get("errors", []):
-            found.append((level, str(e["err_cde"]), str(e["err_str"])))
+            if str(e["err_cde"]) != skip:
+                found.append((level, str(e["err_cde"]), str(e["err_str"])))
 
     for isa in report.get("interchanges", []):
         add("interchange", isa)
@@ -164,7 +188,8 @@ def errors_in(report: dict[str, Any]) -> list[tuple[str, str, str]]:
             for st in gs.get("transactions", []):
                 add("transaction", st)
                 for seg in st.get("segments", []):
-                    add("segment", seg)
+                    rolled_up = any(e.get("errors") for e in seg.get("elements", []))
+                    add("segment", seg, ROLL_UP if rolled_up else None)
                     for ele in seg.get("elements", []):
                         add("element", ele)
     return found
@@ -182,6 +207,7 @@ def wrong_reason(path: Path, errors: list[tuple[str, str, str]]) -> str | None:
     message = reason.message.format(
         expected=re.escape(str(error["expected"])),
         actual=re.escape(str(error["actual"])),
+        element=re.escape(str(error.get("element", ""))),
     )
     wanted = f"{reason.level} error {reason.code} matching /{message}/"
     if len(errors) != 1:
