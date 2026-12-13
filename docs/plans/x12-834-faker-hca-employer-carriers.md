@@ -69,7 +69,7 @@ Written 2026-12-10. Turns milestone 2 of [RFC 00002](../rfc/00002-x12-834-faker.
 - [x] **20. Count mismatches.** GE01 and IEA01 off by one.
 - [x] **21. Control-number mismatches.** ISA13/IEA02 and ST02/SE02.
 - [x] **22. Truncated file.** The last N bytes cut off.
-- [ ] **23. Unknown segment and invalid code.** A segment the guide doesn't define; a code value outside its list.
+- [x] **23. Unknown segment and invalid code.** A segment the guide doesn't define; a code value outside its list.
 - [ ] **24. UTF-8 BOM.** First check whether pyx12 rejects a BOM. If it does, add the invalid fixture. If it doesn't, propose whether a BOM is valid layout, as CRLF is (RFC 00001), before writing anything.
 
 ## Checks for every step
