@@ -140,6 +140,7 @@ describe('combinations', () => {
       { receiver: 'deltaCare', outcome: 'carrier-constant' },
       { receiver: 'eyeMed', outcome: 'same' },
       { receiver: 'udp', outcome: 'carrier-constant' },
+      { receiver: 'willamette', outcome: 'same' },
     ]);
   });
 
@@ -163,6 +164,7 @@ describe('combinations', () => {
       { receiver: 'deltaCare', outcome: 'same' },
       { receiver: 'eyeMed', outcome: 'same' },
       { receiver: 'udp', outcome: 'same' },
+      { receiver: 'willamette', outcome: 'same' },
     ]);
   });
 
@@ -193,6 +195,7 @@ describe('combinations', () => {
       { receiver: 'deltaCare', outcome: 'refused' },
       { receiver: 'eyeMed', outcome: 'refused' },
       { receiver: 'udp', outcome: 'refused' },
+      { receiver: 'willamette', outcome: 'refused' },
     ]);
   });
 
@@ -284,6 +287,7 @@ describe('the registry', () => {
       { receiver: 'deltaCare', outcome: 'carrier-constant' },
       { receiver: 'eyeMed', outcome: 'same' },
       { receiver: 'udp', outcome: 'carrier-constant' },
+      { receiver: 'willamette', outcome: 'same' },
     ]);
   });
 });

@@ -6,6 +6,7 @@ import { eyeMed } from './eye-med.ts';
 import type { ReceiverProfile } from './profile.ts';
 import { udp } from './udp.ts';
 import { ump } from './ump.ts';
+import { willamette } from './willamette.ts';
 
 /** Every receiver profile, the thin slice's one carrier per line first. */
 export const receivers: readonly ReceiverProfile[] = [
@@ -13,4 +14,5 @@ export const receivers: readonly ReceiverProfile[] = [
   deltaCare,
   eyeMed,
   udp,
+  willamette,
 ];

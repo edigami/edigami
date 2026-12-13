@@ -121,6 +121,7 @@ export {
 } from './profiles/profile.ts';
 export { udp } from './profiles/udp.ts';
 export { ump } from './profiles/ump.ts';
+export { willamette } from './profiles/willamette.ts';
 export { referenceDocs, rulesReference } from './reference.ts';
 export {
   type EnvelopeParties,

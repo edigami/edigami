@@ -14,6 +14,7 @@ import { hcaPebb } from './profiles/hca-pebb.ts';
 import type { ReceiverProfile, SenderProfile } from './profiles/profile.ts';
 import { udp } from './profiles/udp.ts';
 import { ump } from './profiles/ump.ts';
+import { willamette } from './profiles/willamette.ts';
 import { addSubscriberAloneModel } from './sample-model.ts';
 import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
 
@@ -213,6 +214,7 @@ describe('Transaction834Builder', () => {
     [deltaCare, 'DEN', 'EDIGAMI-DELTACARE'],
     [eyeMed, 'VIS', 'EDIGAMI-EYEMED'],
     [udp, 'DEN', 'EDIGAMI-UDP'],
+    [willamette, 'DEN', 'EDIGAMI-WILLAMETTE'],
   ] as const)(
     'takes the line and plan from %s when the coverage leaves them out',
     (receiver, line, plan) => {

@@ -8,14 +8,14 @@ Every builder stacks four layers. When two layers set the same value, the higher
 
 ```text
 scenario override   values a scenario pins, such as employmentStatus: 'FT'
-receiver            one carrier: ump, deltaCare, eyeMed, udp
+receiver            one carrier: ump, deltaCare, eyeMed, udp, willamette
 sender              one sender's companion guide: hcaPebb
 base                TR3 structure and edigami's placeholders
 ```
 
 - **Base** (`profiles/base.ts`) sets every value, so a resolved profile is never missing one. It holds nothing specific to a sender: placeholder IDs such as `EDIGAMI-SENDER`, and code values from the TR3.
 - **Sender** (`profiles/hca-pebb.ts`) holds one sender's rules from its [companion guide](glossary.md#companion-guide). The guide is also the sender's Level 3 authority (see [correctness levels](correctness-levels.md)).
-- **Receiver** (`profiles/ump.ts`, `delta-care.ts`, `eye-med.ts`, `udp.ts`) holds one carrier's IDs, and declares the [lines of business](glossary.md#line-of-business) and plans it offers.
+- **Receiver** (`profiles/ump.ts`, `delta-care.ts`, `eye-med.ts`, `udp.ts`, `willamette.ts`) holds one carrier's IDs, and declares the [lines of business](glossary.md#line-of-business) and plans it offers.
 - **Override** is a plain value a scenario passes as `profiles.overrides`. It needs no citation: the scenario's comment says why.
 
 Profiles are always passed explicitly. There is no default sender or receiver, so a scenario can't quietly pick up the wrong one.

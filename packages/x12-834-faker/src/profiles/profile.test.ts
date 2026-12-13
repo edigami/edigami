@@ -14,6 +14,7 @@ import {
 } from './profile.ts';
 import { udp } from './udp.ts';
 import { ump } from './ump.ts';
+import { willamette } from './willamette.ts';
 
 // Test-only layers, so each precedence level is checked on its own.
 const sender: SenderProfile<'testSender'> = {
@@ -173,11 +174,12 @@ describe('hcaPebb with ump', () => {
 
 describe('the hcaPebb carriers', () => {
   it('registers the thin slice carriers first, then the later ones', () => {
-    expect(receivers).toStrictEqual([ump, deltaCare, eyeMed, udp]);
+    expect(receivers).toStrictEqual([ump, deltaCare, eyeMed, udp, willamette]);
     expect(receivers.map((r) => r.lines.value)).toStrictEqual([
       ['HLT'],
       ['DEN'],
       ['VIS'],
+      ['DEN'],
       ['DEN'],
     ]);
   });
