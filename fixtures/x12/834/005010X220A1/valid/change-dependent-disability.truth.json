@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "change-dependent-disability",
+    "description": "An enrolled employee's child turns 26 and stays covered because of a permanent disability, in a changes-only file.",
+    "tags": [
+      "change",
+      "dependents",
+      "disability",
+      "changes-only"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "hcaPebb",
+    "receiver": "ump",
+    "overrides": {}
+  },
+  "model": {
+    "asOf": {
+      "year": 2026,
+      "month": 12,
+      "day": 11
+    },
+    "time": "1030",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-HCA",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-UMP",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-HCA",
+      "groupReceiverCode": "EDIGAMI-UMP"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-0015",
+      "action": "2"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-HCA"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-UMP"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "001",
+        "maintenanceReason": "XN",
+        "benefitStatus": "A",
+        "employmentStatus": "AC",
+        "subscriberId": "922144398",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTPINE-CEDAR",
+          "first": "TESTGOLF"
+        },
+        "ssn": "922144398",
+        "address": {
+          "lines": [
+            "1473 TESTPOPLAR PL"
+          ],
+          "city": "WENATCHEE",
+          "state": "WA",
+          "zip": "98801"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1972,
+            "month": 5,
+            "day": 14
+          },
+          "gender": "M"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "001",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-UMP-CLASSIC",
+            "coverageLevel": "ECH",
+            "start": {
+              "year": 2026,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      },
+      {
+        "subscriber": false,
+        "relationship": "19",
+        "maintenanceType": "001",
+        "maintenanceReason": "21",
+        "benefitStatus": "A",
+        "disabled": true,
+        "subscriberId": "922144398",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTPINE-CEDAR",
+          "first": "TESTFOXTROT",
+          "middle": "P"
+        },
+        "ssn": "913278607",
+        "address": {
+          "lines": [
+            "1473 TESTPOPLAR PL"
+          ],
+          "city": "WENATCHEE",
+          "state": "WA",
+          "zip": "98801"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 2000,
+            "month": 12,
+            "day": 20
+          },
+          "gender": "M"
+        },
+        "disabilities": [
+          {
+            "type": "3",
+            "start": {
+              "year": 2018,
+              "month": 3,
+              "day": 1
+            }
+          }
+        ],
+        "coverages": [
+          {
+            "maintenanceType": "001",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-UMP-CLASSIC",
+            "coverageLevel": "ECH",
+            "start": {
+              "year": 2026,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

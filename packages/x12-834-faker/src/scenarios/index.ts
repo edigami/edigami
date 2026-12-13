@@ -8,6 +8,7 @@ import { addSubscriberAloneUdp } from './add-subscriber-alone-udp.ts';
 import { addSubscriberWithDependents } from './add-subscriber-with-dependents.ts';
 import { addSubscriberWithPartnerAndFosterChild } from './add-subscriber-with-partner-and-foster-child.ts';
 import { cancelSubscriber } from './cancel-subscriber.ts';
+import { changeDependentDisability } from './change-dependent-disability.ts';
 import { changeSubscriberMailingAddress } from './change-subscriber-mailing-address.ts';
 import { changeSubscriberName } from './change-subscriber-name.ts';
 import { changeSubscriberPlan } from './change-subscriber-plan.ts';
@@ -34,4 +35,5 @@ export const scenarios: readonly Scenario[] = [
   addSubscriberWithPartnerAndFosterChild,
   terminateSpouseDivorce,
   terminateSpouseDeath,
+  changeDependentDisability,
 ];

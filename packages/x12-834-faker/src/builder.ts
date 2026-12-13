@@ -27,6 +27,7 @@ import type {
   Address,
   Coverage,
   Demographics,
+  Disability,
   Enrollment834,
   Header,
   IncorrectMember,
@@ -84,6 +85,8 @@ export interface SubscriberInput
   > {
   /** INS08. Default: the profiles' `employmentStatus`. */
   readonly employmentStatus?: string;
+  /** INS10: whether the subscriber is disabled. Default: left out. */
+  readonly disabled?: boolean;
   /** INS12, with INS11 `D8`: the date the subscriber died. Default: none. */
   readonly deathDate?: PlainDate;
   /** REF*0F. Default: the SSN, or a generated one if `ssn` is `null`. */
@@ -105,6 +108,8 @@ export interface SubscriberInput
    * (HCA-4.12 #167–178). Default: none.
    */
   readonly mailingAddress?: Address;
+  /** Loop 2200, one each (HCA-4.12 #180–187). Default: none. */
+  readonly disabilities?: readonly Disability[];
 }
 
 /** INS02 for a dependent (HCA-4.12 #69). */
@@ -131,6 +136,8 @@ export interface DependentInput
   > {
   /** INS02: `01` spouse, `19` child, `10` foster child, `53` partner. */
   readonly relationship: DependentRelationship;
+  /** INS10: whether the dependent is disabled. Default: left out. */
+  readonly disabled?: boolean;
   /** INS12, with INS11 `D8`: the date the dependent died. Default: none. */
   readonly deathDate?: PlainDate;
   /** REF*1L. Default: the subscriber's. */
@@ -157,6 +164,8 @@ export interface DependentInput
    * (HCA-4.12 #167–178). Default: the subscriber's; `null` leaves it out.
    */
   readonly mailingAddress?: Address | null;
+  /** Loop 2200, one each (HCA-4.12 #180–187). Default: none. */
+  readonly disabilities?: readonly Disability[];
 }
 
 /**
@@ -463,6 +472,7 @@ function subscriber(
     maintenanceReason: input.maintenanceReason,
     benefitStatus: input.benefitStatus,
     employmentStatus: input.employmentStatus ?? v.employmentStatus,
+    ...(input.disabled === undefined ? {} : { disabled: input.disabled }),
     ...(input.deathDate === undefined ? {} : { deathDate: input.deathDate }),
     subscriberId:
       input.subscriberId ?? memberSsn ?? ssn(stream('subscriberId')),
@@ -487,6 +497,7 @@ function subscriber(
     ...(input.mailingAddress === undefined
       ? {}
       : { mailingAddress: copyAddress(input.mailingAddress) }),
+    ...copyDisabilities(input.disabilities),
     coverages,
   });
 }
@@ -518,6 +529,7 @@ function dependent(
     maintenanceType: input.maintenanceType,
     maintenanceReason: input.maintenanceReason,
     benefitStatus: input.benefitStatus,
+    ...(input.disabled === undefined ? {} : { disabled: input.disabled }),
     ...(input.deathDate === undefined ? {} : { deathDate: input.deathDate }),
     subscriberId: head.subscriberId,
     ...(head.groupNumber === undefined && input.groupNumber === undefined
@@ -550,8 +562,18 @@ function dependent(
       gender: dmg.gender ?? stream('dmg.gender').pick(GENDERS),
     },
     ...(mailing === undefined ? {} : { mailingAddress: copyAddress(mailing) }),
+    ...copyDisabilities(input.disabilities),
     coverages,
   });
+}
+
+/** Loop 2200 as given, copied so the model doesn't share the input's. */
+function copyDisabilities(
+  disabilities: readonly Disability[] | undefined,
+): Pick<Member, 'disabilities'> {
+  return disabilities === undefined
+    ? {}
+    : { disabilities: disabilities.map((d) => ({ ...d })) };
 }
 
 /** A copy of an address, so the model doesn't share the input's object. */
@@ -560,7 +582,7 @@ function copyAddress(a: Address): Address {
 }
 
 /**
- * Adds loop 2100B to a built member, placed before its 2100C and coverages
+ * Adds loop 2100B to a built member, placed before its 2100C, 2200 and coverages
  * so the model's keys follow file order. Fields the input leaves out are the
  * member's current ones; a left-out name gets a generated, different last
  * name.
@@ -571,7 +593,7 @@ function withIncorrect(
   member: Member,
 ): Member {
   if (input === undefined) return member;
-  const { mailingAddress, coverages, ...rest } = member;
+  const { mailingAddress, disabilities, coverages, ...rest } = member;
   const current = member.name;
   const given = input.name ?? {};
   const last =
@@ -601,6 +623,7 @@ function withIncorrect(
     ...rest,
     incorrect,
     ...(mailingAddress === undefined ? {} : { mailingAddress }),
+    ...(disabilities === undefined ? {} : { disabilities }),
     coverages,
   };
 }

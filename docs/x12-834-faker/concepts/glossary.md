@@ -64,6 +64,7 @@ A group of segments that repeats as a unit. The 834 loops the faker writes:
 | 2100A | `NM1*IL`      | the member's name, address and birth date                |
 | 2100B | `NM1*70`      | what the member was known as before a correction         |
 | 2100C | `NM1*31`      | where the member's mail goes, if not to the residence    |
+| 2200  | `DSB`         | one disability and its dates                             |
 | 2300  | `HD`          | one coverage and its dates                               |
 
 ### BGN
@@ -104,7 +105,7 @@ What happened to a member (INS03) or a coverage (HD01): `021` addition, `001` ch
 
 ### Maintenance reason
 
-Why it happened (INS04), for example `28` initial enrollment, `XN` notification only, `03` involuntary termination (HCA sends a death this way, with the date of death in INS12), `14` voluntary withdrawal and `01` divorce.
+Why it happened (INS04), for example `28` initial enrollment, `XN` notification only, `03` involuntary termination (HCA sends a death this way, with the date of death in INS12), `14` voluntary withdrawal, `01` divorce and `21` disability.
 
 ### Benefit status
 
@@ -113,6 +114,10 @@ INS05: `A` for active.
 ### Employment status
 
 INS08, for example `AC` (active) in `hcaPebb` files and `FT` (full-time) in the base profile.
+
+### Disability
+
+INS10 `Y` marks a disabled member, for example a child who stays covered past 26. Loop 2200 says what kind: `DSB01` is `1` short-term or `3` permanent, `DTP*360` the date it begins and `DTP*361` the date it ends. A permanent disability has no end date.
 
 ### Subscriber number
 

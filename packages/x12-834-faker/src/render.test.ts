@@ -73,6 +73,55 @@ describe('render834Body', () => {
     ]);
   });
 
+  it('writes INS10 after an empty INS09, with or without a death date', () => {
+    const ins = (more: Partial<Member>) =>
+      body(withMember({ ...subscriber, ...more })).filter((l) =>
+        l.startsWith('INS*'),
+      );
+    expect(ins({ disabled: true })).toEqual(['INS*Y*18*021*28*A***FT**Y']);
+    expect(ins({ disabled: false })).toEqual(['INS*Y*18*021*28*A***FT**N']);
+    expect(
+      ins({
+        maintenanceType: '024',
+        maintenanceReason: '03',
+        disabled: true,
+        deathDate: plainDate(2026, 12, 3),
+      }),
+    ).toEqual(['INS*Y*18*024*03*A***FT**Y*D8*20261203']);
+  });
+
+  it('writes loop 2200 after 2100C and before 2300', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        disabled: true,
+        mailingAddress: {
+          lines: ['PO BOX 1'],
+          city: 'OLYMPIA',
+          state: 'WA',
+          zip: '98501',
+        },
+        disabilities: [
+          {
+            type: '1',
+            start: plainDate(2026, 3, 1),
+            end: plainDate(2026, 9, 30),
+          },
+          { type: '3', start: plainDate(2026, 10, 1) },
+        ],
+      }),
+    );
+    const from = lines.indexOf('NM1*31*1');
+    expect(lines.slice(from + 3, from + 9)).toEqual([
+      'DSB*1',
+      'DTP*360*D8*20260301',
+      'DTP*361*D8*20260930',
+      'DSB*3',
+      'DTP*360*D8*20261001',
+      'HD*021**HLT*EDIGAMI-UMP-CLASSIC*EMP',
+    ]);
+  });
+
   it('writes the middle name, a second address line and the end date', () => {
     const lines = body(
       withMember({

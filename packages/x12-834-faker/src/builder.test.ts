@@ -21,6 +21,7 @@ import { ump } from './profiles/ump.ts';
 import { willamette } from './profiles/willamette.ts';
 import { addSubscriberAloneModel } from './sample-model.ts';
 import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
+import { changeDependentDisability } from './scenarios/change-dependent-disability.ts';
 import { terminateSpouseDeath } from './scenarios/terminate-spouse-death.ts';
 
 const file = {
@@ -476,6 +477,48 @@ describe('addDependent', () => {
     const [head, dep] = terminateSpouseDeath.build().members;
     expect(head).not.toHaveProperty('deathDate');
     expect(dep?.deathDate).toStrictEqual(plainDate(2026, 12, 3));
+  });
+
+  it('carries INS10 and loop 2200 given, and neither by default', () => {
+    const [head, dep] = changeDependentDisability.build().members;
+    expect(head).not.toHaveProperty('disabled');
+    expect(head).not.toHaveProperty('disabilities');
+    expect(dep?.disabled).toBe(true);
+    expect(dep?.disabilities).toStrictEqual([
+      { type: '3', start: plainDate(2018, 3, 1) },
+    ]);
+  });
+
+  it('keeps loop 2200 before the coverages when 2100B is added', () => {
+    const [m] = new Transaction834Builder(
+      { sender: hcaPebb, receiver: ump },
+      { seed: 1 },
+    )
+      .file(file)
+      .addSubscriber(
+        {
+          ...person,
+          maintenanceType: '001',
+          maintenanceReason: '21',
+          disabled: true,
+          incorrect: {},
+          disabilities: [{ type: '3', start: plainDate(2020, 1, 1) }],
+        },
+        (b) =>
+          b.addCoverage({
+            maintenanceType: '001',
+            coverageLevel: 'EMP',
+            start: plainDate(2026, 1, 1),
+          }),
+      )
+      .build().members;
+    const keys = Object.keys(m ?? {});
+    expect(keys.indexOf('incorrect')).toBeLessThan(
+      keys.indexOf('disabilities'),
+    );
+    expect(keys.indexOf('disabilities')).toBeLessThan(
+      keys.indexOf('coverages'),
+    );
   });
 
   it('writes INS*N with INS02, and no INS08', () => {

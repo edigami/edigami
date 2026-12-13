@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Transaction834Builder } from './builder.ts';
 import { plainDate } from './dates.ts';
-import type { Coverage, Enrollment834, Member } from './model.ts';
+import type { Coverage, Disability, Enrollment834, Member } from './model.ts';
 import { hcaPebb } from './profiles/hca-pebb.ts';
 import type { SenderProfile } from './profiles/profile.ts';
 import { ump } from './profiles/ump.ts';
@@ -902,6 +902,112 @@ describe('death-date-on-a-death', () => {
         .build(),
     ).toThrow(
       "rule 'death-date-on-a-death' (HCA-4.12 #71, #77, #78 (inferred)) failed: member[0] died 20261203 (INS12), but has INS03 '001' and INS04 'XN', not '024' and '03'",
+    );
+  });
+});
+
+describe('disability-on-a-disabled-member', () => {
+  const r = byId('disability-on-a-disabled-member');
+  const born = { birthDate: plainDate(2000, 12, 20), gender: 'F' } as const;
+  const disabled = (disability: Disability, more: Partial<Member> = {}) =>
+    withMember({
+      maintenanceType: '001',
+      maintenanceReason: '21',
+      demographics: born,
+      disabled: true,
+      disabilities: [disability],
+      ...more,
+    });
+
+  it('applies to hcaPebb only', () => {
+    expect(r.senders).toEqual(['hcaPebb']);
+  });
+
+  it('passes a permanent disability, a short-term one with an end, and INS10 alone', () => {
+    expect(
+      r.check(disabled({ type: '3', start: plainDate(2000, 12, 20) })),
+    ).toEqual([]);
+    expect(
+      r.check(
+        disabled({
+          type: '1',
+          start: plainDate(2026, 3, 1),
+          end: plainDate(2026, 3, 1),
+        }),
+      ),
+    ).toEqual([]);
+    expect(r.check(withMember({ disabled: true }))).toEqual([]);
+  });
+
+  it('flags loop 2200 or reason 21 without INS10 Y', () => {
+    const start = plainDate(2018, 3, 1);
+    expect(
+      r.check(disabled({ type: '3', start }, { disabled: false })),
+    ).toEqual([
+      "member[0] has loop 2200, but INS10 is 'N', not 'Y'",
+      "member[0] has INS04 '21' (disability), but INS10 is 'N', not 'Y'",
+    ]);
+    expect(
+      r.check(withMember({ maintenanceType: '001', maintenanceReason: '21' })),
+    ).toEqual([
+      "member[0] has INS04 '21' (disability), but INS10 is empty, not 'Y'",
+    ]);
+  });
+
+  it('flags a DSB01 HCA doesn’t send', () => {
+    expect(
+      r.check(disabled({ type: '2', start: plainDate(2018, 3, 1) })),
+    ).toEqual(["member[0].disability[0] DSB01 is '2', not '1' or '3'"]);
+  });
+
+  it('flags a begin before birth, an end before the begin, and an end on a permanent one', () => {
+    expect(
+      r.check(disabled({ type: '3', start: plainDate(2000, 12, 19) })),
+    ).toEqual([
+      'member[0].disability[0] begins 20001219 (DTP*360), before the member is born 20001220',
+    ]);
+    expect(
+      r.check(
+        disabled({
+          type: '1',
+          start: plainDate(2026, 3, 1),
+          end: plainDate(2026, 2, 28),
+        }),
+      ),
+    ).toEqual([
+      'member[0].disability[0] ends 20260228 (DTP*361), before it begins 20260301',
+    ]);
+    expect(
+      r.check(
+        disabled({
+          type: '3',
+          start: plainDate(2026, 3, 1),
+          end: plainDate(2026, 9, 30),
+        }),
+      ),
+    ).toEqual([
+      "member[0].disability[0] is permanent (DSB01 '3'), but ends 20260930 (DTP*361)",
+    ]);
+  });
+
+  it('fails a build that sends loop 2200 without INS10', () => {
+    expect(() =>
+      new Transaction834Builder({ sender: hcaPebb, receiver: ump }, { seed: 1 })
+        .file({
+          asOf: plainDate(2026, 12, 10),
+          time: '0930',
+          reference: 'EDIGAMI-0001',
+          action: '2',
+        })
+        .addSubscriber({
+          maintenanceType: '001',
+          maintenanceReason: 'XN',
+          benefitStatus: 'A',
+          disabilities: [{ type: '3', start: plainDate(2018, 3, 1) }],
+        })
+        .build(),
+    ).toThrow(
+      "rule 'disability-on-a-disabled-member' (HCA-4.12 #76, #181, #185 (inferred)) failed: member[0] has loop 2200, but INS10 is empty, not 'Y'",
     );
   });
 });

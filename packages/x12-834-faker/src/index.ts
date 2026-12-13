@@ -81,6 +81,7 @@ export type {
   Address,
   Coverage,
   Demographics,
+  Disability,
   Enrollment834,
   Header,
   IncorrectMember,

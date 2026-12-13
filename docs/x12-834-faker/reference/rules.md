@@ -103,3 +103,10 @@ A death date (INS12) is sent only on a member terminated (INS03 `024`) for reaso
 
 - Source: HCA-4.12 #71, #77, #78 (inferred)
 - Senders: `hcaPebb`
+
+## `disability-on-a-disabled-member`
+
+Loop 2200 and INS04 `21` (disability) are sent only on a member marked disabled (INS10 `Y`). DSB01 is `1` (short-term) or `3` (permanent). The disability begins (`DTP*360`) on or after the birth date (DMG02); an end date (`DTP*361`) falls on or after the begin date, and a permanent disability has none.
+
+- Source: HCA-4.12 #76, #181, #185 (inferred)
+- Senders: `hcaPebb`

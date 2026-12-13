@@ -8,6 +8,7 @@ import { type EnvelopeOptions, renderEnvelope } from './envelope.ts';
 import type {
   Address,
   Coverage,
+  Disability,
   Enrollment834,
   IncorrectMember,
   Member,
@@ -113,9 +114,10 @@ function renderMember(member: Member): Segment[] {
         '',
         '',
         member.employmentStatus ?? '',
-        ...(member.deathDate === undefined
-          ? []
-          : ['', '', 'D8', formatCcyymmdd(member.deathDate)]),
+        '',
+        member.disabled === undefined ? '' : member.disabled ? 'Y' : 'N',
+        member.deathDate === undefined ? '' : 'D8',
+        member.deathDate === undefined ? '' : formatCcyymmdd(member.deathDate),
       ],
     },
     { id: 'REF', elements: ['0F', member.subscriberId] },
@@ -161,7 +163,26 @@ function renderMember(member: Member): Segment[] {
       ...renderAddress(mailingAddress),
     );
   }
+  out.push(...(member.disabilities ?? []).flatMap(renderDisability));
   out.push(...member.coverages.flatMap(renderCoverage));
+  return out;
+}
+
+/** Loop 2200: DSB, with DSB02 left blank, and DTP*360 and DTP*361. */
+function renderDisability(disability: Disability): Segment[] {
+  const out: Segment[] = [
+    { id: 'DSB', elements: [disability.type] },
+    {
+      id: 'DTP',
+      elements: ['360', 'D8', formatCcyymmdd(disability.start)],
+    },
+  ];
+  if (disability.end !== undefined) {
+    out.push({
+      id: 'DTP',
+      elements: ['361', 'D8', formatCcyymmdd(disability.end)],
+    });
+  }
   return out;
 }
 

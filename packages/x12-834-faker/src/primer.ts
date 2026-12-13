@@ -75,6 +75,7 @@ const maintenanceReasons: Codes = {
   '02': 'birth',
   '03': 'involuntary termination, such as a death',
   '14': 'voluntary withdrawal',
+  '21': 'disability',
   '28': 'initial enrollment',
   XN: 'notification only',
 };
@@ -99,7 +100,13 @@ const levels: Codes = {
   ECH: 'employee and children',
   FAM: 'the family',
 };
-const dates: Codes = { '348': 'Coverage starts', '349': 'Coverage ends' };
+const disabilityTypes: Codes = { '1': 'short-term', '3': 'permanent' };
+const dates: Codes = {
+  '348': 'Coverage starts',
+  '349': 'Coverage ends',
+  '360': 'Disability begins',
+  '361': 'Disability ends',
+};
 
 /** Inline code. */
 function c(text: string): string {
@@ -215,11 +222,19 @@ export function annotate(content: string): Annotation[] {
           e(8) === ''
             ? ''
             : `, employment status ${code(employmentStatuses, 8)} (${ref(8)})`;
+        const disabled =
+          e(10) === ''
+            ? ''
+            : e(10) === 'Y'
+              ? `, disabled (${ref(10)})`
+              : e(10) === 'N'
+                ? `, not disabled (${ref(10)})`
+                : code({}, 10);
         const death =
           e(12) === ''
             ? ''
             : ` The member died on ${isoDate(e(12))} (${ref(12)}, a ${c(e(11))} date per ${ref(11)}).`;
-        meaning = `A new member starts: ${member}. What happened: ${code(maintenanceTypes, 3)} (${ref(3)}), for the reason ${code(maintenanceReasons, 4)} (${ref(4)}). Benefit status ${code(benefitStatuses, 5)} (${ref(5)})${employment}.${death}`;
+        meaning = `A new member starts: ${member}. What happened: ${code(maintenanceTypes, 3)} (${ref(3)}), for the reason ${code(maintenanceReasons, 4)} (${ref(4)}). Benefit status ${code(benefitStatuses, 5)} (${ref(5)})${employment}${disabled}.${death}`;
         break;
       }
       case 'REF':
@@ -258,6 +273,10 @@ export function annotate(content: string): Annotation[] {
           code({}, 1);
         }
         meaning = `Demographics: born ${isoDate(e(2))} (DMG02, a ${c('D8')} date: \`CCYYMMDD\`), ${code(genders, 3)} (${ref(3)}).`;
+        break;
+      case 'DSB':
+        loop = '2200';
+        meaning = `A disability: ${code(disabilityTypes, 1)} (${ref(1)}). The DTP*360 and DTP*361 after it are when it begins and ends.`;
         break;
       case 'HD':
         loop = '2300';

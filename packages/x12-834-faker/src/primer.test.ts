@@ -13,6 +13,7 @@ import {
   segmentsOf,
   table,
 } from './primer.ts';
+import { changeDependentDisability } from './scenarios/change-dependent-disability.ts';
 import { scenarios } from './scenarios/index.ts';
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
@@ -165,6 +166,27 @@ describe('annotate', () => {
     expect(spouse[0]?.meaning).toContain(
       'The member died on 2026-12-03 (INS12 `20261203`, a `D8` date per INS11 `D8`).',
     );
+  });
+
+  it('reads INS10 and loop 2200 as a disability', () => {
+    const rows = annotate(scenarioFixture(changeDependentDisability).content);
+    const child = rows.find(
+      (r) => r.name === 'INS' && r.meaning.includes('disabled'),
+    );
+    expect(child?.meaning).toContain("the subscriber's child");
+    expect(child?.meaning).toContain('for the reason disability (INS04 `21`)');
+    expect(child?.meaning).toContain(', disabled (INS10 `Y`).');
+    const dsb = rows.findIndex((r) => r.name === 'DSB');
+    expect(rows[dsb]).toMatchObject({
+      loop: '2200',
+      meaning:
+        'A disability: permanent (DSB01 `3`). The DTP*360 and DTP*361 after it are when it begins and ends.',
+    });
+    expect(rows[dsb + 1]).toMatchObject({
+      name: 'DTP*360',
+      loop: '2200',
+      meaning: 'Disability begins 2018-03-01.',
+    });
   });
 
   it('refuses a code it has no words for', () => {

@@ -67,7 +67,7 @@ export interface Party {
   readonly id: string;
 }
 
-/** One member: loop 2000 and its 2100A–C and 2300 loops. */
+/** One member: loop 2000 and its 2100A–C, 2200 and 2300 loops. */
 export interface Member {
   /** INS01: `true` writes `Y` (the subscriber), `false` writes `N`. */
   readonly subscriber: boolean;
@@ -81,6 +81,11 @@ export interface Member {
   readonly benefitStatus: string;
   /** INS08, for example `FT` full-time. Subscribers only. */
   readonly employmentStatus?: string;
+  /**
+   * INS10: `true` writes `Y` (the member is disabled), `false` writes `N`
+   * (HCA-4.12 #76). Default: left out.
+   */
+  readonly disabled?: boolean;
   /**
    * INS12, written with INS11 `D8`: the date the member died
    * (HCA-4.12 #77, #78). Sent on a member terminated (INS03 `024`) for
@@ -110,6 +115,11 @@ export interface Member {
    * when it differs from the residence address (HCA-4.12 #167–178).
    */
   readonly mailingAddress?: Address;
+  /**
+   * Loop 2200, one each (HCA-4.12 #180–187): sent on a member with INS10
+   * `Y` (rule `disability-on-a-disabled-member`).
+   */
+  readonly disabilities?: readonly Disability[];
   /** Loop 2300, one HD each. */
   readonly coverages: readonly Coverage[];
 }
@@ -153,6 +163,19 @@ export interface Demographics {
 
 /** HD03: `HLT` health, `DEN` dental, `VIS` vision. */
 export type InsuranceLine = 'HLT' | 'DEN' | 'VIS';
+
+/** Loop 2200: one DSB segment and its DTP dates. */
+export interface Disability {
+  /**
+   * DSB01: `1` short-term or `3` permanent, the codes HCA sends
+   * (HCA-4.12 #181). DSB02 stays blank (#182).
+   */
+  readonly type: string;
+  /** DTP*360: the first day of the disability (HCA-4.12 #185). */
+  readonly start: PlainDate;
+  /** DTP*361: the last day of the disability (HCA-4.12 #185). */
+  readonly end?: PlainDate;
+}
 
 /** One HD segment and its DTP dates. */
 export interface Coverage {

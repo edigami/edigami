@@ -493,6 +493,59 @@ export const rules: readonly Rule[] = [
       return problems;
     },
   ),
+  rule(
+    'disability-on-a-disabled-member',
+    {
+      source: 'HCA-4.12 #76, #181, #185 (inferred)',
+      description:
+        'Loop 2200 and INS04 `21` (disability) are sent only on a member marked disabled (INS10 `Y`). DSB01 is `1` (short-term) or `3` (permanent). The disability begins (`DTP*360`) on or after the birth date (DMG02); an end date (`DTP*361`) falls on or after the begin date, and a permanent disability has none.',
+      senders: ['hcaPebb'],
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        const disabilities = m.disabilities ?? [];
+        const ins10 =
+          m.disabled === undefined ? 'empty' : `'${m.disabled ? 'Y' : 'N'}'`;
+        if (m.disabled !== true) {
+          if (disabilities.length > 0) {
+            problems.push(
+              `member[${i}] has loop 2200, but INS10 is ${ins10}, not 'Y'`,
+            );
+          }
+          if (m.maintenanceReason === '21') {
+            problems.push(
+              `member[${i}] has INS04 '21' (disability), but INS10 is ${ins10}, not 'Y'`,
+            );
+          }
+        }
+        const born = m.demographics.birthDate;
+        disabilities.forEach((d, j) => {
+          const at = `member[${i}].disability[${j}]`;
+          if (d.type !== '1' && d.type !== '3') {
+            problems.push(`${at} DSB01 is '${d.type}', not '1' or '3'`);
+          }
+          if (compare(d.start, born) < 0) {
+            problems.push(
+              `${at} begins ${formatCcyymmdd(d.start)} (DTP*360), before the member is born ${formatCcyymmdd(born)}`,
+            );
+          }
+          if (d.end === undefined) return;
+          if (compare(d.end, d.start) < 0) {
+            problems.push(
+              `${at} ends ${formatCcyymmdd(d.end)} (DTP*361), before it begins ${formatCcyymmdd(d.start)}`,
+            );
+          }
+          if (d.type === '3') {
+            problems.push(
+              `${at} is permanent (DSB01 '3'), but ends ${formatCcyymmdd(d.end)} (DTP*361)`,
+            );
+          }
+        });
+      });
+      return problems;
+    },
+  ),
 ];
 
 function sameAddress(a: Address, b: Address): boolean {
