@@ -67,7 +67,10 @@ export function render834(
   });
 }
 
-/** Returns the segments between ST and SE: BGN, 1000A, 1000B and every member. */
+/**
+ * Returns the segments between ST and SE: BGN, REF*38 if there is a policy
+ * number, 1000A, 1000B and every member.
+ */
 export function render834Body(model: Enrollment834): Segment[] {
   const { header, sponsor, payer } = model;
   return [
@@ -84,6 +87,9 @@ export function render834Body(model: Enrollment834): Segment[] {
         header.action,
       ],
     },
+    ...(header.policyNumber === undefined
+      ? []
+      : [{ id: 'REF', elements: ['38', header.policyNumber] }]),
     {
       id: 'N1',
       elements: ['P5', sponsor.name, sponsor.idQualifier, sponsor.id],

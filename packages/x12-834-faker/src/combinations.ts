@@ -16,6 +16,22 @@
 // new case: commit it as its own scenario, with `combinationOf` naming the
 // scenario it repeats. combinations.test.ts fails while one isn't committed.
 //
+// Refined in step 1 of the employer-carriers plan: some differences are the
+// carrier's constants, the same in every file the carrier gets, such as
+// DeltaCare's REF*38 master policy number. One committed fixture shows such a
+// difference; repeating it for every scenario would add files but no case.
+// So a build that differs only in the carrier's constants is
+// `carrier-constant`, and the registry test asks for exactly one committed
+// combination per carrier that has constants. The safeguard: a value counts
+// as a constant only while the file carries exactly the receiver profile's
+// value. If a scenario pins another value, or a future rule makes the value
+// depend on the file (an audit file, say), the build is `differs` again and
+// must be committed.
+//
+// The carrier's constants today:
+//
+// - REF*38 (`masterPolicyNumber`, `header.policyNumber`)
+//
 // A scenario that pins a line or plan the carrier doesn't offer isn't built
 // for that carrier: the builder refuses it (`CoverageRefusedError`).
 import { CoverageRefusedError } from './builder.ts';
@@ -47,16 +63,39 @@ export function withoutCarrier(model: Enrollment834): unknown {
   };
 }
 
+/**
+ * The model with the receiver's constants taken out: each value that is
+ * exactly what the receiver profile sends in every file. A value that
+ * differs from the profile's stays, so it still counts as a difference.
+ */
+export function withoutCarrierConstants(
+  model: Enrollment834,
+  receiver: ReceiverProfile,
+): Enrollment834 {
+  const policy = receiver.values.masterPolicyNumber?.value;
+  if (policy === undefined || model.header.policyNumber !== policy) {
+    return model;
+  }
+  const { policyNumber: _constant, ...header } = model.header;
+  return { ...model, header };
+}
+
+/** Whether the receiver profile sets any of the carrier's constants. */
+export function hasCarrierConstants(receiver: ReceiverProfile): boolean {
+  return receiver.values.masterPolicyNumber?.value !== undefined;
+}
+
 /** One scenario built for one carrier. */
 export interface Combination {
   /** The receiver profile's name. */
   readonly receiver: string;
   /**
    * `same`: differs from the scenario's own build only in the carrier's
-   * identity. `differs`: differs in more. `refused`: the scenario pins a
-   * line or plan this carrier doesn't offer.
+   * identity. `carrier-constant`: differs in the identity and in the
+   * carrier's constants, nothing else. `differs`: differs in more.
+   * `refused`: the scenario pins a line or plan this carrier doesn't offer.
    */
-  readonly outcome: 'same' | 'differs' | 'refused';
+  readonly outcome: 'same' | 'carrier-constant' | 'differs' | 'refused';
 }
 
 /**
@@ -68,7 +107,11 @@ export function combinations(
   receivers: readonly ReceiverProfile[],
 ): Combination[] {
   const { sender, receiver: own } = scenario.profiles;
-  const reference = JSON.stringify(withoutCarrier(scenario.build()));
+  const ownModel = scenario.build();
+  const reference = JSON.stringify(withoutCarrier(ownModel));
+  const looseReference = JSON.stringify(
+    withoutCarrier(withoutCarrierConstants(ownModel, own)),
+  );
   return receivers
     .filter((r) => r.sender === sender.name && r.name !== own.name)
     .map((r): Combination => {
@@ -81,7 +124,15 @@ export function combinations(
         }
         throw e;
       }
-      const same = JSON.stringify(withoutCarrier(model)) === reference;
-      return { receiver: r.name, outcome: same ? 'same' : 'differs' };
+      if (JSON.stringify(withoutCarrier(model)) === reference) {
+        return { receiver: r.name, outcome: 'same' };
+      }
+      const loose = JSON.stringify(
+        withoutCarrier(withoutCarrierConstants(model, r)),
+      );
+      return {
+        receiver: r.name,
+        outcome: loose === looseReference ? 'carrier-constant' : 'differs',
+      };
     });
 }

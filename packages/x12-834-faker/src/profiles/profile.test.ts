@@ -135,6 +135,7 @@ describe('hcaPebb with ump', () => {
       payerId: 'EDIGAMI-UMP',
       groupNumber: 'EDIGAMI-GROUP-1',
       employmentStatus: 'AC',
+      masterPolicyNumber: undefined,
     });
   });
 
@@ -154,6 +155,7 @@ describe('hcaPebb with ump', () => {
       payerId: model.payer.id,
       groupNumber: member?.groupNumber,
       employmentStatus: 'AC',
+      masterPolicyNumber: model.header.policyNumber,
     }).toStrictEqual(resolved.values);
     expect(member?.employmentStatus).toBe('FT');
     expect(addSubscriberAlone.profiles.overrides).toStrictEqual({

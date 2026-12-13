@@ -49,6 +49,12 @@ export interface ProfileValues {
   readonly groupNumber: string;
   /** INS08. */
   readonly employmentStatus: string;
+  /**
+   * REF*38 after BGN: the master policy number, or `undefined` to leave the
+   * segment out. A scenario can't pin `undefined`: an override of
+   * `undefined` falls through to the profiles.
+   */
+  readonly masterPolicyNumber: string | undefined;
 }
 
 /** The name of one profile value. */

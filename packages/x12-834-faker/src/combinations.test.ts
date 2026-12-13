@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   carrierPlaceholder,
   combinations,
+  hasCarrierConstants,
   withoutCarrier,
+  withoutCarrierConstants,
 } from './combinations.ts';
 import { plainDate } from './dates.ts';
 import { deltaCare } from './profiles/delta-care.ts';
@@ -75,6 +77,33 @@ describe('withoutCarrier', () => {
   });
 });
 
+describe('withoutCarrierConstants', () => {
+  const model = neutral.build(undefined, deltaCare);
+
+  it("takes out a policy number that is the receiver's constant", () => {
+    const { policyNumber: _p, ...header } = model.header;
+    expect(withoutCarrierConstants(model, deltaCare)).toStrictEqual({
+      ...model,
+      header,
+    });
+  });
+
+  it("keeps a policy number that isn't the receiver's", () => {
+    const other = {
+      ...model,
+      header: { ...model.header, policyNumber: 'EDIGAMI-OTHER-POLICY' },
+    };
+    expect(withoutCarrierConstants(other, deltaCare)).toBe(other);
+    expect(withoutCarrierConstants(model, ump)).toBe(model);
+  });
+
+  it('knows which carriers have constants', () => {
+    expect(receivers.filter(hasCarrierConstants).map((r) => r.name)).toEqual([
+      'deltaCare',
+    ]);
+  });
+});
+
 describe('combinations', () => {
   it('builds a carrier-neutral scenario for the dental and vision carriers', () => {
     const den = neutral.build(undefined, deltaCare);
@@ -91,8 +120,40 @@ describe('combinations', () => {
     });
   });
 
-  it('calls thin carriers the same: they differ only in identity', () => {
+  it('calls a carrier the same when it differs only in identity', () => {
+    expect(combinations(neutral, receivers)).toContainEqual({
+      receiver: 'eyeMed',
+      outcome: 'same',
+    });
+  });
+
+  it("calls DeltaCare's REF*38 a carrier constant", () => {
+    expect(neutral.build(undefined, deltaCare).header.policyNumber).toBe(
+      'EDIGAMI-DELTA-POLICY',
+    );
     expect(combinations(neutral, receivers)).toStrictEqual([
+      { receiver: 'deltaCare', outcome: 'carrier-constant' },
+      { receiver: 'eyeMed', outcome: 'same' },
+    ]);
+  });
+
+  // A pinned value is the scenario's, so every carrier's file carries it.
+  it("calls a pinned policy number the scenario's, the same for every carrier", () => {
+    const pinnedPolicy = scenario(
+      {
+        ...neutral,
+        id: 'pinned-policy',
+        profiles: {
+          ...neutral.profiles,
+          overrides: { masterPolicyNumber: 'EDIGAMI-OTHER-POLICY' },
+        },
+      },
+      (b) => b.file(file).addSubscriber(person, (m) => m.addCoverage(coverage)),
+    );
+    expect(pinnedPolicy.build().header.policyNumber).toBe(
+      'EDIGAMI-OTHER-POLICY',
+    );
+    expect(combinations(pinnedPolicy, receivers)).toStrictEqual([
       { receiver: 'deltaCare', outcome: 'same' },
       { receiver: 'eyeMed', outcome: 'same' },
     ]);
@@ -108,7 +169,7 @@ describe('combinations', () => {
       },
     };
     expect(combinations(neutral, [ump, deltaCare, fussy])).toStrictEqual([
-      { receiver: 'deltaCare', outcome: 'same' },
+      { receiver: 'deltaCare', outcome: 'carrier-constant' },
       { receiver: 'fussy', outcome: 'differs' },
     ]);
   });
@@ -124,6 +185,20 @@ describe('combinations', () => {
     expect(combinations(pinned, receivers)).toStrictEqual([
       { receiver: 'deltaCare', outcome: 'refused' },
       { receiver: 'eyeMed', outcome: 'refused' },
+    ]);
+  });
+
+  it('calls a constant plus anything else different', () => {
+    const fussyDental: ReceiverProfile<'hcaPebb'> = {
+      ...deltaCare,
+      name: 'fussyDental',
+      values: {
+        ...deltaCare.values,
+        employmentStatus: { value: 'FT', source: 'test' },
+      },
+    };
+    expect(combinations(neutral, [fussyDental])).toStrictEqual([
+      { receiver: 'fussyDental', outcome: 'differs' },
     ]);
   });
 
@@ -144,17 +219,46 @@ describe('combinations', () => {
 });
 
 // G3 applied to the registry: a combination that actually differs must be
-// committed as its own scenario, with `combinationOf` naming this one.
+// committed as its own scenario, with `combinationOf` naming this one. A
+// combination that differs only in the carrier's constants is committed for
+// exactly one scenario per carrier.
 describe('the registry', () => {
-  for (const s of scenarios.filter((x) => x.combinationOf === undefined)) {
+  const own = scenarios.filter((x) => x.combinationOf === undefined);
+  const outcomes = new Map(own.map((s) => [s.id, combinations(s, receivers)]));
+  const committedFor = (id: string): string[] =>
+    scenarios
+      .filter((x) => x.combinationOf === id)
+      .map((x) => x.profiles.receiver.name);
+
+  for (const s of own) {
     it(`commits every combination of ${s.id} that actually differs`, () => {
-      const committed = scenarios
-        .filter((x) => x.combinationOf === s.id)
-        .map((x) => x.profiles.receiver.name);
-      const differing = combinations(s, receivers)
+      const found = outcomes.get(s.id) ?? [];
+      const outcome = (r: string) => found.find((c) => c.receiver === r);
+      const differing = found
         .filter((c) => c.outcome === 'differs')
         .map((c) => c.receiver);
-      expect(committed.sort()).toStrictEqual(differing.sort());
+      const committed = committedFor(s.id);
+      expect(committed).toStrictEqual(expect.arrayContaining(differing));
+      for (const r of committed.filter((x) => !differing.includes(x))) {
+        expect(outcome(r)?.outcome, `${s.id} for ${r}`).toBe(
+          'carrier-constant',
+        );
+      }
+    });
+  }
+
+  for (const r of receivers.filter(hasCarrierConstants)) {
+    it(`commits exactly one combination that shows ${r.name}'s constants`, () => {
+      const shown = own.filter(
+        (s) =>
+          committedFor(s.id).includes(r.name) &&
+          outcomes
+            .get(s.id)
+            ?.some(
+              (c) => c.receiver === r.name && c.outcome === 'carrier-constant',
+            ),
+      );
+      expect(shown.map((s) => s.id)).toHaveLength(1);
     });
   }
 
@@ -169,7 +273,7 @@ describe('the registry', () => {
 
   it('builds add-subscriber-alone for all three thin-slice carriers', () => {
     expect(combinations(addSubscriberAlone, receivers)).toStrictEqual([
-      { receiver: 'deltaCare', outcome: 'same' },
+      { receiver: 'deltaCare', outcome: 'carrier-constant' },
       { receiver: 'eyeMed', outcome: 'same' },
     ]);
   });

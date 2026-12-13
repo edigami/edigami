@@ -17,6 +17,9 @@ import { truthOf } from './truth.ts';
 
 const seeds = seedsIn({ from: 1, count: propertySeedCount });
 
+/** The scenarios that pin every value, so every seed gives the same file. */
+const fullyPinned = ['add-subscriber-alone', 'add-subscriber-alone-delta-care'];
+
 /** The segments of a file laid out like the fixtures: `*`, `:`, `~` and LF. */
 function segmentsOf(text: string): string[][] {
   expect(text.endsWith('~\n')).toBe(true);
@@ -122,8 +125,9 @@ describe.each(scenarios)('many seeds: $id', (s) => {
 
   it('gives a different file for every seed, unless it pins every value', () => {
     const distinct = new Set(files.map((f) => f.content)).size;
-    // Only `add-subscriber-alone` pins every value (step 8's fixture).
-    expect(distinct).toBe(s.id === 'add-subscriber-alone' ? 1 : seeds.length);
+    // Only `add-subscriber-alone` pins every value (step 8's fixture), and
+    // so does its DeltaCare combination.
+    expect(distinct).toBe(fullyPinned.includes(s.id) ? 1 : seeds.length);
   });
 });
 
@@ -137,7 +141,9 @@ describe('seeded fixtures', () => {
 
   it('writes each scenario once per seed, and a fully pinned one once', () => {
     const files = seededFixtures({ from: 1, count: 3 });
-    expect(files).toHaveLength(3 * (scenarios.length - 1) + 1);
+    expect(files).toHaveLength(
+      3 * (scenarios.length - fullyPinned.length) + fullyPinned.length,
+    );
     expect(files.map((f) => f.path)).toContain(
       'valid/add-subscriber-alone.seed-1.x12',
     );

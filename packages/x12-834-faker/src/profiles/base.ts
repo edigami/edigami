@@ -48,5 +48,10 @@ export const base: BaseProfile = {
       value: 'FT',
       source: 'TR3 (inferred): FT full-time',
     },
+    masterPolicyNumber: {
+      value: undefined,
+      source:
+        'TR3 (inferred): REF*38 is situational; sent only to a carrier that has one',
+    },
   },
 };

@@ -347,7 +347,14 @@ export class Transaction834Builder<Sender extends string = string> {
         groupSenderCode: v.groupSenderCode,
         groupReceiverCode: v.groupReceiverCode,
       },
-      header: { purpose: '00', reference: file.reference, action: file.action },
+      header: {
+        purpose: '00',
+        reference: file.reference,
+        action: file.action,
+        ...(v.masterPolicyNumber === undefined
+          ? {}
+          : { policyNumber: v.masterPolicyNumber }),
+      },
       sponsor: {
         name: v.sponsorName,
         idQualifier: v.sponsorIdQualifier,

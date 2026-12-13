@@ -18,7 +18,9 @@ export {
   type Combination,
   carrierPlaceholder,
   combinations,
+  hasCarrierConstants,
   withoutCarrier,
+  withoutCarrierConstants,
 } from './combinations.ts';
 export { crossChecks } from './cross-checks/index.ts';
 export {

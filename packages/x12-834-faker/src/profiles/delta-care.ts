@@ -9,10 +9,11 @@
 // The plan code is a placeholder too, like `ump`'s; the guide's HD04 code for
 // DeltaCare is `4`.
 //
-// Not modelled yet: the guide sends DeltaCare a master policy number
-// (REF*38, HCA-4.12 #45) that it sends to no thin-slice health or vision
-// carrier. When the model gets REF*38, this profile sets it, and DeltaCare
-// files start to differ from `ump` files in more than IDs (G3).
+// The guide sends DeltaCare a master policy number (REF*38, HCA-4.12 #43–45)
+// that it sends to no health or vision carrier. The real number isn't in the
+// guide (it comes from HCA's database), so this one is a placeholder too. It
+// is the same in every file, so the combination check commits it once
+// (`carrier-constant`, combinations.ts).
 import type { ReceiverProfile } from './profile.ts';
 
 /** DeltaCare's federal tax ID, replaced with a placeholder. */
@@ -39,5 +40,9 @@ export const deltaCare: ReceiverProfile<'hcaPebb'> = {
       source: 'HCA-4.12 #23 (placeholder)',
     },
     payerId: { value: deltaCareId, source: 'HCA-4.12 #64 (placeholder)' },
+    masterPolicyNumber: {
+      value: 'EDIGAMI-DELTA-POLICY',
+      source: 'HCA-4.12 #45 (placeholder)',
+    },
   },
 };

@@ -39,7 +39,7 @@ export const addFamilyDental: Scenario = scenario(
     profiles: {
       sender: hcaPebb,
       receiver: deltaCare,
-      overrides: pinnedValues('EDIGAMI-DELTA'),
+      overrides: pinnedValues('EDIGAMI-DELTA', 'EDIGAMI-DELTA-POLICY'),
     },
   },
   (b) =>

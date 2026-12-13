@@ -22,7 +22,7 @@ Profiles are always passed explicitly. There is no default sender or receiver, s
 
 ## The values
 
-A profile can set 15 values (`ProfileValues` in `profiles/profile.ts`). Each fills one X12 element:
+A profile can set 16 values (`ProfileValues` in `profiles/profile.ts`). Each fills one X12 element:
 
 | Value                                            | Element                          |
 | ------------------------------------------------ | -------------------------------- |
@@ -34,6 +34,7 @@ A profile can set 15 values (`ProfileValues` in `profiles/profile.ts`). Each fil
 | `payerName`, `payerIdQualifier`, `payerId`       | 1000B N102, N103, N104           |
 | `groupNumber`                                    | 2000 `REF*1L`                    |
 | `employmentStatus`                               | INS08                            |
+| `masterPolicyNumber`                             | `REF*38` after BGN               |
 
 Member data such as names, SSNs and birth dates isn't a profile value. The scenario gives it, or the [seed](determinism.md) generates it.
 
@@ -75,6 +76,8 @@ A scenario that leaves out the line and plan builds for any receiver of its send
 
 Most of those builds differ only in the carrier's identity: ISA08, GS03, the payer's name and ID, and each HD03 and HD04. A parser reads those the same way for every carrier, so a fixture per carrier would add bytes but no new case. Only a build that differs in anything else is committed, as its own scenario with `combinationOf` naming the one it repeats. A test fails while such a combination isn't committed.
 
+Some differences are the carrier's constants: the same in every file the carrier gets. DeltaCare's `REF*38` master policy number is one (HCA-4.12 #45). Repeating it for every scenario would add files but no case, so a build that differs only in the carrier's constants is `carrier-constant`, and exactly one such combination per carrier is committed (`add-subscriber-alone-delta-care` for DeltaCare). A value counts as a constant only while the file carries exactly the receiver profile's value. If a file carries another, the build differs and must be committed.
+
 ## Departures from the guide
 
 A profile follows its guide except where the header comment says otherwise. Today `hcaPebb` departs in two places:
@@ -86,4 +89,4 @@ The receivers' plan codes are placeholders too, such as `EDIGAMI-UMP-CLASSIC` fo
 
 ## Adding a value
 
-A new value goes in `ProfileValues` and must be set in `base`, so every resolved profile has it. Set it in a sender or receiver profile only when the guide says so, with a citation. Then render it from the model, and update this page's table.
+A new value goes in `ProfileValues` and must be set in `base`, so every resolved profile has it. An optional element, such as `masterPolicyNumber`, is set to `undefined` in `base`, and the segment is left out. Set it in a sender or receiver profile only when the guide says so, with a citation. Then render it from the model, and update this page's table.

@@ -5,9 +5,13 @@ import type { ProfileValues } from '../profiles/profile.ts';
 
 /**
  * Every profile value for a file from HCA (`EDIGAMI-HCA`) to the carrier
- * `carrierId`, as the hand-written files spell them.
+ * `carrierId`, as the hand-written files spell them. `masterPolicyNumber`
+ * is REF*38, for a carrier that gets one.
  */
-export function pinnedValues(carrierId: string): ProfileValues {
+export function pinnedValues(
+  carrierId: string,
+  masterPolicyNumber?: string,
+): ProfileValues {
   return {
     senderQualifier: 'ZZ',
     senderId: 'EDIGAMI-HCA',
@@ -24,5 +28,6 @@ export function pinnedValues(carrierId: string): ProfileValues {
     payerId: carrierId,
     groupNumber: 'EDIGAMI-GROUP-1',
     employmentStatus: 'AC',
+    masterPolicyNumber,
   };
 }

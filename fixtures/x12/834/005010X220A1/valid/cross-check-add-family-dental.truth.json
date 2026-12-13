@@ -29,7 +29,8 @@
       "payerIdQualifier": "FI",
       "payerId": "EDIGAMI-DELTA",
       "groupNumber": "EDIGAMI-GROUP-1",
-      "employmentStatus": "AC"
+      "employmentStatus": "AC",
+      "masterPolicyNumber": "EDIGAMI-DELTA-POLICY"
     }
   },
   "model": {
@@ -51,7 +52,8 @@
     "header": {
       "purpose": "00",
       "reference": "EDIGAMI-CC-0001",
-      "action": "2"
+      "action": "2",
+      "policyNumber": "EDIGAMI-DELTA-POLICY"
     },
     "sponsor": {
       "name": "EDIGAMI TEST SPONSOR",

@@ -50,6 +50,11 @@ export interface Header {
   readonly reference: string;
   /** BGN08: `2` changes only, `4` full file (audit). */
   readonly action: '2' | '4';
+  /**
+   * REF*38, right after BGN: the master policy number. Situational: only
+   * some carriers get one, for example DeltaCare from HCA (HCA-4.12 #45).
+   */
+  readonly policyNumber?: string;
 }
 
 /** An N1 party: the sponsor (1000A) or the payer (1000B). */
