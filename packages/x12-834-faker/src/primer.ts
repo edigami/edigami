@@ -56,6 +56,19 @@ const actions: Codes = {
   '4': 'an audit file: every enrolled member',
 };
 const entities: Codes = { P5: 'Sponsor', IN: 'Payer' };
+const reportingLoops: Codes = { '2700': 'Medicare Part D' };
+const reportingCategories: Codes = {
+  '1': 'the Medicare Part D indicator',
+  '2': 'the Medicare Part D date',
+};
+const categoryNames: Codes = {
+  'MCARE PRTD IND': 'the Medicare Part D indicator',
+  'MCARE PRTD DT': 'the Medicare Part D date',
+};
+const partDIndicators: Codes = {
+  Y: 'the member has Medicare Part D',
+  N: 'the member doesn’t have Medicare Part D',
+};
 const entityIdQualifiers: Codes = { FI: 'federal taxpayer ID' };
 const relationships: Codes = {
   '18': 'self',
@@ -117,6 +130,7 @@ const dates: Codes = {
   '300': 'Signed on',
   '360': 'Disability begins',
   '361': 'Disability ends',
+  '007': 'Medicare Part D takes effect',
 };
 
 /** Inline code. */
@@ -216,8 +230,13 @@ export function annotate(content: string): Annotation[] {
         meaning = `Beginning segment: ${code(purposes, 1)} file (${ref(1)}), reference ${c(e(2))} (BGN02), created ${isoDate(e(3))} at ${clock(e(4))}. BGN08 ${c(e(8))} makes it ${code(actions, 8)}.`;
         break;
       case 'N1': {
-        loop = e(1) === 'P5' ? '1000A' : e(1) === 'IN' ? '1000B' : '';
         name = `N1*${e(1)}`;
+        if (e(1) === '75') {
+          loop = '2750';
+          meaning = `The reporting category: ${code(categoryNames, 2)} (N102 ${c(e(2))}), for a participant (N101 ${c('75')}).`;
+          break;
+        }
+        loop = e(1) === 'P5' ? '1000A' : e(1) === 'IN' ? '1000B' : '';
         meaning = `${code(entities, 1)}: ${c(e(2))} (N102), with ID ${c(e(4))} (N104), a ${code(entityIdQualifiers, 3)} (${ref(3)}). A real file has a real ID here; fixtures use placeholders.`;
         break;
       }
@@ -252,7 +271,22 @@ export function annotate(content: string): Annotation[] {
       }
       case 'REF':
         name = `REF*${e(1)}`;
-        meaning = `${code(references, 1)}: ${c(e(2))}.`;
+        meaning =
+          e(1) === 'ZZ'
+            ? `The category’s value: ${code(partDIndicators, 2)} (REF02 ${c(e(2))}).`
+            : `${code(references, 1)}: ${c(e(2))}.`;
+        break;
+      case 'LS':
+        loop = '2700';
+        meaning = `Additional reporting categories begin: ${code(reportingLoops, 1)} (${ref(1)}). Each LX after it is one category, and LE closes the loop.`;
+        break;
+      case 'LX':
+        loop = '2710';
+        meaning = `Reporting category ${c(e(1))} (LX01): ${code(reportingCategories, 1)}.`;
+        break;
+      case 'LE':
+        loop = '2700';
+        meaning = `Additional reporting categories end: LE01 ${c(e(1))} closes the LS loop.`;
         break;
       case 'NM1': {
         loop = e(1) === '70' ? '2100B' : e(1) === '31' ? '2100C' : '2100A';

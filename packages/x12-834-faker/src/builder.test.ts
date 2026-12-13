@@ -397,6 +397,54 @@ describe('Transaction834Builder', () => {
           );
       expect(refuse).toThrow(CoverageRefusedError);
     });
+
+    it('copies Medicare Part D onto the subscriber and a dependent', () => {
+      const partD = { enrolled: true, date: plainDate(2027, 1, 1) };
+      const spousePartD = { enrolled: false };
+      const model = new Transaction834Builder({
+        sender: hcaPebb,
+        receiver: ump,
+      })
+        .file(file)
+        .addSubscriber({ ...person, ...medicare, medicarePartD: partD }, (m) =>
+          m.addCoverage(neutral),
+        )
+        .addDependent(
+          {
+            relationship: '01',
+            maintenanceType: '021',
+            maintenanceReason: '28',
+            benefitStatus: 'A',
+            ...medicare,
+            medicareClaimNumber: '900010003A',
+            medicarePartD: spousePartD,
+          },
+          (m) => m.addCoverage(neutral),
+        )
+        .build();
+      const [subscriber, spouse] = model.members;
+      expect(subscriber?.medicarePartD).toStrictEqual(partD);
+      expect(subscriber?.medicarePartD).not.toBe(partD);
+      expect(spouse?.medicarePartD).toStrictEqual(spousePartD);
+    });
+
+    it('fails a build that sends Medicare Part D to uhcMedicare', () => {
+      expect(() =>
+        new Transaction834Builder({ sender: hcaPebb, receiver: uhcMedicare })
+          .file(file)
+          .addSubscriber(
+            {
+              ...person,
+              ...medicare,
+              medicarePartD: { enrolled: true, date: plainDate(2027, 1, 1) },
+            },
+            (m) => m.addCoverage(neutral),
+          )
+          .build(),
+      ).toThrow(
+        "rule 'medicare-part-d-for-ump' (HCA-4.12 #212–239 (inferred)) failed: member[0] has loop 2700, but the payer is 'EDIGAMI-UHC', not UMP",
+      );
+    });
   });
 
   it('takes the first plan under a given line', () => {

@@ -76,7 +76,25 @@ export type MedicarePlan =
   /** Medicare Parts A and B. */
   | 'C';
 
-/** One member: loop 2000 and its 2100A–C, 2200 and 2300 loops. */
+/**
+ * Loop 2700, Medicare Part D (HCA-4.12 #212–239): LS*2700, an LX loop for
+ * the indicator and one for the date, each with N1*75 naming the category,
+ * then LE*2700.
+ */
+export interface MedicarePartD {
+  /**
+   * LX*1, N1*75 `MCARE PRTD IND` and REF*ZZ: `true` writes `Y` (the member
+   * has Medicare Part D), `false` writes `N`.
+   */
+  readonly enrolled: boolean;
+  /**
+   * LX*2, N1*75 `MCARE PRTD DT` and DTP*007: the date Part D takes effect.
+   * Sent with `enrolled` `true` only (rule `medicare-part-d-on-a-medicare-member`).
+   */
+  readonly date?: PlainDate;
+}
+
+/** One member: loop 2000 and its 2100A–C, 2200, 2300 and 2700 loops. */
 export interface Member {
   /** INS01: `true` writes `Y` (the subscriber), `false` writes `N`. */
   readonly subscriber: boolean;
@@ -152,6 +170,13 @@ export interface Member {
   readonly disabilities?: readonly Disability[];
   /** Loop 2300, one HD each. */
   readonly coverages: readonly Coverage[];
+  /**
+   * Loop 2700: Medicare Part D (HCA-4.12 #212–239). HCA sends it to Regence,
+   * which administers UMP, so only to `ump` (rule `medicare-part-d-for-ump`),
+   * and only on a member with INS06 (rule
+   * `medicare-part-d-on-a-medicare-member`). Default: left out.
+   */
+  readonly medicarePartD?: MedicarePartD;
 }
 
 /** Loop 2100B: the member's previous name and, if they changed, other values. */
@@ -224,9 +249,9 @@ export interface Coverage {
   /**
    * DTP*300, after DTP*348 and DTP*349: the signature date (HCA-4.12 #202).
    * On HD01 `001`, `021` or `030` it is the date the signature takes effect;
-   * on `024`, the date it ends. HCA sends it only to Kaiser WA and NW (and to
-   * Medicare Advantage and Regence, which have no profile yet; rule
-   * `signature-date-for-kaiser-and-medicare`). Default: left out.
+   * on `024`, the date it ends. HCA sends it only to Medicare Advantage
+   * (`uhcMedicare`), Kaiser WA and NW, and Regence, which administers UMP
+   * (`ump`; rule `signature-date-for-kaiser-and-medicare`). Default: left out.
    */
   readonly signatureDate?: PlainDate;
   /**

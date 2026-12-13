@@ -12,6 +12,8 @@ import { addDays, compare, formatCcyymmdd } from './dates.ts';
 import type { Address, Enrollment834 } from './model.ts';
 import { kpNw } from './profiles/kp-nw.ts';
 import { kpWa } from './profiles/kp-wa.ts';
+import { uhcMedicare } from './profiles/uhc-medicare.ts';
+import { ump } from './profiles/ump.ts';
 
 /** What a rule says about itself. */
 export interface RuleMeta {
@@ -553,18 +555,20 @@ export const rules: readonly Rule[] = [
     {
       source: 'HCA-4.12 #202',
       description:
-        'The signature date (`DTP*300`) goes only to the carriers the guide names: Kaiser WA and Kaiser NW here (Medicare Advantage and Regence have no profile yet).',
+        'The signature date (`DTP*300`) goes only to the carriers the guide names: UnitedHealthcare Medicare Advantage (MAPD), Kaiser WA, Kaiser NW and Regence, which administers UMP and so is `ump` here.',
       senders: ['hcaPebb'],
     },
     (model) => {
-      const payers = [kpWa, kpNw].map((r) => r.values.payerId?.value);
+      const payers = [uhcMedicare, kpWa, kpNw, ump].map(
+        (r) => r.values.payerId?.value,
+      );
       if (payers.includes(model.payer.id)) return [];
       const problems: string[] = [];
       model.members.forEach((m, i) => {
         m.coverages.forEach((c, j) => {
           if (c.signatureDate === undefined) return;
           problems.push(
-            `member[${i}].coverage[${j}] has DTP*300, but the payer is '${model.payer.id}', not Kaiser WA or NW`,
+            `member[${i}].coverage[${j}] has DTP*300, but the payer is '${model.payer.id}', not UnitedHealthcare Medicare Advantage, Kaiser WA, Kaiser NW or UMP`,
           );
         });
       });
@@ -658,6 +662,56 @@ export const rules: readonly Rule[] = [
         }
         if (m.medicareStart === undefined) {
           problems.push(`${at}, but no DTP*338`);
+        }
+      });
+      return problems;
+    },
+  ),
+  rule(
+    'medicare-part-d-for-ump',
+    {
+      source: 'HCA-4.12 #212–239 (inferred)',
+      description:
+        'Medicare Part D (loop 2700) goes only to Regence. The guide’s Regence file is addressed to UMP (`UNIFORM MEDICAL ALL PLANS`, with UMP’s tax ID and policy number), so Regence is `ump` here.',
+      senders: ['hcaPebb'],
+    },
+    (model) => {
+      if (model.payer.id === ump.values.payerId?.value) return [];
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        if (m.medicarePartD === undefined) return;
+        problems.push(
+          `member[${i}] has loop 2700, but the payer is '${model.payer.id}', not UMP`,
+        );
+      });
+      return problems;
+    },
+  ),
+  rule(
+    'medicare-part-d-on-a-medicare-member',
+    {
+      source: 'HCA-4.12 #73, #212–239 (inferred)',
+      description:
+        'Medicare Part D (loop 2700) is sent only on a member with a Medicare plan code (INS06). The Part D date (`DTP*007`) is sent when the indicator (`REF*ZZ`) is `Y`, and only then.',
+      senders: ['hcaPebb'],
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        const partD = m.medicarePartD;
+        if (partD === undefined) return;
+        if (m.medicarePlan === undefined) {
+          problems.push(`member[${i}] has loop 2700, but no INS06`);
+        }
+        if (partD.enrolled && partD.date === undefined) {
+          problems.push(
+            `member[${i}] has Medicare Part D indicator 'Y', but no Part D date (DTP*007)`,
+          );
+        }
+        if (!partD.enrolled && partD.date !== undefined) {
+          problems.push(
+            `member[${i}] has Medicare Part D indicator 'N', but a Part D date (DTP*007)`,
+          );
         }
       });
       return problems;

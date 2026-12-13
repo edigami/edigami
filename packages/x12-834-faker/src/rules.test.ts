@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { Transaction834Builder } from './builder.ts';
 import { plainDate } from './dates.ts';
 import type { Coverage, Disability, Enrollment834, Member } from './model.ts';
+import { deltaCare } from './profiles/delta-care.ts';
 import { hcaPebb } from './profiles/hca-pebb.ts';
 import { kpNw } from './profiles/kp-nw.ts';
 import { kpWa } from './profiles/kp-wa.ts';
 import type { SenderProfile } from './profiles/profile.ts';
+import { uhcMedicare } from './profiles/uhc-medicare.ts';
 import { ump } from './profiles/ump.ts';
 import { rulesReference } from './reference.ts';
 import {
@@ -1179,8 +1181,8 @@ describe('signature-date-for-kaiser-and-medicare', () => {
     expect(r.senders).toEqual(['hcaPebb']);
   });
 
-  it('passes DTP*300 to Kaiser WA and NW, and any payer without it', () => {
-    for (const k of [kpWa, kpNw]) {
+  it('passes DTP*300 to UHC Medicare Advantage, Kaiser WA and NW, and UMP, and any payer without it', () => {
+    for (const k of [uhcMedicare, kpWa, kpNw, ump]) {
       expect(
         r.check(toPayer(withMember({}, signed), k.values.payerId?.value ?? '')),
       ).toEqual([]);
@@ -1189,15 +1191,18 @@ describe('signature-date-for-kaiser-and-medicare', () => {
   });
 
   it('flags DTP*300 to another payer', () => {
-    const model = withMember({}, signed);
+    const model = toPayer(withMember({}, signed), 'EDIGAMI-DELTA');
     expect(r.check(model)).toEqual([
-      `member[0].coverage[0] has DTP*300, but the payer is '${model.payer.id}', not Kaiser WA or NW`,
+      "member[0].coverage[0] has DTP*300, but the payer is 'EDIGAMI-DELTA', not UnitedHealthcare Medicare Advantage, Kaiser WA, Kaiser NW or UMP",
     ]);
   });
 
-  it('fails a build that sends DTP*300 to ump', () => {
+  it('fails a build that sends DTP*300 to deltaCare', () => {
     expect(() =>
-      new Transaction834Builder({ sender: hcaPebb, receiver: ump }, { seed: 1 })
+      new Transaction834Builder(
+        { sender: hcaPebb, receiver: deltaCare },
+        { seed: 1 },
+      )
         .file({
           asOf: plainDate(2026, 12, 12),
           time: '1100',
@@ -1220,7 +1225,80 @@ describe('signature-date-for-kaiser-and-medicare', () => {
         )
         .build(),
     ).toThrow(
-      /rule 'signature-date-for-kaiser-and-medicare' \(HCA-4\.12 #202\) failed: member\[0\]\.coverage\[0\] has DTP\*300, but the payer is '[^']+', not Kaiser WA or NW/,
+      /rule 'signature-date-for-kaiser-and-medicare' \(HCA-4\.12 #202\) failed: member\[0\]\.coverage\[0\] has DTP\*300, but the payer is 'EDIGAMI-DELTA', not UnitedHealthcare/,
     );
+  });
+});
+
+describe('medicare-part-d-for-ump', () => {
+  const r = byId('medicare-part-d-for-ump');
+  const partD = {
+    medicarePartD: { enrolled: true, date: plainDate(2027, 1, 1) },
+  } as const;
+  const toPayer = (model: Enrollment834, id: string): Enrollment834 => ({
+    ...model,
+    payer: { ...model.payer, id },
+  });
+
+  it('applies to hcaPebb only', () => {
+    expect(r.senders).toEqual(['hcaPebb']);
+  });
+
+  it('passes loop 2700 to UMP, and any payer without it', () => {
+    expect(r.check(toPayer(withMember(partD), 'EDIGAMI-UMP'))).toEqual([]);
+    expect(r.check(toPayer(withMember({}), 'EDIGAMI-DELTA'))).toEqual([]);
+  });
+
+  it('flags loop 2700 to another payer', () => {
+    expect(r.check(toPayer(withMember(partD), 'EDIGAMI-UHC'))).toEqual([
+      "member[0] has loop 2700, but the payer is 'EDIGAMI-UHC', not UMP",
+    ]);
+  });
+});
+
+describe('medicare-part-d-on-a-medicare-member', () => {
+  const r = byId('medicare-part-d-on-a-medicare-member');
+  const medicare = {
+    medicarePlan: 'C',
+    medicareClaimNumber: '900150015A',
+    medicareStart: plainDate(2026, 11, 1),
+  } as const;
+  const date = plainDate(2027, 1, 1);
+
+  it('applies to hcaPebb only', () => {
+    expect(r.senders).toEqual(['hcaPebb']);
+  });
+
+  it('passes Part D on a Medicare member, with the date for Y only', () => {
+    expect(
+      r.check(
+        withMember({ ...medicare, medicarePartD: { enrolled: true, date } }),
+      ),
+    ).toEqual([]);
+    expect(
+      r.check(withMember({ ...medicare, medicarePartD: { enrolled: false } })),
+    ).toEqual([]);
+    expect(r.check(withMember({}))).toEqual([]);
+  });
+
+  it('flags Part D on a member without INS06', () => {
+    expect(
+      r.check(withMember({ medicarePartD: { enrolled: true, date } })),
+    ).toEqual(['member[0] has loop 2700, but no INS06']);
+  });
+
+  it('flags indicator Y without a date, and N with one', () => {
+    expect(
+      r.check(withMember({ ...medicare, medicarePartD: { enrolled: true } })),
+    ).toEqual([
+      "member[0] has Medicare Part D indicator 'Y', but no Part D date (DTP*007)",
+    ]);
+    expect(
+      r.check(
+        withMember({ ...medicare, medicarePartD: { enrolled: false, date } }),
+      ),
+    ).toEqual([
+      "member[0] has Medicare Part D indicator 'N', but a Part D date (DTP*007)",
+    ]);
   });
 });

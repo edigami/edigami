@@ -15,6 +15,7 @@ import { changeSubscriberMailingAddress } from './change-subscriber-mailing-addr
 import { changeSubscriberName } from './change-subscriber-name.ts';
 import { changeSubscriberPlan } from './change-subscriber-plan.ts';
 import { changeSubscriberRetire } from './change-subscriber-retire.ts';
+import { changeSubscriberRetirePartD } from './change-subscriber-retire-part-d.ts';
 import { changeSubscriberRetireUhcMedicare } from './change-subscriber-retire-uhc-medicare.ts';
 import { monthlyAudit } from './monthly-audit.ts';
 import { terminateDependent } from './terminate-dependent.ts';
@@ -44,4 +45,5 @@ export const scenarios: readonly Scenario[] = [
   addSubscriberSignatureDate,
   changeSubscriberRetire,
   changeSubscriberRetireUhcMedicare,
+  changeSubscriberRetirePartD,
 ];

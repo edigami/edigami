@@ -32,6 +32,7 @@ import type {
   Header,
   IncorrectMember,
   InsuranceLine,
+  MedicarePartD,
   MedicarePlan,
   Member,
   PersonName,
@@ -99,6 +100,8 @@ export interface SubscriberInput
   readonly medicareStart?: PlainDate;
   /** DTP*286: the date the subscriber retires (HCA-4.12 #110). Default: none. */
   readonly retirementDate?: PlainDate;
+  /** Loop 2700: Medicare Part D (HCA-4.12 #212–239). Default: none. */
+  readonly medicarePartD?: MedicarePartD;
   /** REF*0F. Default: the SSN, or a generated one if `ssn` is `null`. */
   readonly subscriberId?: string;
   /** REF*1L. Default: the profiles' `groupNumber`. */
@@ -156,6 +159,8 @@ export interface DependentInput
   readonly medicareClaimNumber?: string;
   /** DTP*338: when Medicare Part A/B starts (HCA-4.12 #110). Default: none. */
   readonly medicareStart?: PlainDate;
+  /** Loop 2700: Medicare Part D (HCA-4.12 #212–239). Default: none. */
+  readonly medicarePartD?: MedicarePartD;
   /** REF*1L. Default: the subscriber's. */
   readonly groupNumber?: string;
   /**
@@ -538,6 +543,7 @@ function subscriber(
       : { mailingAddress: copyAddress(input.mailingAddress) }),
     ...copyDisabilities(input.disabilities),
     coverages,
+    ...copyMedicarePartD(input.medicarePartD),
   });
 }
 
@@ -612,7 +618,15 @@ function dependent(
     ...(mailing === undefined ? {} : { mailingAddress: copyAddress(mailing) }),
     ...copyDisabilities(input.disabilities),
     coverages,
+    ...copyMedicarePartD(input.medicarePartD),
   });
+}
+
+/** Loop 2700 as given, copied so the model doesn't share the input's. */
+function copyMedicarePartD(partD: MedicarePartD | undefined): {
+  medicarePartD?: MedicarePartD;
+} {
+  return partD === undefined ? {} : { medicarePartD: { ...partD } };
 }
 
 /** Loop 2200 as given, copied so the model doesn't share the input's. */

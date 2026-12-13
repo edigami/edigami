@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "change-subscriber-retire-part-d",
+    "description": "An employee with Medicare retires at the end of the year, keeps UMP Classic as a retiree and has Medicare Part D (loop 2700) from January, in a changes-only file.",
+    "tags": [
+      "change",
+      "retiree",
+      "medicare",
+      "medicare-part-d",
+      "changes-only"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "hcaPebb",
+    "receiver": "ump",
+    "overrides": {}
+  },
+  "model": {
+    "asOf": {
+      "year": 2026,
+      "month": 12,
+      "day": 15
+    },
+    "time": "1000",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-HCA",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-UMP",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-HCA",
+      "groupReceiverCode": "EDIGAMI-UMP"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-0019",
+      "action": "2"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-HCA"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-UMP"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "001",
+        "maintenanceReason": "04",
+        "benefitStatus": "A",
+        "medicarePlan": "C",
+        "employmentStatus": "AC",
+        "subscriberId": "900180018",
+        "groupNumber": "RZZZZZZ F",
+        "medicareClaimNumber": "900180018A",
+        "retirementDate": {
+          "year": 2026,
+          "month": 12,
+          "day": 31
+        },
+        "medicareStart": {
+          "year": 2026,
+          "month": 10,
+          "day": 1
+        },
+        "name": {
+          "last": "TESTPINE-CEDAR",
+          "first": "TESTGOLF"
+        },
+        "ssn": "900180018",
+        "address": {
+          "lines": [
+            "1473 TESTPOPLAR PL"
+          ],
+          "city": "WENATCHEE",
+          "state": "WA",
+          "zip": "98801"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1961,
+            "month": 10,
+            "day": 9
+          },
+          "gender": "F"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "001",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-UMP-CLASSIC",
+            "coverageLevel": "EMP",
+            "start": {
+              "year": 2026,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ],
+        "medicarePartD": {
+          "enrolled": true,
+          "date": {
+            "year": 2027,
+            "month": 1,
+            "day": 1
+          }
+        }
+      }
+    ]
+  }
+}

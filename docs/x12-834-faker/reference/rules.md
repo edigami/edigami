@@ -113,7 +113,7 @@ Loop 2200 and INS04 `21` (disability) are sent only on a member marked disabled 
 
 ## `signature-date-for-kaiser-and-medicare`
 
-The signature date (`DTP*300`) goes only to the carriers the guide names: Kaiser WA and Kaiser NW here (Medicare Advantage and Regence have no profile yet).
+The signature date (`DTP*300`) goes only to the carriers the guide names: UnitedHealthcare Medicare Advantage (MAPD), Kaiser WA, Kaiser NW and Regence, which administers UMP and so is `ump` here.
 
 - Source: HCA-4.12 #202
 - Senders: `hcaPebb`
@@ -137,4 +137,18 @@ A member sent for INS04 `04` (retirement) is the subscriber, with a REF*1L whose
 A member with a Medicare plan code (INS06 `A`, `B` or `C`) has a Medicare claim number (`REF*F6`) and the date Medicare starts (`DTP*338`); a member without one has neither.
 
 - Source: HCA-4.12 #73, #94, #95, #110 (inferred)
+- Senders: `hcaPebb`
+
+## `medicare-part-d-for-ump`
+
+Medicare Part D (loop 2700) goes only to Regence. The guide’s Regence file is addressed to UMP (`UNIFORM MEDICAL ALL PLANS`, with UMP’s tax ID and policy number), so Regence is `ump` here.
+
+- Source: HCA-4.12 #212–239 (inferred)
+- Senders: `hcaPebb`
+
+## `medicare-part-d-on-a-medicare-member`
+
+Medicare Part D (loop 2700) is sent only on a member with a Medicare plan code (INS06). The Part D date (`DTP*007`) is sent when the indicator (`REF*ZZ`) is `Y`, and only then.
+
+- Source: HCA-4.12 #73, #212–239 (inferred)
 - Senders: `hcaPebb`

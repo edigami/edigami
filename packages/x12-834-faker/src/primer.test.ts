@@ -17,6 +17,7 @@ import { addSubscriberSignatureDate } from './scenarios/add-subscriber-signature
 import { changeDependentDisability } from './scenarios/change-dependent-disability.ts';
 import { changeSubscriberCobra } from './scenarios/change-subscriber-cobra.ts';
 import { changeSubscriberRetire } from './scenarios/change-subscriber-retire.ts';
+import { changeSubscriberRetirePartD } from './scenarios/change-subscriber-retire-part-d.ts';
 import { scenarios } from './scenarios/index.ts';
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
@@ -215,6 +216,23 @@ describe('annotate', () => {
       loop: '2000',
       meaning: 'Medicare Part A/B starts 2026-11-01.',
     });
+  });
+
+  it('reads loop 2700 as Medicare Part D', () => {
+    const rows = annotate(scenarioFixture(changeSubscriberRetirePartD).content);
+    const ls = rows.findIndex((r) => r.name === 'LS');
+    expect(
+      rows.slice(ls, ls + 8).map((r) => `${r.name} ${r.loop}: ${r.meaning}`),
+    ).toEqual([
+      'LS 2700: Additional reporting categories begin: Medicare Part D (LS01 `2700`). Each LX after it is one category, and LE closes the loop.',
+      'LX 2710: Reporting category `1` (LX01): the Medicare Part D indicator.',
+      'N1*75 2750: The reporting category: the Medicare Part D indicator (N102 `MCARE PRTD IND`), for a participant (N101 `75`).',
+      'REF*ZZ 2750: The category’s value: the member has Medicare Part D (REF02 `Y`).',
+      'LX 2710: Reporting category `2` (LX01): the Medicare Part D date.',
+      'N1*75 2750: The reporting category: the Medicare Part D date (N102 `MCARE PRTD DT`), for a participant (N101 `75`).',
+      'DTP*007 2750: Medicare Part D takes effect 2027-01-01.',
+      'LE 2700: Additional reporting categories end: LE01 `2700` closes the LS loop.',
+    ]);
   });
 
   it('reads DTP*300 as the signature date', () => {

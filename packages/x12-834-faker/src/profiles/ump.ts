@@ -9,9 +9,14 @@
 // first, so it stays the default plan (builder.ts, `addCoverage`) and the
 // committed fixtures keep their bytes.
 //
-// The sheet lists a policy number next to some UMP plans, but the guide
-// sends REF*38 only to DeltaCare, UDP and Regence (HCA-4.12 #45), so `ump`
-// sets no `masterPolicyNumber`.
+// Regence administers UMP. The guide names Regence where UMP's file differs,
+// and its sample Regence file is addressed to UMP: `UNIFORM MEDICAL ALL
+// PLANS`, with UMP's tax ID and the policy number the plan sheet lists next
+// to UMP's plans. So what the guide sends to Regence goes to `ump`: the
+// signature date (DTP*300, HCA-4.12 #202) and Medicare Part D (loop 2700,
+// #212–239). The guide sends REF*38 to Regence too (#45), but `ump` sets no
+// `masterPolicyNumber` yet: that is plan step 18a, since it changes every
+// `ump` fixture.
 //
 // The CDHP plans (`UHSA`, `UHSW`) are what a dental file's HSA/CDHP flag
 // (REF*17, `Coverage.familyHsa`) is about. HCA sends that flag to the

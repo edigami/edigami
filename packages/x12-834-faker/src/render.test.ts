@@ -147,6 +147,39 @@ describe('render834Body', () => {
     ]);
   });
 
+  it('writes loop 2700 after the last loop 2300, with the date for Part D Y', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        medicarePartD: { enrolled: true, date: plainDate(2027, 1, 1) },
+      }),
+    );
+    const hd = lines.findIndex((l) => l.startsWith('HD*'));
+    expect(lines.slice(hd + 2)).toEqual([
+      'LS*2700',
+      'LX*1',
+      'N1*75*MCARE PRTD IND',
+      'REF*ZZ*Y',
+      'LX*2',
+      'N1*75*MCARE PRTD DT',
+      'DTP*007*D8*20270101',
+      'LE*2700',
+    ]);
+  });
+
+  it('writes loop 2700 without the date LX for Part D N', () => {
+    const lines = body(
+      withMember({ ...subscriber, medicarePartD: { enrolled: false } }),
+    );
+    expect(lines.slice(lines.indexOf('LS*2700'))).toEqual([
+      'LS*2700',
+      'LX*1',
+      'N1*75*MCARE PRTD IND',
+      'REF*ZZ*N',
+      'LE*2700',
+    ]);
+  });
+
   it('writes the middle name, a second address line and the end date', () => {
     const lines = body(
       withMember({

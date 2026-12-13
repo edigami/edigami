@@ -18,6 +18,7 @@ import { ump } from './profiles/ump.ts';
 import { scenario } from './scenario.ts';
 import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
 import { changeSubscriberRetire } from './scenarios/change-subscriber-retire.ts';
+import { changeSubscriberRetirePartD } from './scenarios/change-subscriber-retire-part-d.ts';
 import { scenarios } from './scenarios/index.ts';
 
 const file = {
@@ -344,6 +345,16 @@ describe('the registry', () => {
     expect(committedFor('change-subscriber-retire')).toStrictEqual([
       'uhcMedicare',
     ]);
+  });
+
+  // Loop 2700 goes to UMP only, and the scenario pins UMP Classic, so
+  // every other carrier refuses it: the fixture is UMP's own.
+  it('builds change-subscriber-retire-part-d for no carrier but ump', () => {
+    expect(
+      combinations(changeSubscriberRetirePartD, receivers).map(
+        (c) => c.outcome,
+      ),
+    ).toStrictEqual(receivers.slice(1).map(() => 'refused'));
   });
 
   it('names a registered scenario in every combinationOf', () => {

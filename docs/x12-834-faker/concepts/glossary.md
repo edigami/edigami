@@ -135,6 +135,10 @@ The federal health plan for people 65 and older. INS06 says which parts the memb
 
 A private health plan that takes the place of Original Medicare; one with prescription drugs is a MAPD plan. UnitedHealthcare's MAPD Balance and Complete (HD04 `MB`, `MC`) are two (HCA-4.12 PEBB codes). Like a [Medicare Supplement](#medicare-supplement) plan, only a member with Medicare (INS06) can have one.
 
+### Medicare Part D
+
+Medicare's prescription drug coverage. HCA sends it in loop 2700, after the member's coverages: `LS*2700`, an LX loop with `N1*75` `MCARE PRTD IND` and `REF*ZZ` `Y` or `N`, another with `N1*75` `MCARE PRTD DT` and `DTP*007`, the date Part D takes effect, then `LE*2700` (HCA-4.12 #212–239). The guide sends it only to [Regence](#regence), and only a member with Medicare (INS06) has it.
+
 ### Medicare Supplement
 
 A health plan that pays what Medicare leaves to the member. Premera's Plans F and G (HD04 `F`, `G`) are two (HCA-4.12 PEBB codes). Only a member with Medicare (INS06) can have one, so the builder refuses it for anyone else.
@@ -153,7 +157,11 @@ One plan for one member: loop 2300. HD03 is the line of business, HD04 the plan,
 
 ### Signature date
 
-`DTP*300` in loop 2300: when the member signed the enrollment, or, on a termination (HD01 `024`), when the signature ends. HCA sends it only to Medicare Advantage, Kaiser WA, Kaiser NW and Regence (HCA-4.12 #202).
+`DTP*300` in loop 2300: when the member signed the enrollment, or, on a termination (HD01 `024`), when the signature ends. HCA sends it only to Medicare Advantage, Kaiser WA, Kaiser NW and [Regence](#regence) (HCA-4.12 #202).
+
+### Regence
+
+The company that administers the Uniform Medical Plan. The HCA guide names Regence where UMP's file differs (REF\*38, DTP\*300, loop 2700), and its sample Regence file is addressed to UMP: `UNIFORM MEDICAL ALL PLANS`, with UMP's tax ID and the policy number the plan sheet lists for UMP's plans. So the faker has no Regence profile: Regence is `ump`.
 
 ### Line of business
 

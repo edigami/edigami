@@ -11,6 +11,7 @@ import type {
   Disability,
   Enrollment834,
   IncorrectMember,
+  MedicarePartD,
   Member,
 } from './model.ts';
 import { type Delimiters, defaultDelimiters, type Segment } from './segment.ts';
@@ -180,6 +181,31 @@ function renderMember(member: Member): Segment[] {
   }
   out.push(...(member.disabilities ?? []).flatMap(renderDisability));
   out.push(...member.coverages.flatMap(renderCoverage));
+  if (member.medicarePartD !== undefined) {
+    out.push(...renderMedicarePartD(member.medicarePartD));
+  }
+  return out;
+}
+
+/**
+ * Loop 2700 (HCA-4.12 #212–239): LS*2700, then one 2710 LX loop per
+ * category, each with its 2750 N1*75 and value, then LE*2700.
+ */
+function renderMedicarePartD(partD: MedicarePartD): Segment[] {
+  const out: Segment[] = [
+    { id: 'LS', elements: ['2700'] },
+    { id: 'LX', elements: ['1'] },
+    { id: 'N1', elements: ['75', 'MCARE PRTD IND'] },
+    { id: 'REF', elements: ['ZZ', partD.enrolled ? 'Y' : 'N'] },
+  ];
+  if (partD.date !== undefined) {
+    out.push(
+      { id: 'LX', elements: ['2'] },
+      { id: 'N1', elements: ['75', 'MCARE PRTD DT'] },
+      { id: 'DTP', elements: ['007', 'D8', formatCcyymmdd(partD.date)] },
+    );
+  }
+  out.push({ id: 'LE', elements: ['2700'] });
   return out;
 }
 

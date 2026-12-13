@@ -27,7 +27,7 @@ Written 2026-12-10. Turns milestone 2 of [RFC 00002](../rfc/00002-x12-834-faker.
 
 **Out of scope:** RFC 00001 catalog rows that the HCA guide doesn't define: BGN08 `RX`, BGN01 `15`, RD8 dates (HCA uses only D8), loops 2100D–H, 2310 and 2320, reinstate (`025`), and member dates DTP\*356/357 (HCA-4.12 #110 lists them but notes they are commented out, so HCA doesn't send them). Item 14 of the [closing plan](making-plans-for-rfc-00001-and-00002.md) names the sender profile expected to bring each one.
 
-**Receivers:** the rest of RFC 00002's list (`kpWa`, `kpNw`, `premera`, `willamette`, `davisVision`, `metLifeVision`), plus two the guide names that the list didn't: `udp` (Uniform Dental Plan, HD04 `1`) and `uhcMedicare` (UnitedHealthcare Medicare Advantage, HD04 `MB` and `MC`). Regence stays out: the guide names it for REF\*38 but gives it no plan code.
+**Receivers:** the rest of RFC 00002's list (`kpWa`, `kpNw`, `premera`, `willamette`, `davisVision`, `metLifeVision`), plus two the guide names that the list didn't: `udp` (Uniform Dental Plan, HD04 `1`) and `uhcMedicare` (UnitedHealthcare Medicare Advantage, HD04 `MB` and `MC`). Regence has no profile of its own: the guide's sample Regence file is addressed to UMP (`UNIFORM MEDICAL ALL PLANS`, UMP's tax ID and policy number), so what the guide sends to Regence goes to `ump` (step 18).
 
 ## Steps
 
@@ -61,6 +61,7 @@ Written 2026-12-10. Turns milestone 2 of [RFC 00002](../rfc/00002-x12-834-faker.
 - [ ] **16. `premera` receiver.** Medicare Supplement Plans F and G (HD04 `F`, `G`), Medicare-eligible retirees only.
 - [ ] **17. `uhcMedicare` receiver.** UnitedHealthcare Medicare Advantage (HD04 `MB`, `MC`).
 - [ ] **18. Medicare Part D.** Loop 2700 with the Part D indicator and date (HCA-4.12 #212–239).
+- [ ] **18a. REF\*38 for `ump`.** The guide sends a master policy number to Regence (HCA-4.12 #45), which is `ump` (step 18). Giving `ump` a placeholder `masterPolicyNumber` changes the bytes of every `ump` fixture.
 - [ ] **19. Everything at once.** One file with every loop and segment the HCA guide allows.
 
 ### D. Invalid catalog
