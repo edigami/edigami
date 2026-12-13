@@ -66,7 +66,7 @@ Written 2026-12-10. Turns milestone 2 of [RFC 00002](../rfc/00002-x12-834-faker.
 
 ### D. Invalid catalog
 
-- [ ] **20. Count mismatches.** GE01 and IEA01 off by one.
+- [x] **20. Count mismatches.** GE01 and IEA01 off by one.
 - [ ] **21. Control-number mismatches.** ISA13/IEA02 and ST02/SE02.
 - [ ] **22. Truncated file.** The last N bytes cut off.
 - [ ] **23. Unknown segment and invalid code.** A segment the guide doesn't define; a code value outside its list.
