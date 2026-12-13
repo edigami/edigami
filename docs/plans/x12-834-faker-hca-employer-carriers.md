@@ -42,7 +42,7 @@ Written 2026-12-10. Turns milestone 2 of [RFC 00002](../rfc/00002-x12-834-faker.
 - [ ] **3. `willamette` receiver.** Willamette Dental, dental only, HD04 `3`.
 - [ ] **4. `davisVision` and `metLifeVision` receivers.** Vision only, HD04 `T1P` and `T3P`.
 - [ ] **5. `kpWa` and `kpNw` receivers.** Health, with their plan variants from the guide's PEBB Codes sheet (`C`, `CV`, `CHSA`, … and `D`, `DHSA`, …).
-- [ ] **6. More `ump` plans and the HSA flag.** UMP Classic, Select, CDHP and the accountable care plans, and REF\*17 with the HSA/CDHP flag (HCA-4.12 #206–210) on CDHP coverage.
+- [ ] **6. More `ump` plans and the HSA flag.** UMP Classic, Select, CDHP and the accountable care plans, and REF\*17 with the HSA/CDHP flag (HCA-4.12 #206–210). The guide sends the flag on the subscriber's dental coverage, telling the dental carrier whether the family is in an HSA/CDHP health plan, so the scenario sets it.
 
 ### B. Wide scenario set
 

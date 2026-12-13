@@ -123,7 +123,7 @@ INS08, for example `AC` (active) in `hcaPebb` files and `FT` (full-time) in the 
 
 ### Coverage
 
-One plan for one member: loop 2300. HD03 is the line of business, HD04 the plan, HD05 the coverage level. `DTP*348` is the start date and `DTP*349` the end date.
+One plan for one member: loop 2300. HD03 is the line of business, HD04 the plan, HD05 the coverage level. `DTP*348` is the start date and `DTP*349` the end date. On a subscriber's dental coverage, HCA can add `REF*17`: whether the family is in an HSA/CDHP health plan, set by the scenario (`familyHsa`).
 
 ### Line of business
 

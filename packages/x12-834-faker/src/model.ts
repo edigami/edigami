@@ -157,4 +157,12 @@ export interface Coverage {
   readonly start: PlainDate;
   /** DTP*349: the last day of coverage. */
   readonly end?: PlainDate;
+  /**
+   * REF*17, after the DTPs: whether the subscriber's family is enrolled in an
+   * HSA/CDHP health plan, rendered as five blanks and then `Y` or `N`
+   * (HCA-4.12 #207–210). Situational: HCA sends it on a subscriber's dental
+   * coverage only (rule `hsa-flag-on-dental-subscriber`). A dental-only file
+   * doesn't carry the health plan, so the scenario sets the flag.
+   */
+  readonly familyHsa?: boolean;
 }

@@ -243,6 +243,7 @@ export class MemberBuilder {
       coverageLevel: c.coverageLevel,
       start: c.start,
       ...(c.end === undefined ? {} : { end: c.end }),
+      ...(c.familyHsa === undefined ? {} : { familyHsa: c.familyHsa }),
     }));
   }
 }

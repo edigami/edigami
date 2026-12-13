@@ -61,3 +61,10 @@ A terminated member (INS03 `024`) has every coverage terminated (HD01 `024`), an
 
 - Source: HCA-4.12 #70, #190, #197 (inferred)
 - Senders: all
+
+## `hsa-flag-on-dental-subscriber`
+
+The HSA/CDHP flag (`REF*17`) is only on a subscriber's dental coverage (HD03 `DEN`).
+
+- Source: HCA-4.12 #207
+- Senders: `hcaPebb`

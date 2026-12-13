@@ -121,6 +121,32 @@ describe('render834Body', () => {
     ]);
   });
 
+  it('writes REF*17 after the coverage dates, five blanks and then the flag', () => {
+    for (const [familyHsa, flag] of [
+      [true, 'Y'],
+      [false, 'N'],
+    ] as const) {
+      const lines = body(
+        withMember({
+          ...subscriber,
+          coverages: subscriber.coverages.map((c) => ({
+            ...c,
+            insuranceLine: 'DEN' as const,
+            plan: 'EDIGAMI-DELTACARE',
+            end: plainDate(2027, 12, 31),
+            familyHsa,
+          })),
+        }),
+      );
+      expect(lines.slice(-4)).toEqual([
+        'HD*021**DEN*EDIGAMI-DELTACARE*EMP',
+        'DTP*348*D8*20270101',
+        'DTP*349*D8*20271231',
+        `REF*17*     ${flag}`,
+      ]);
+    }
+  });
+
   it('writes members and coverages in model order', () => {
     const dental = {
       ...(subscriber.coverages[0] as Member['coverages'][number]),

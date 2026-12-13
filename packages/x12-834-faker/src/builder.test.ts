@@ -194,6 +194,29 @@ describe('Transaction834Builder', () => {
     ).toThrow("receiver 'twoLines' has no DEN plan 'EDIGAMI-UMP-CLASSIC'");
   });
 
+  it("keeps the HSA/CDHP flag on a subscriber's dental coverage", () => {
+    const { insuranceLine: _l, plan: _p, ...neutral } = health;
+    for (const familyHsa of [true, false]) {
+      const model = new Transaction834Builder({
+        sender: hcaPebb,
+        receiver: deltaCare,
+      })
+        .file(file)
+        .addSubscriber(person, (m) => m.addCoverage({ ...neutral, familyHsa }))
+        .build();
+      expect(model.members[0]?.coverages[0]?.familyHsa).toBe(familyHsa);
+    }
+  });
+
+  it('fails the build when the HSA/CDHP flag is on health coverage', () => {
+    const b = new Transaction834Builder({ sender: hcaPebb, receiver: ump })
+      .file(file)
+      .addSubscriber(person, (m) =>
+        m.addCoverage({ ...health, plan: 'EDIGAMI-UMP-CDHP', familyHsa: true }),
+      );
+    expect(() => b.build()).toThrow(/hsa-flag-on-dental-subscriber/);
+  });
+
   it('a dental carrier refuses HLT', () => {
     const b = new Transaction834Builder({
       sender: hcaPebb,

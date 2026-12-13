@@ -233,6 +233,11 @@ describe('the hcaPebb carriers', () => {
   // The guide's HD04 code for each plan, in the order of the PEBB Codes sheet.
   it.each([
     [
+      'ump',
+      ump,
+      ['U', 'UHSA', 'US', 'UW', 'UHSW', 'USW', 'U1', 'U1W', 'U2', 'U2W'],
+    ],
+    [
       'kpWa',
       kpWa,
       ['C', 'CV', 'CHSA', 'CMED', 'CW', 'CVW', 'CHSW', 'C1', 'C1W'],

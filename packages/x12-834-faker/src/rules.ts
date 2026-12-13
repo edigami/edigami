@@ -308,4 +308,33 @@ export const rules: readonly Rule[] = [
       return problems;
     },
   ),
+  rule(
+    'hsa-flag-on-dental-subscriber',
+    {
+      source: 'HCA-4.12 #207',
+      description:
+        "The HSA/CDHP flag (`REF*17`) is only on a subscriber's dental coverage (HD03 `DEN`).",
+      senders: ['hcaPebb'],
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        m.coverages.forEach((c, j) => {
+          if (c.familyHsa === undefined) return;
+          const at = `member[${i}].coverage[${j}]`;
+          if (!m.subscriber) {
+            problems.push(
+              `${at} has REF*17, but member[${i}] is a dependent, not the subscriber`,
+            );
+          }
+          if (c.insuranceLine !== 'DEN') {
+            problems.push(
+              `${at} has REF*17, but HD03 is '${c.insuranceLine}', not 'DEN'`,
+            );
+          }
+        });
+      });
+      return problems;
+    },
+  ),
 ];

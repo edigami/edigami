@@ -207,5 +207,12 @@ function renderCoverage(coverage: Coverage): Segment[] {
       elements: ['349', 'D8', formatCcyymmdd(coverage.end)],
     });
   }
+  if (coverage.familyHsa !== undefined) {
+    // Fixed length (HCA-4.12 #208–210): positions 1–5 blank, 6 the flag.
+    out.push({
+      id: 'REF',
+      elements: ['17', `     ${coverage.familyHsa ? 'Y' : 'N'}`],
+    });
+  }
   return out;
 }

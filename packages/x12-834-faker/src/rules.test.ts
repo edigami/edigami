@@ -474,3 +474,41 @@ describe('reference/rules.md', () => {
     }
   });
 });
+
+describe('hsa-flag-on-dental-subscriber', () => {
+  const r = byId('hsa-flag-on-dental-subscriber');
+
+  it('applies to hcaPebb only', () => {
+    expect(r.senders).toEqual(['hcaPebb']);
+  });
+
+  it("passes the flag on a subscriber's dental coverage, Y or N", () => {
+    for (const familyHsa of [true, false]) {
+      const model = withMember({}, { insuranceLine: 'DEN', familyHsa });
+      expect(r.check(model)).toEqual([]);
+    }
+  });
+
+  it('passes coverage without the flag on any member and line', () => {
+    expect(r.check(withMember({ subscriber: false }))).toEqual([]);
+  });
+
+  it('flags the flag on a dependent', () => {
+    const model = withMember(
+      { subscriber: false },
+      { insuranceLine: 'DEN', familyHsa: true },
+    );
+    expect(r.check(model)).toEqual([
+      'member[0].coverage[0] has REF*17, but member[0] is a dependent, not the subscriber',
+    ]);
+  });
+
+  it('flags the flag on health or vision coverage', () => {
+    for (const insuranceLine of ['HLT', 'VIS'] as const) {
+      const model = withMember({}, { insuranceLine, familyHsa: false });
+      expect(r.check(model)).toEqual([
+        `member[0].coverage[0] has REF*17, but HD03 is '${insuranceLine}', not 'DEN'`,
+      ]);
+    }
+  });
+});
