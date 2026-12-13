@@ -12,6 +12,7 @@ import {
   resolveProfile,
   type SenderProfile,
 } from './profile.ts';
+import { udp } from './udp.ts';
 import { ump } from './ump.ts';
 
 // Test-only layers, so each precedence level is checked on its own.
@@ -171,12 +172,13 @@ describe('hcaPebb with ump', () => {
 });
 
 describe('the hcaPebb carriers', () => {
-  it('registers one carrier per line of business for the thin slice', () => {
-    expect(receivers).toStrictEqual([ump, deltaCare, eyeMed]);
+  it('registers the thin slice carriers first, then the later ones', () => {
+    expect(receivers).toStrictEqual([ump, deltaCare, eyeMed, udp]);
     expect(receivers.map((r) => r.lines.value)).toStrictEqual([
       ['HLT'],
       ['DEN'],
       ['VIS'],
+      ['DEN'],
     ]);
   });
 

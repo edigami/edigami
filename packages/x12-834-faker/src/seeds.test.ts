@@ -18,7 +18,11 @@ import { truthOf } from './truth.ts';
 const seeds = seedsIn({ from: 1, count: propertySeedCount });
 
 /** The scenarios that pin every value, so every seed gives the same file. */
-const fullyPinned = ['add-subscriber-alone', 'add-subscriber-alone-delta-care'];
+const fullyPinned = [
+  'add-subscriber-alone',
+  'add-subscriber-alone-delta-care',
+  'add-subscriber-alone-udp',
+];
 
 /** The segments of a file laid out like the fixtures: `*`, `:`, `~` and LF. */
 function segmentsOf(text: string): string[][] {
@@ -126,7 +130,7 @@ describe.each(scenarios)('many seeds: $id', (s) => {
   it('gives a different file for every seed, unless it pins every value', () => {
     const distinct = new Set(files.map((f) => f.content)).size;
     // Only `add-subscriber-alone` pins every value (step 8's fixture), and
-    // so does its DeltaCare combination.
+    // so do its DeltaCare and UDP combinations.
     expect(distinct).toBe(fullyPinned.includes(s.id) ? 1 : seeds.length);
   });
 });

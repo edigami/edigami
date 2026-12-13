@@ -18,8 +18,9 @@
 //
 // Refined in step 1 of the employer-carriers plan: some differences are the
 // carrier's constants, the same in every file the carrier gets, such as
-// DeltaCare's REF*38 master policy number. One committed fixture shows such a
-// difference; repeating it for every scenario would add files but no case.
+// DeltaCare's and UDP's REF*38 master policy numbers. One committed fixture
+// shows such a difference; repeating it for every scenario would add files
+// but no case.
 // So a build that differs only in the carrier's constants is
 // `carrier-constant`, and the registry test asks for exactly one committed
 // combination per carrier that has constants. The safeguard: a value counts

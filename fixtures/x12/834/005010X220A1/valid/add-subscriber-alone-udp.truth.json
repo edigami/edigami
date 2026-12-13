@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "add-subscriber-alone-udp",
+    "description": "One employee enrolls in the Uniform Dental Plan with no dependents, in a changes-only file; UDP gets a master policy number (REF*38).",
+    "tags": [
+      "addition",
+      "subscriber",
+      "changes-only",
+      "master-policy"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "hcaPebb",
+    "receiver": "udp",
+    "overrides": {
+      "employmentStatus": "FT"
+    }
+  },
+  "model": {
+    "asOf": {
+      "year": 2026,
+      "month": 12,
+      "day": 10
+    },
+    "time": "0930",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-HCA",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-UDP",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-HCA",
+      "groupReceiverCode": "EDIGAMI-UDP"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-0001",
+      "action": "2",
+      "policyNumber": "EDIGAMI-UDP-POLICY"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-HCA"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-UDP"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "021",
+        "maintenanceReason": "28",
+        "benefitStatus": "A",
+        "employmentStatus": "FT",
+        "subscriberId": "900010001",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTNAME",
+          "first": "TESTALPHA"
+        },
+        "ssn": "900010001",
+        "address": {
+          "lines": [
+            "100 TEST ST"
+          ],
+          "city": "OLYMPIA",
+          "state": "WA",
+          "zip": "98501"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1980,
+            "month": 1,
+            "day": 15
+          },
+          "gender": "F"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "021",
+            "insuranceLine": "DEN",
+            "plan": "EDIGAMI-UDP",
+            "coverageLevel": "EMP",
+            "start": {
+              "year": 2027,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

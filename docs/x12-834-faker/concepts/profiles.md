@@ -8,14 +8,14 @@ Every builder stacks four layers. When two layers set the same value, the higher
 
 ```text
 scenario override   values a scenario pins, such as employmentStatus: 'FT'
-receiver            one carrier: ump, deltaCare, eyeMed
+receiver            one carrier: ump, deltaCare, eyeMed, udp
 sender              one sender's companion guide: hcaPebb
 base                TR3 structure and edigami's placeholders
 ```
 
 - **Base** (`profiles/base.ts`) sets every value, so a resolved profile is never missing one. It holds nothing specific to a sender: placeholder IDs such as `EDIGAMI-SENDER`, and code values from the TR3.
 - **Sender** (`profiles/hca-pebb.ts`) holds one sender's rules from its [companion guide](glossary.md#companion-guide). The guide is also the sender's Level 3 authority (see [correctness levels](correctness-levels.md)).
-- **Receiver** (`profiles/ump.ts`, `delta-care.ts`, `eye-med.ts`) holds one carrier's IDs, and declares the [lines of business](glossary.md#line-of-business) and plans it offers.
+- **Receiver** (`profiles/ump.ts`, `delta-care.ts`, `eye-med.ts`, `udp.ts`) holds one carrier's IDs, and declares the [lines of business](glossary.md#line-of-business) and plans it offers.
 - **Override** is a plain value a scenario passes as `profiles.overrides`. It needs no citation: the scenario's comment says why.
 
 Profiles are always passed explicitly. There is no default sender or receiver, so a scenario can't quietly pick up the wrong one.
@@ -76,7 +76,7 @@ A scenario that leaves out the line and plan builds for any receiver of its send
 
 Most of those builds differ only in the carrier's identity: ISA08, GS03, the payer's name and ID, and each HD03 and HD04. A parser reads those the same way for every carrier, so a fixture per carrier would add bytes but no new case. Only a build that differs in anything else is committed, as its own scenario with `combinationOf` naming the one it repeats. A test fails while such a combination isn't committed.
 
-Some differences are the carrier's constants: the same in every file the carrier gets. DeltaCare's `REF*38` master policy number is one (HCA-4.12 #45). Repeating it for every scenario would add files but no case, so a build that differs only in the carrier's constants is `carrier-constant`, and exactly one such combination per carrier is committed (`add-subscriber-alone-delta-care` for DeltaCare). A value counts as a constant only while the file carries exactly the receiver profile's value. If a file carries another, the build differs and must be committed.
+Some differences are the carrier's constants: the same in every file the carrier gets. DeltaCare's and the Uniform Dental Plan's `REF*38` master policy numbers are two (HCA-4.12 #45). Repeating it for every scenario would add files but no case, so a build that differs only in the carrier's constants is `carrier-constant`, and exactly one such combination per carrier is committed (`add-subscriber-alone-delta-care` for DeltaCare, `add-subscriber-alone-udp` for UDP). A value counts as a constant only while the file carries exactly the receiver profile's value. If a file carries another, the build differs and must be committed.
 
 ## Departures from the guide
 

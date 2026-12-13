@@ -12,6 +12,7 @@ import { eyeMed } from './profiles/eye-med.ts';
 import { hcaPebb } from './profiles/hca-pebb.ts';
 import { receivers } from './profiles/index.ts';
 import type { ReceiverProfile } from './profiles/profile.ts';
+import { udp } from './profiles/udp.ts';
 import { ump } from './profiles/ump.ts';
 import { scenario } from './scenario.ts';
 import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
@@ -100,6 +101,7 @@ describe('withoutCarrierConstants', () => {
   it('knows which carriers have constants', () => {
     expect(receivers.filter(hasCarrierConstants).map((r) => r.name)).toEqual([
       'deltaCare',
+      'udp',
     ]);
   });
 });
@@ -127,13 +129,17 @@ describe('combinations', () => {
     });
   });
 
-  it("calls DeltaCare's REF*38 a carrier constant", () => {
+  it("calls DeltaCare's and UDP's REF*38 a carrier constant", () => {
     expect(neutral.build(undefined, deltaCare).header.policyNumber).toBe(
       'EDIGAMI-DELTA-POLICY',
+    );
+    expect(neutral.build(undefined, udp).header.policyNumber).toBe(
+      'EDIGAMI-UDP-POLICY',
     );
     expect(combinations(neutral, receivers)).toStrictEqual([
       { receiver: 'deltaCare', outcome: 'carrier-constant' },
       { receiver: 'eyeMed', outcome: 'same' },
+      { receiver: 'udp', outcome: 'carrier-constant' },
     ]);
   });
 
@@ -156,6 +162,7 @@ describe('combinations', () => {
     expect(combinations(pinnedPolicy, receivers)).toStrictEqual([
       { receiver: 'deltaCare', outcome: 'same' },
       { receiver: 'eyeMed', outcome: 'same' },
+      { receiver: 'udp', outcome: 'same' },
     ]);
   });
 
@@ -185,6 +192,7 @@ describe('combinations', () => {
     expect(combinations(pinned, receivers)).toStrictEqual([
       { receiver: 'deltaCare', outcome: 'refused' },
       { receiver: 'eyeMed', outcome: 'refused' },
+      { receiver: 'udp', outcome: 'refused' },
     ]);
   });
 
@@ -271,10 +279,11 @@ describe('the registry', () => {
     }
   });
 
-  it('builds add-subscriber-alone for all three thin-slice carriers', () => {
+  it('builds add-subscriber-alone for every hcaPebb carrier', () => {
     expect(combinations(addSubscriberAlone, receivers)).toStrictEqual([
       { receiver: 'deltaCare', outcome: 'carrier-constant' },
       { receiver: 'eyeMed', outcome: 'same' },
+      { receiver: 'udp', outcome: 'carrier-constant' },
     ]);
   });
 });

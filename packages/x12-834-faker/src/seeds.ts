@@ -56,8 +56,8 @@ export function seededFixture(scenario: Scenario, seed: number): Fixture {
 /**
  * Every scenario in `list`, built with every seed in `range`. A file the same
  * as an earlier one of its scenario is left out: a scenario that pins every
- * value (`add-subscriber-alone` and its DeltaCare combination) gives one
- * file, not one per seed.
+ * value (`add-subscriber-alone` and its DeltaCare and UDP combinations)
+ * gives one file, not one per seed.
  */
 export function seededFixtures(
   range: SeedRange,

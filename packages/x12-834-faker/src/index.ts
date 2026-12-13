@@ -119,6 +119,7 @@ export {
   resolveProfile,
   type SenderProfile,
 } from './profiles/profile.ts';
+export { udp } from './profiles/udp.ts';
 export { ump } from './profiles/ump.ts';
 export { referenceDocs, rulesReference } from './reference.ts';
 export {
