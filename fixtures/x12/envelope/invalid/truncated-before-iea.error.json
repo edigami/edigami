@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "truncated-before-iea",
+    "description": "The file is cut off just before the IEA, in a file with several groups.",
+    "tags": [
+      "truncated",
+      "several-groups",
+      "lf"
+    ]
+  },
+  "error": {
+    "kind": "truncated",
+    "segment": "IEA",
+    "expected": 1127,
+    "actual": 1110
+  }
+}

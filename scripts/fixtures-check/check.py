@@ -82,6 +82,13 @@ REASONS: dict[str, Reason] = {
         "3",
         r"SE id={actual} does not match ST id={expected}",
     ),
+    # TA1 code 023: premature end of file. The cut stays inside the IEA, so
+    # this is the only error; the message names ISA13, not the lengths.
+    "truncated": Reason(
+        "interchange",
+        "ISA_023_premature_eof",
+        r'Mandatory segment "Interchange Control Trailer" \(IEA=\S+\) missing',
+    ),
 }
 
 

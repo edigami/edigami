@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "truncated-iea-terminator",
+    "description": "The file is cut off just before the IEA’s segment terminator.",
+    "tags": [
+      "truncated",
+      "one-group",
+      "lf"
+    ]
+  },
+  "error": {
+    "kind": "truncated",
+    "segment": "IEA",
+    "expected": 608,
+    "actual": 606
+  }
+}

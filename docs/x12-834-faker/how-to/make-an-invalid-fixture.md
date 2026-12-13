@@ -8,7 +8,7 @@ The builder never makes a broken file. A [mutation](../concepts/glossary.md#muta
 
 An invalid envelope fixture breaks one of the valid files in [`fixtures/x12/envelope/`](../../../fixtures/x12/envelope/SOURCES.md), named by its case id in `envelope-fixtures.ts`. Break one thing only, so the file fails for one reason.
 
-The error must be a kind pyx12 can report. The kinds are the `ErrorKind` type in `invalid.ts`: `se-count-mismatch`, `ge-count-mismatch`, `iea-count-mismatch`, `interchange-control-number-mismatch`, `group-control-number-mismatch` and `transaction-control-number-mismatch`.
+The error must be a kind pyx12 can report. The kinds are the `ErrorKind` type in `invalid.ts`: `se-count-mismatch`, `ge-count-mismatch`, `iea-count-mismatch`, `interchange-control-number-mismatch`, `group-control-number-mismatch`, `transaction-control-number-mismatch` and `truncated`.
 
 ## 2. Write the case
 
@@ -49,7 +49,8 @@ export const seCountTwoTooFew: EnvelopeInvalidCase = {
 - `base` is the valid case it breaks.
 - `breaks` gets the valid segments and returns the mutations and the error. Read the expected value from the segments, so the error can't drift from the file.
 - `setElement`, `removeSegment` and `insertAfter` in `mutate.ts` make the mutations. Each picks a segment by its ID and, with `nth`, which one: `-1` is the last.
-- `invalidFixtures()` throws if the mutations leave the file as it was.
+- To cut off the end of the file instead, return `mutations: []` and `cut`, the number of bytes to cut. `breaks` also gets the valid file's text as its second argument, to work the cut out from. `truncate()` in `envelope-fixtures.ts` does this, and keeps the cut inside the IEA: a deeper cut also loses the GE or SE, and pyx12 reports each missing trailer as another error.
+- `invalidFixtures()` throws if the mutations and the cut leave the file as it was.
 
 ## 3. Write the fixture and check it
 

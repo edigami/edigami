@@ -48,14 +48,15 @@ A failing run prints the files that failed; their names give the scenario and se
 
 For an invalid file, pyx12 must report exactly one error, and it must be the one the `.error.json` records. The `REASONS` table in `check.py` maps each `kind` to where pyx12 reports it (interchange, group, transaction, segment or element), its pyx12 error code and a pattern for its message, with the expected and actual values filled in:
 
-| `kind`                                | Level       | Code                              | pyx12 message                                                  |
-| ------------------------------------- | ----------- | --------------------------------- | -------------------------------------------------------------- |
-| `se-count-mismatch`                   | transaction | `4`                               | `SE count of <actual> for SE02=… is wrong. I count <expected>` |
-| `ge-count-mismatch`                   | group       | `5`                               | `GE count of <actual> for GE02=… is wrong. I count <expected>` |
-| `iea-count-mismatch`                  | interchange | `ISA_021_invalid_group_count`     | `IEA count for IEA02=… is wrong` (without the counts)          |
-| `interchange-control-number-mismatch` | interchange | `ISA_001_control_number_mismatch` | `IEA id=<actual> does not match ISA id=<expected>`             |
-| `group-control-number-mismatch`       | group       | `4`                               | `GE id=<actual> does not match GS id=<expected>`               |
-| `transaction-control-number-mismatch` | transaction | `3`                               | `SE id=<actual> does not match ST id=<expected>`               |
+| `kind`                                | Level       | Code                              | pyx12 message                                                     |
+| ------------------------------------- | ----------- | --------------------------------- | ----------------------------------------------------------------- |
+| `se-count-mismatch`                   | transaction | `4`                               | `SE count of <actual> for SE02=… is wrong. I count <expected>`    |
+| `ge-count-mismatch`                   | group       | `5`                               | `GE count of <actual> for GE02=… is wrong. I count <expected>`    |
+| `iea-count-mismatch`                  | interchange | `ISA_021_invalid_group_count`     | `IEA count for IEA02=… is wrong` (without the counts)             |
+| `interchange-control-number-mismatch` | interchange | `ISA_001_control_number_mismatch` | `IEA id=<actual> does not match ISA id=<expected>`                |
+| `group-control-number-mismatch`       | group       | `4`                               | `GE id=<actual> does not match GS id=<expected>`                  |
+| `transaction-control-number-mismatch` | transaction | `3`                               | `SE id=<actual> does not match ST id=<expected>`                  |
+| `truncated`                           | interchange | `ISA_023_premature_eof`           | `Mandatory segment "Interchange Control Trailer" (IEA=…) missing` |
 
 A file whose sidecar is missing, or whose `kind` isn't in the table, fails. When the faker gets a new `ErrorKind`, add its row here and in `REASONS`.
 

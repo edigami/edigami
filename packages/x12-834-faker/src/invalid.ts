@@ -1,7 +1,8 @@
 // Invalid fixtures (RFC 00001, coverage; RFC 00002, section 9): a valid file
 // with one thing broken after rendering (mutate.ts). In place of a
 // `.truth.json`, each `.x12` file in an `invalid/` folder has a `.error.json`
-// sidecar: the error a parser should report, an `ExpectedError`.
+// sidecar: the error a parser should report, an `ExpectedError`. A break in
+// the text itself, such as a cut-off end, is applied to the serialized file.
 import type { Fixture } from './fixture.ts';
 import { type Mutation, mutate } from './mutate.ts';
 import type { Delimiters, Layout, Segment } from './segment.ts';
@@ -19,6 +20,8 @@ export const expectedErrorSchemaVersion = 1;
  * - `interchange-control-number-mismatch`: IEA02 isn't the ISA13.
  * - `group-control-number-mismatch`: GE02 isn't the group's GS06.
  * - `transaction-control-number-mismatch`: SE02 isn't the set's ST02.
+ * - `truncated`: the file ends before its IEA does. `expected` and `actual`
+ *   are the file's length in bytes before and after the cut.
  */
 export type ErrorKind =
   | 'se-count-mismatch'
@@ -26,7 +29,8 @@ export type ErrorKind =
   | 'iea-count-mismatch'
   | 'interchange-control-number-mismatch'
   | 'group-control-number-mismatch'
-  | 'transaction-control-number-mismatch';
+  | 'transaction-control-number-mismatch'
+  | 'truncated';
 
 /** The error itself: what a parser should report. Every value is JSON-safe. */
 export interface ErrorRecord {
@@ -69,8 +73,13 @@ export interface InvalidCase {
   readonly tags: readonly string[];
   /** The valid file's rendered segments. */
   readonly segments: readonly Segment[];
-  /** What breaks it, applied in order. At least one. */
+  /** What breaks its segments, applied in order. At least one, unless `cut` is given. */
   readonly mutations: readonly Mutation[];
+  /**
+   * How many bytes to cut off the end of the serialized file, after the
+   * mutations. Every fixture is ASCII, so a byte is a character.
+   */
+  readonly cut?: number;
   readonly delimiters: Delimiters;
   readonly layout: Layout;
   readonly error: ErrorRecord;
@@ -78,18 +87,30 @@ export interface InvalidCase {
 
 /**
  * The `.x12` file and its `.error.json` sidecar for one invalid case.
- * Throws if the mutations leave the file as it was.
+ * Throws if the mutations and the cut leave the file as it was.
  */
 export function invalidFixtures(c: InvalidCase): [Fixture, Fixture] {
-  if (c.mutations.length === 0) {
-    throw new RangeError(`invalid fixture '${c.id}' has no mutations`);
+  if (c.mutations.length === 0 && c.cut === undefined) {
+    throw new RangeError(
+      `invalid fixture '${c.id}' has no mutations and no cut`,
+    );
   }
   const valid = serialize(c.segments, c.delimiters, c.layout);
-  const content = serialize(
+  const mutated = serialize(
     mutate(c.segments, ...c.mutations),
     c.delimiters,
     c.layout,
   );
+  if (
+    c.cut !== undefined &&
+    (!Number.isInteger(c.cut) || c.cut < 1 || c.cut >= mutated.length)
+  ) {
+    throw new RangeError(
+      `the cut of invalid fixture '${c.id}' must be 1 to ${mutated.length - 1} bytes, got ${c.cut}`,
+    );
+  }
+  const content =
+    c.cut === undefined ? mutated : mutated.slice(0, mutated.length - c.cut);
   if (content === valid) {
     throw new RangeError(
       `the mutations of invalid fixture '${c.id}' don't change the file`,

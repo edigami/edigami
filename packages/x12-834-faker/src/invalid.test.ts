@@ -95,6 +95,41 @@ describe('invalidFixtures', () => {
       }),
     ).toThrow(/don't change the file/);
   });
+
+  describe('with a cut', () => {
+    const valid = serialize(segments, defaultDelimiters, linePerSegment);
+    const truncated: InvalidCase = {
+      ...wrongSe01,
+      id: 'truncated',
+      mutations: [],
+      cut: 5,
+      error: {
+        kind: 'truncated',
+        segment: 'IEA',
+        expected: valid.length,
+        actual: valid.length - 5,
+      },
+    };
+
+    it('cuts the bytes off the end of the valid file', () => {
+      const [cut] = invalidFixtures(truncated);
+      expect(cut.content).toBe(valid.slice(0, -5));
+    });
+
+    it('cuts after the mutations', () => {
+      const [cut] = invalidFixtures({
+        ...truncated,
+        mutations: wrongSe01.mutations,
+      });
+      expect(cut.content).toBe(x12.content.slice(0, -5));
+    });
+
+    it.each([0, -1, 1.5, valid.length])('refuses a cut of %d', (n) => {
+      expect(() => invalidFixtures({ ...truncated, cut: n })).toThrow(
+        /must be 1 to/,
+      );
+    });
+  });
 });
 
 describe('formatExpectedError', () => {

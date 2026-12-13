@@ -13,7 +13,8 @@
 // belongs in the invalid fixtures (RFC 00001).
 //
 // The invalid envelope fixtures in `invalid/` are valid ones with one control
-// value broken after rendering (mutate.ts). Each has a `.error.json` (an
+// value broken after rendering (mutate.ts), or with the end of the file cut
+// off. Each has a `.error.json` (an
 // `ExpectedError`, invalid.ts) instead of a truth; `pnpm fixtures:check`
 // checks that pyx12 rejects the file for that reason.
 import { plainDate } from './dates.ts';
@@ -323,11 +324,17 @@ export interface EnvelopeInvalidCase {
   /** The id of the valid envelope case it breaks. */
   readonly base: string;
   /**
-   * What breaks the base's segments, and the error a parser should report.
-   * Reads the expected value from the valid segments, so it can't drift.
+   * What breaks the base, and the error a parser should report. Gets the
+   * valid segments and the valid file's text, and reads the expected value
+   * from them, so it can't drift. `cut` is how many bytes to cut off the end
+   * of the file, after the mutations.
    */
-  readonly breaks: (segments: readonly Segment[]) => {
+  readonly breaks: (
+    segments: readonly Segment[],
+    text: string,
+  ) => {
     readonly mutations: readonly Mutation[];
+    readonly cut?: number;
     readonly error: ErrorRecord;
   };
 }
@@ -410,6 +417,34 @@ function trailerControlNumberOff(
         segment: trailer,
         element: `${trailer}02`,
         expected,
+        actual,
+      },
+    };
+  };
+}
+
+/**
+ * The file cut off so that only its first `keep(text)` bytes are left. The
+ * cut stays inside the IEA: a deeper one also loses the GE or SE, and pyx12
+ * reports each missing trailer as another error.
+ */
+function truncate(
+  keep: (text: string) => number,
+): EnvelopeInvalidCase['breaks'] {
+  return (_, text) => {
+    const actual = keep(text);
+    if (actual < text.lastIndexOf('IEA') || actual >= text.trimEnd().length) {
+      throw new RangeError(
+        `a cut to ${actual} of ${text.length} bytes isn't inside the IEA`,
+      );
+    }
+    return {
+      mutations: [],
+      cut: text.length - actual,
+      error: {
+        kind: 'truncated',
+        segment: 'IEA',
+        expected: text.length,
         actual,
       },
     };
@@ -523,6 +558,38 @@ export const envelopeInvalidCases: readonly EnvelopeInvalidCase[] = [
     base: 'one-set-crlf',
     breaks: trailerControlNumberOff('SE', 1, next),
   },
+  {
+    id: 'truncated-iea-terminator',
+    description:
+      'The file is cut off just before the IEA’s segment terminator.',
+    tags: ['truncated', 'one-group', 'lf'],
+    base: 'one-set-line-per-segment',
+    breaks: truncate((text) => text.trimEnd().length - 1),
+  },
+  {
+    id: 'truncated-inside-iea02-crlf',
+    description:
+      'The file is cut off inside IEA02, four digits short, in a CRLF file.',
+    tags: ['truncated', 'one-group', 'crlf'],
+    base: 'one-set-crlf',
+    breaks: truncate((text) => text.trimEnd().length - 1 - 4),
+  },
+  {
+    id: 'truncated-before-iea-one-line',
+    description:
+      'The file is cut off just before the IEA, in a file on one line.',
+    tags: ['truncated', 'one-group', 'one-line'],
+    base: 'one-set-one-line',
+    breaks: truncate((text) => text.lastIndexOf('IEA')),
+  },
+  {
+    id: 'truncated-before-iea',
+    description:
+      'The file is cut off just before the IEA, in a file with several groups.',
+    tags: ['truncated', 'several-groups', 'lf'],
+    base: 'several-groups',
+    breaks: truncate((text) => text.lastIndexOf('IEA')),
+  },
 ];
 
 function envelopeCaseById(id: string): EnvelopeCase {
@@ -533,13 +600,25 @@ function envelopeCaseById(id: string): EnvelopeCase {
   return found;
 }
 
+/** What one invalid envelope case breaks, and the error it records. */
+export function envelopeBreaksOf(
+  c: EnvelopeInvalidCase,
+): ReturnType<EnvelopeInvalidCase['breaks']> {
+  const base = envelopeCaseById(c.base);
+  const segments = envelopeSegments(base);
+  return c.breaks(segments, serialize(segments, base.delimiters, base.layout));
+}
+
 /** The `.x12` file and `.error.json` of one invalid envelope case. */
 export function envelopeInvalidFixtures(
   c: EnvelopeInvalidCase,
 ): [Fixture, Fixture] {
   const base = envelopeCaseById(c.base);
   const segments = envelopeSegments(base);
-  const { mutations, error } = c.breaks(segments);
+  const { mutations, cut, error } = c.breaks(
+    segments,
+    serialize(segments, base.delimiters, base.layout),
+  );
   return invalidFixtures({
     folder: envelopeFolder,
     id: c.id,
@@ -547,10 +626,20 @@ export function envelopeInvalidFixtures(
     tags: c.tags,
     segments,
     mutations,
+    ...(cut === undefined ? {} : { cut }),
     delimiters: base.delimiters,
     layout: base.layout,
     error,
   });
+}
+
+/** The error of an invalid case, for its row in `SOURCES.md`. */
+function errorCell(error: ErrorRecord): string {
+  const what =
+    error.kind === 'truncated'
+      ? `${error.actual} of ${error.expected} bytes left`
+      : `${error.element ?? error.segment}: ${error.actual}, not ${error.expected}`;
+  return `\`${error.kind}\` (${what})`;
 }
 
 /** Escapes text for a Markdown table cell. */
@@ -593,18 +682,18 @@ export function envelopeSourcesFixture(
     '',
     '## Invalid files',
     '',
-    'Each file in `invalid/` is a valid file above with one value broken after rendering. Its `.error.json` records the error a parser should report: the kind, the segment and element, and the expected and actual values. `pnpm fixtures:check` checks that pyx12 rejects the file for that reason.',
+    'Each file in `invalid/` is a valid file above with one value broken after rendering, or with the end of the file cut off. Its `.error.json` records the error a parser should report: the kind, the segment and element, and the expected and actual values. `pnpm fixtures:check` checks that pyx12 rejects the file for that reason.',
     '',
     '| File | What is broken | Error | Based on | Source |',
     '| --- | --- | --- | --- | --- |',
   );
   for (const c of invalidList) {
     const file = `invalid/${c.id}.x12`;
-    const { error } = c.breaks(envelopeSegments(envelopeCaseById(c.base)));
+    const { error } = envelopeBreaksOf(c);
     const row = [
       `[\`${file}\`](${file})`,
       cell(c.description),
-      `\`${error.kind}\` (${error.element ?? error.segment}: ${error.actual}, not ${error.expected})`,
+      errorCell(error),
       `[\`${c.base}\`](valid/${c.base}.x12)`,
       'synthetic, written for edigami',
     ];

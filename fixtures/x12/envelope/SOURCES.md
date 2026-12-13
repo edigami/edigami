@@ -20,7 +20,7 @@ These files test what doesn’t depend on the transaction set: ISA, GS and ST en
 
 ## Invalid files
 
-Each file in `invalid/` is a valid file above with one value broken after rendering. Its `.error.json` records the error a parser should report: the kind, the segment and element, and the expected and actual values. `pnpm fixtures:check` checks that pyx12 rejects the file for that reason.
+Each file in `invalid/` is a valid file above with one value broken after rendering, or with the end of the file cut off. Its `.error.json` records the error a parser should report: the kind, the segment and element, and the expected and actual values. `pnpm fixtures:check` checks that pyx12 rejects the file for that reason.
 
 | File | What is broken | Error | Based on | Source |
 | --- | --- | --- | --- | --- |
@@ -35,3 +35,7 @@ Each file in `invalid/` is a valid file above with one value broken after render
 | [`invalid/iea02-without-leading-zeros-one-line.x12`](invalid/iea02-without-leading-zeros-one-line.x12) | IEA02 is ISA13 without its leading zeros, in a file on one line. | `interchange-control-number-mismatch` (IEA02: 102, not 000000102) | [`one-set-one-line`](valid/one-set-one-line.x12) | synthetic, written for edigami |
 | [`invalid/se02-repeats-previous-set.x12`](invalid/se02-repeats-previous-set.x12) | The third set’s SE02 repeats the second set’s control number instead of its own ST02. | `transaction-control-number-mismatch` (SE02: 0002, not 0003) | [`several-sets-one-group`](valid/several-sets-one-group.x12) | synthetic, written for edigami |
 | [`invalid/se02-next-set-crlf.x12`](invalid/se02-next-set-crlf.x12) | SE02 is the next set’s control number instead of its own ST02, in a CRLF file. | `transaction-control-number-mismatch` (SE02: 0002, not 0001) | [`one-set-crlf`](valid/one-set-crlf.x12) | synthetic, written for edigami |
+| [`invalid/truncated-iea-terminator.x12`](invalid/truncated-iea-terminator.x12) | The file is cut off just before the IEA’s segment terminator. | `truncated` (606 of 608 bytes left) | [`one-set-line-per-segment`](valid/one-set-line-per-segment.x12) | synthetic, written for edigami |
+| [`invalid/truncated-inside-iea02-crlf.x12`](invalid/truncated-inside-iea02-crlf.x12) | The file is cut off inside IEA02, four digits short, in a CRLF file. | `truncated` (620 of 627 bytes left) | [`one-set-crlf`](valid/one-set-crlf.x12) | synthetic, written for edigami |
+| [`invalid/truncated-before-iea-one-line.x12`](invalid/truncated-before-iea-one-line.x12) | The file is cut off just before the IEA, in a file on one line. | `truncated` (573 of 589 bytes left) | [`one-set-one-line`](valid/one-set-one-line.x12) | synthetic, written for edigami |
+| [`invalid/truncated-before-iea.x12`](invalid/truncated-before-iea.x12) | The file is cut off just before the IEA, in a file with several groups. | `truncated` (1110 of 1127 bytes left) | [`several-groups`](valid/several-groups.x12) | synthetic, written for edigami |

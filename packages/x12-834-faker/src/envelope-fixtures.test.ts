@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type EnvelopeCase,
+  envelopeBreaksOf,
   envelopeCases,
   envelopeFixtures,
   envelopeInvalidCases,
@@ -147,6 +148,17 @@ describe('envelope fixtures', () => {
 describe('invalid envelope fixtures', () => {
   const baseOf = (id: string): EnvelopeCase =>
     envelopeCases.find((c) => c.id === id) as EnvelopeCase;
+  const changing = envelopeInvalidCases.filter(
+    (c) => envelopeBreaksOf(c).cut === undefined,
+  );
+  const cutting = envelopeInvalidCases.filter(
+    (c) => envelopeBreaksOf(c).cut !== undefined,
+  );
+
+  it('has cases that change an element and cases that cut the file', () => {
+    expect(changing.length).toBeGreaterThan(0);
+    expect(cutting.length).toBeGreaterThan(0);
+  });
 
   it('has distinct ids, none shared with a valid file', () => {
     const ids = envelopeInvalidCases.map((c) => c.id);
@@ -157,11 +169,11 @@ describe('invalid envelope fixtures', () => {
   });
 
   // RFC 00002, section 15: wrong SE01 and mismatched control numbers; the
-  // HCA employer carriers plan, steps 20 and 21: wrong GE01 and IEA01, and
-  // mismatched ISA13/IEA02 and ST02/SE02.
+  // HCA employer carriers plan, steps 20–22: wrong GE01 and IEA01,
+  // mismatched ISA13/IEA02 and ST02/SE02, and a file cut off.
   it('covers every kind', () => {
     const kinds = envelopeInvalidCases.map(
-      (c) => c.breaks(envelopeSegments(baseOf(c.base))).error.kind,
+      (c) => envelopeBreaksOf(c).error.kind,
     );
     expect(new Set(kinds)).toEqual(
       new Set([
@@ -171,11 +183,12 @@ describe('invalid envelope fixtures', () => {
         'interchange-control-number-mismatch',
         'group-control-number-mismatch',
         'transaction-control-number-mismatch',
+        'truncated',
       ]),
     );
   });
 
-  it.each(envelopeInvalidCases)(
+  it.each(changing)(
     '$id: changes one element of its base, to the recorded value',
     (c) => {
       const base = baseOf(c.base);
@@ -213,7 +226,7 @@ describe('invalid envelope fixtures', () => {
     },
   );
 
-  it.each(envelopeInvalidCases)('$id: keeps its base’s layout', (c) => {
+  it.each(changing)('$id: keeps its base’s layout', (c) => {
     const base = baseOf(c.base);
     const [x12, sidecar] = envelopeInvalidFixtures(c);
     const text = content(base);
@@ -226,6 +239,21 @@ describe('invalid envelope fixtures', () => {
       text.replace(/[^\r\n]/g, ''),
     );
   });
+
+  it.each(cutting)(
+    '$id: is its base cut off inside the IEA, at the recorded byte',
+    (c) => {
+      const text = content(baseOf(c.base));
+      const [x12, sidecar] = envelopeInvalidFixtures(c);
+      const { error } = JSON.parse(sidecar.content) as ExpectedError;
+      expect(error.expected).toBe(text.length);
+      expect(x12.content).toBe(text.slice(0, Number(error.actual)));
+      expect(x12.content.length).toBeGreaterThanOrEqual(
+        text.lastIndexOf('IEA'),
+      );
+      expect(x12.content.length).toBeLessThan(text.trimEnd().length);
+    },
+  );
 
   it('refuses an unknown base', () => {
     const c = { ...envelopeInvalidCases[0], base: 'no-such' };
