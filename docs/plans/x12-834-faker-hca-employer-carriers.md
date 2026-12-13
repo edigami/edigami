@@ -33,16 +33,16 @@ Written 2026-12-10. Turns milestone 2 of [RFC 00002](../rfc/00002-x12-834-faker.
 
 ### Before A. Groundwork
 
-- [ ] **0. Move file access to `node:fs/promises`.** Replace the sync `node:fs` calls in `packages/x12-834-faker/src/cli.ts`, `seeds-cli.ts`, the test files (`cross-checks`, `determinism`, `docs`, `fixtures`, `package`, `primer`) and `scripts/sync-jsr-versions.mjs` with their `node:fs/promises` versions. `existsSync` becomes `access` or `stat` with the error caught. Behavior and output don't change: the drift check and the byte-for-byte cross-checks show it.
+- [x] **0. Move file access to `node:fs/promises`.** Replace the sync `node:fs` calls in `packages/x12-834-faker/src/cli.ts`, `seeds-cli.ts`, the test files (`cross-checks`, `determinism`, `docs`, `fixtures`, `package`, `primer`) and `scripts/sync-jsr-versions.mjs` with their `node:fs/promises` versions. `existsSync` becomes `access` or `stat` with the error caught. Behavior and output don't change: the drift check and the byte-for-byte cross-checks show it.
 
 ### A. Carrier differences
 
-- [ ] **1. REF\*38 master policy number** (HCA-4.12 #43–45). The model gets an optional transaction-level policy number; `deltaCare` sets a placeholder. `deltaCare` files then differ from `ump` files beyond IDs, so the combination check commits them.
-- [ ] **2. `udp` receiver.** Uniform Dental Plan, dental only, HD04 `1`, with its own REF\*38.
-- [ ] **3. `willamette` receiver.** Willamette Dental, dental only, HD04 `3`.
-- [ ] **4. `davisVision` and `metLifeVision` receivers.** Vision only, HD04 `T1P` and `T3P`.
-- [ ] **5. `kpWa` and `kpNw` receivers.** Health, with their plan variants from the guide's PEBB Codes sheet (`C`, `CV`, `CHSA`, … and `D`, `DHSA`, …).
-- [ ] **6. More `ump` plans and the HSA flag.** UMP Classic, Select, CDHP and the accountable care plans, and REF\*17 with the HSA/CDHP flag (HCA-4.12 #206–210). The guide sends the flag on the subscriber's dental coverage, telling the dental carrier whether the family is in an HSA/CDHP health plan, so the scenario sets it.
+- [x] **1. REF\*38 master policy number** (HCA-4.12 #43–45). The model gets an optional transaction-level policy number; `deltaCare` sets a placeholder. `deltaCare` files then differ from `ump` files beyond IDs, so the combination check commits them.
+- [x] **2. `udp` receiver.** Uniform Dental Plan, dental only, HD04 `1`, with its own REF\*38.
+- [x] **3. `willamette` receiver.** Willamette Dental, dental only, HD04 `3`.
+- [x] **4. `davisVision` and `metLifeVision` receivers.** Vision only, HD04 `T1P` and `T3P`.
+- [x] **5. `kpWa` and `kpNw` receivers.** Health, with their plan variants from the guide's PEBB Codes sheet (`C`, `CV`, `CHSA`, … and `D`, `DHSA`, …).
+- [x] **6. More `ump` plans and the HSA flag.** UMP Classic, Select, CDHP and the accountable care plans, and REF\*17 with the HSA/CDHP flag (HCA-4.12 #206–210). The guide sends the flag on the subscriber's dental coverage, telling the dental carrier whether the family is in an HSA/CDHP health plan, so the scenario sets it.
 
 ### B. Wide scenario set
 
