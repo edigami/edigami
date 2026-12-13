@@ -17,6 +17,8 @@ import { uhcMedicare } from './profiles/uhc-medicare.ts';
 import { ump } from './profiles/ump.ts';
 import { scenario } from './scenario.ts';
 import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
+import { allAtOnce } from './scenarios/all-at-once.ts';
+import { allAtOnceDental } from './scenarios/all-at-once-dental.ts';
 import { changeSubscriberRetire } from './scenarios/change-subscriber-retire.ts';
 import { changeSubscriberRetirePartD } from './scenarios/change-subscriber-retire-part-d.ts';
 import { scenarios } from './scenarios/index.ts';
@@ -286,7 +288,8 @@ describe('combinations', () => {
 // committed as its own scenario, with `combinationOf` naming this one. A
 // combination that differs only in the carrier's constants is committed for
 // exactly one scenario per carrier, unless the carrier receives scenarios of
-// its own: their fixtures already show its constants (UMP's REF*38).
+// its own: their fixtures already show its constants (UMP's REF*38), so one
+// committed before them (add-subscriber-alone-udp) may stay, but no more.
 describe('the registry', () => {
   const own = scenarios.filter((x) => x.combinationOf === undefined);
   const outcomes = new Map(own.map((s) => [s.id, combinations(s, receivers)]));
@@ -314,8 +317,9 @@ describe('the registry', () => {
 
   const ownReceivers = new Set(own.map((s) => s.profiles.receiver.name));
   for (const r of receivers.filter(hasCarrierConstants)) {
-    const expected = ownReceivers.has(r.name) ? 0 : 1;
-    it(`commits ${expected} combination(s) that show ${r.name}'s constants`, () => {
+    const most = 1;
+    const least = ownReceivers.has(r.name) ? 0 : 1;
+    it(`commits ${least} to ${most} combination(s) that show ${r.name}'s constants`, () => {
       const shown = own.filter(
         (s) =>
           committedFor(s.id).includes(r.name) &&
@@ -325,7 +329,8 @@ describe('the registry', () => {
               (c) => c.receiver === r.name && c.outcome === 'carrier-constant',
             ),
       );
-      expect(shown.map((s) => s.id)).toHaveLength(expected);
+      expect(shown.length).toBeGreaterThanOrEqual(least);
+      expect(shown.length).toBeLessThanOrEqual(most);
     });
   }
 
@@ -359,6 +364,40 @@ describe('the registry', () => {
         (c) => c.outcome,
       ),
     ).toStrictEqual(receivers.slice(1).map(() => 'refused'));
+  });
+
+  // all-at-once pins UMP's plans and sends loop 2700, so every other
+  // carrier refuses it: the fixture is UMP's own.
+  it('builds all-at-once for no carrier but ump', () => {
+    expect(
+      combinations(allAtOnce, receivers).map((c) => c.outcome),
+    ).toStrictEqual(receivers.slice(1).map(() => 'refused'));
+  });
+
+  // all-at-once-dental pins HD03 DEN, so only the dental carriers build it.
+  // DeltaCare differs only in its REF*38, and Willamette, which has none,
+  // not at all: neither is committed.
+  it('builds all-at-once-dental for the dental carriers only', () => {
+    const outcomes = Object.fromEntries(
+      combinations(allAtOnceDental, receivers).map((c) => [
+        c.receiver,
+        c.outcome,
+      ]),
+    );
+    expect(outcomes).toStrictEqual(
+      Object.fromEntries(
+        receivers
+          .filter((r) => r.name !== 'udp')
+          .map((r) => [
+            r.name,
+            r.name === 'deltaCare'
+              ? 'carrier-constant'
+              : r.name === 'willamette'
+                ? 'same'
+                : 'refused',
+          ]),
+      ),
+    );
   });
 
   it('names a registered scenario in every combinationOf', () => {

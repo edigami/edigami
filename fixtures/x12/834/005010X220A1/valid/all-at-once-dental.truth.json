@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "all-at-once-dental",
+    "description": "Three households in one changes-only dental file: an enrollment and a change carrying the HSA/CDHP flag (REF*17), and a divorce; UDP gets a master policy number (REF*38).",
+    "tags": [
+      "addition",
+      "change",
+      "termination",
+      "dependents",
+      "dental",
+      "master-policy",
+      "changes-only"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "hcaPebb",
+    "receiver": "udp",
+    "overrides": {}
+  },
+  "model": {
+    "asOf": {
+      "year": 2026,
+      "month": 12,
+      "day": 15
+    },
+    "time": "1230",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-HCA",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-UDP",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-HCA",
+      "groupReceiverCode": "EDIGAMI-UDP"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-0021",
+      "action": "2",
+      "policyNumber": "EDIGAMI-UDP-POLICY"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-HCA"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-UDP"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "021",
+        "maintenanceReason": "28",
+        "benefitStatus": "A",
+        "employmentStatus": "AC",
+        "subscriberId": "922144398",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTPINE-CEDAR",
+          "first": "TESTGOLF"
+        },
+        "ssn": "922144398",
+        "address": {
+          "lines": [
+            "1473 TESTPOPLAR PL"
+          ],
+          "city": "WENATCHEE",
+          "state": "WA",
+          "zip": "98801"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1978,
+            "month": 7,
+            "day": 22
+          },
+          "gender": "M"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "021",
+            "insuranceLine": "DEN",
+            "plan": "EDIGAMI-UDP",
+            "coverageLevel": "FAM",
+            "start": {
+              "year": 2027,
+              "month": 1,
+              "day": 1
+            },
+            "familyHsa": true
+          }
+        ]
+      },
+      {
+        "subscriber": false,
+        "relationship": "01",
+        "maintenanceType": "021",
+        "maintenanceReason": "28",
+        "benefitStatus": "A",
+        "subscriberId": "922144398",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTPINE-CEDAR",
+          "first": "TESTFOXTROT",
+          "middle": "P"
+        },
+        "ssn": "913278607",
+        "address": {
+          "lines": [
+            "1473 TESTPOPLAR PL"
+          ],
+          "city": "WENATCHEE",
+          "state": "WA",
+          "zip": "98801"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1970,
+            "month": 6,
+            "day": 28
+          },
+          "gender": "M"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "021",
+            "insuranceLine": "DEN",
+            "plan": "EDIGAMI-UDP",
+            "coverageLevel": "FAM",
+            "start": {
+              "year": 2027,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      },
+      {
+        "subscriber": false,
+        "relationship": "19",
+        "maintenanceType": "021",
+        "maintenanceReason": "28",
+        "benefitStatus": "A",
+        "subscriberId": "922144398",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTPINE-CEDAR",
+          "first": "TESTLIMA",
+          "middle": "N"
+        },
+        "ssn": "988493803",
+        "address": {
+          "lines": [
+            "1473 TESTPOPLAR PL"
+          ],
+          "city": "WENATCHEE",
+          "state": "WA",
+          "zip": "98801"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 2024,
+            "month": 6,
+            "day": 27
+          },
+          "gender": "F"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "021",
+            "insuranceLine": "DEN",
+            "plan": "EDIGAMI-UDP",
+            "coverageLevel": "FAM",
+            "start": {
+              "year": 2027,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      },
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "001",
+        "maintenanceReason": "XN",
+        "benefitStatus": "A",
+        "employmentStatus": "AC",
+        "subscriberId": "929202907",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTBIRCH",
+          "first": "TESTTANGO",
+          "middle": "J"
+        },
+        "ssn": "929202907",
+        "address": {
+          "lines": [
+            "7012 TESTWILLOW RD"
+          ],
+          "city": "ABERDEEN",
+          "state": "WA",
+          "zip": "98520"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1990,
+            "month": 11,
+            "day": 24
+          },
+          "gender": "M"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "001",
+            "insuranceLine": "DEN",
+            "plan": "EDIGAMI-UDP",
+            "coverageLevel": "EMP",
+            "start": {
+              "year": 2026,
+              "month": 1,
+              "day": 1
+            },
+            "familyHsa": false
+          }
+        ]
+      },
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "001",
+        "maintenanceReason": "XN",
+        "benefitStatus": "A",
+        "employmentStatus": "AC",
+        "subscriberId": "985488079",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "O'TESTHEMLOCK",
+          "first": "TESTJULIETT",
+          "middle": "U"
+        },
+        "ssn": "985488079",
+        "address": {
+          "lines": [
+            "6990 TESTPOPLAR WAY"
+          ],
+          "city": "OLYMPIA",
+          "state": "WA",
+          "zip": "98501"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1987,
+            "month": 7,
+            "day": 20
+          },
+          "gender": "M"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "001",
+            "insuranceLine": "DEN",
+            "plan": "EDIGAMI-UDP",
+            "coverageLevel": "EMP",
+            "start": {
+              "year": 2026,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      },
+      {
+        "subscriber": false,
+        "relationship": "01",
+        "maintenanceType": "024",
+        "maintenanceReason": "01",
+        "benefitStatus": "A",
+        "subscriberId": "985488079",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "O'TESTHEMLOCK",
+          "first": "TESTYANKEE"
+        },
+        "ssn": "924318093",
+        "address": {
+          "lines": [
+            "6990 TESTPOPLAR WAY"
+          ],
+          "city": "OLYMPIA",
+          "state": "WA",
+          "zip": "98501"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1990,
+            "month": 1,
+            "day": 9
+          },
+          "gender": "M"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "024",
+            "insuranceLine": "DEN",
+            "plan": "EDIGAMI-UDP",
+            "coverageLevel": "EMP",
+            "start": {
+              "year": 2026,
+              "month": 1,
+              "day": 1
+            },
+            "end": {
+              "year": 2026,
+              "month": 12,
+              "day": 31
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

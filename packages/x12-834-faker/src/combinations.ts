@@ -24,7 +24,7 @@
 // So a build that differs only in the carrier's constants is
 // `carrier-constant`, and the registry test asks for exactly one committed
 // combination per carrier that has constants and receives no scenario of
-// its own. The safeguard: a value counts
+// its own, and at most one for a carrier that does. The safeguard: a value counts
 // as a constant only while the file carries exactly the receiver profile's
 // value. If a scenario pins another value, the build is `differs` again and
 // must be committed. A constant may depend on the kind of file the profile
@@ -35,7 +35,9 @@
 // Refined in step 18a: the scenario's own receiver can have constants too
 // (UMP's REF*38). They come out of the reference build, so a carrier
 // without constants still compares `same`, and the own receiver's fixtures
-// already show its constants: it needs no combination for them.
+// already show its constants: it needs no combination for them. One
+// committed before the carrier had a scenario of its own may stay: UDP's
+// add-subscriber-alone-udp predates all-at-once-dental (step 19).
 //
 // The carrier's constants today:
 //
