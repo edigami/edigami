@@ -111,7 +111,7 @@ function renderMember(member: Member): Segment[] {
         member.maintenanceType,
         member.maintenanceReason,
         member.benefitStatus,
-        '',
+        member.medicarePlan ?? '',
         '',
         member.employmentStatus ?? '',
         '',
@@ -124,6 +124,21 @@ function renderMember(member: Member): Segment[] {
   ];
   if (member.groupNumber !== undefined) {
     out.push({ id: 'REF', elements: ['1L', member.groupNumber] });
+  }
+  if (member.medicareClaimNumber !== undefined) {
+    out.push({ id: 'REF', elements: ['F6', member.medicareClaimNumber] });
+  }
+  if (member.retirementDate !== undefined) {
+    out.push({
+      id: 'DTP',
+      elements: ['286', 'D8', formatCcyymmdd(member.retirementDate)],
+    });
+  }
+  if (member.medicareStart !== undefined) {
+    out.push({
+      id: 'DTP',
+      elements: ['338', 'D8', formatCcyymmdd(member.medicareStart)],
+    });
   }
   const { name, ssn, address, demographics, incorrect, mailingAddress } =
     member;

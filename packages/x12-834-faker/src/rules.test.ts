@@ -1060,6 +1060,113 @@ describe('cobra-eligibility-type', () => {
   });
 });
 
+describe('retiree-eligibility-type', () => {
+  const r = byId('retiree-eligibility-type');
+  const retiring = (more: Partial<Member>) =>
+    withMember({
+      maintenanceType: '001',
+      maintenanceReason: '04',
+      groupNumber: 'RZZZZZZ M',
+      retirementDate: plainDate(2026, 12, 31),
+      ...more,
+    });
+
+  it('applies to hcaPebb only', () => {
+    expect(r.senders).toEqual(['hcaPebb']);
+  });
+
+  it('passes a retiring subscriber, and other reasons without DTP*286', () => {
+    expect(r.check(retiring({}))).toEqual([]);
+    expect(r.check(withMember({}))).toEqual([]);
+  });
+
+  it('flags reason 04 without eligibility type R or DTP*286', () => {
+    const model = retiring({});
+    const [{ groupNumber: _g, retirementDate: _r, ...bare }] =
+      model.members as [Member];
+    expect(r.check({ ...model, members: [bare] })).toEqual([
+      "member[0] has INS04 '04' (retirement), but no REF*1L",
+      "member[0] has INS04 '04' (retirement), but no DTP*286",
+    ]);
+    expect(r.check(retiring({ groupNumber: 'CZZZZZZ M' }))).toEqual([
+      "member[0] has INS04 '04' (retirement), but REF*1L begins 'C', not 'R'",
+    ]);
+  });
+
+  it('flags reason 04 or DTP*286 on a dependent', () => {
+    expect(
+      r.check(retiring({ subscriber: false, relationship: '01' })),
+    ).toEqual([
+      'member[0] has DTP*286 (retirement), but is not the subscriber',
+      "member[0] has INS04 '04' (retirement), but is not the subscriber",
+    ]);
+  });
+
+  it('fails a build that sends reason 04 with the default group number', () => {
+    expect(() =>
+      new Transaction834Builder({ sender: hcaPebb, receiver: ump }, { seed: 1 })
+        .file({
+          asOf: plainDate(2026, 12, 14),
+          time: '1100',
+          reference: 'EDIGAMI-0001',
+          action: '2',
+        })
+        .addSubscriber({
+          maintenanceType: '001',
+          maintenanceReason: '04',
+          benefitStatus: 'A',
+          retirementDate: plainDate(2026, 12, 31),
+        })
+        .build(),
+    ).toThrow(
+      "rule 'retiree-eligibility-type' (HCA-4.12 #71, #87, #110 (inferred)) failed: member[0] has INS04 '04' (retirement), but REF*1L begins 'E', not 'R'",
+    );
+  });
+});
+
+describe('medicare-plan-code', () => {
+  const r = byId('medicare-plan-code');
+  const medicare: Partial<Member> = {
+    medicarePlan: 'C',
+    medicareClaimNumber: '900150015A',
+    medicareStart: plainDate(2026, 11, 1),
+  };
+
+  it('applies to hcaPebb only', () => {
+    expect(r.senders).toEqual(['hcaPebb']);
+  });
+
+  it('passes INS06 with REF*F6 and DTP*338, and a member with none of them', () => {
+    for (const plan of ['A', 'B', 'C'] as const) {
+      expect(r.check(withMember({ ...medicare, medicarePlan: plan }))).toEqual(
+        [],
+      );
+    }
+    expect(r.check(withMember({}))).toEqual([]);
+  });
+
+  it('flags INS06 without REF*F6 or DTP*338', () => {
+    expect(r.check(withMember({ medicarePlan: 'B' }))).toEqual([
+      "member[0] has INS06 'B', but no REF*F6",
+      "member[0] has INS06 'B', but no DTP*338",
+    ]);
+  });
+
+  it('flags REF*F6 or DTP*338 without INS06', () => {
+    const { medicarePlan: _, ...noPlan } = medicare;
+    expect(r.check(withMember(noPlan))).toEqual([
+      'member[0] has REF*F6, but no INS06',
+      'member[0] has DTP*338, but no INS06',
+    ]);
+  });
+
+  it('flags a plan code other than A, B or C', () => {
+    expect(
+      r.check(withMember({ ...medicare, medicarePlan: 'D' as 'A' })),
+    ).toEqual(["member[0] has INS06 'D', not 'A', 'B' or 'C'"]);
+  });
+});
+
 describe('signature-date-for-kaiser-and-medicare', () => {
   const r = byId('signature-date-for-kaiser-and-medicare');
   const signed = { signatureDate: plainDate(2026, 11, 20) };

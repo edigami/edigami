@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "change-subscriber-retire",
+    "description": "An employee with Medicare retires at the end of the year and keeps their coverage as a retiree, in a changes-only file.",
+    "tags": [
+      "change",
+      "retiree",
+      "medicare",
+      "changes-only"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "hcaPebb",
+    "receiver": "ump",
+    "overrides": {}
+  },
+  "model": {
+    "asOf": {
+      "year": 2026,
+      "month": 12,
+      "day": 14
+    },
+    "time": "1100",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-HCA",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-UMP",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-HCA",
+      "groupReceiverCode": "EDIGAMI-UMP"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-0018",
+      "action": "2"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-HCA"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-UMP"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "001",
+        "maintenanceReason": "04",
+        "benefitStatus": "A",
+        "medicarePlan": "C",
+        "employmentStatus": "AC",
+        "subscriberId": "900150015",
+        "groupNumber": "RZZZZZZ M",
+        "medicareClaimNumber": "900150015A",
+        "retirementDate": {
+          "year": 2026,
+          "month": 12,
+          "day": 31
+        },
+        "medicareStart": {
+          "year": 2026,
+          "month": 11,
+          "day": 1
+        },
+        "name": {
+          "last": "TESTPINE-CEDAR",
+          "first": "TESTGOLF"
+        },
+        "ssn": "900150015",
+        "address": {
+          "lines": [
+            "1473 TESTPOPLAR PL"
+          ],
+          "city": "WENATCHEE",
+          "state": "WA",
+          "zip": "98801"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1961,
+            "month": 11,
+            "day": 2
+          },
+          "gender": "M"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "001",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-UMP-CLASSIC",
+            "coverageLevel": "EMP",
+            "start": {
+              "year": 2026,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

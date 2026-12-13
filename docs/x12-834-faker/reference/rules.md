@@ -124,3 +124,17 @@ A member sent for INS04 `09` (COBRA) has a REF*1L whose first byte, the eligibil
 
 - Source: HCA-4.12 #71, #87 (inferred)
 - Senders: `hcaPebb`
+
+## `retiree-eligibility-type`
+
+A member sent for INS04 `04` (retirement) is the subscriber, with a REF*1L whose first byte, the eligibility type, is `R`, and a retirement date (`DTP*286`). `DTP*286` is the subscriber retirement date, so it is sent on the subscriber only.
+
+- Source: HCA-4.12 #71, #87, #110 (inferred)
+- Senders: `hcaPebb`
+
+## `medicare-plan-code`
+
+A member with a Medicare plan code (INS06 `A`, `B` or `C`) has a Medicare claim number (`REF*F6`) and the date Medicare starts (`DTP*338`); a member without one has neither.
+
+- Source: HCA-4.12 #73, #94, #95, #110 (inferred)
+- Senders: `hcaPebb`

@@ -14,6 +14,7 @@ import { changeSubscriberCobra } from './change-subscriber-cobra.ts';
 import { changeSubscriberMailingAddress } from './change-subscriber-mailing-address.ts';
 import { changeSubscriberName } from './change-subscriber-name.ts';
 import { changeSubscriberPlan } from './change-subscriber-plan.ts';
+import { changeSubscriberRetire } from './change-subscriber-retire.ts';
 import { monthlyAudit } from './monthly-audit.ts';
 import { terminateDependent } from './terminate-dependent.ts';
 import { terminateSpouseDeath } from './terminate-spouse-death.ts';
@@ -40,4 +41,5 @@ export const scenarios: readonly Scenario[] = [
   changeDependentDisability,
   changeSubscriberCobra,
   addSubscriberSignatureDate,
+  changeSubscriberRetire,
 ];

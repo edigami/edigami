@@ -90,6 +90,31 @@ describe('render834Body', () => {
     ).toEqual(['INS*Y*18*024*03*A***FT**Y*D8*20261203']);
   });
 
+  it('writes INS06, then REF*F6, DTP*286 and DTP*338 after REF*1L, for a Medicare retiree', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        maintenanceType: '001',
+        maintenanceReason: '04',
+        medicarePlan: 'C',
+        groupNumber: 'RZZZZZZ M',
+        medicareClaimNumber: '900150015A',
+        retirementDate: plainDate(2026, 12, 31),
+        medicareStart: plainDate(2026, 11, 1),
+      }),
+    );
+    const ins = lines.findIndex((l) => l.startsWith('INS*'));
+    expect(lines.slice(ins, ins + 6)).toEqual([
+      'INS*Y*18*001*04*A*C**FT',
+      `REF*0F*${subscriber.subscriberId}`,
+      'REF*1L*RZZZZZZ M',
+      'REF*F6*900150015A',
+      'DTP*286*D8*20261231',
+      'DTP*338*D8*20261101',
+    ]);
+    expect(lines[ins + 6]).toMatch(/^NM1\*IL\*/);
+  });
+
   it('writes loop 2200 after 2100C and before 2300', () => {
     const lines = body(
       withMember({

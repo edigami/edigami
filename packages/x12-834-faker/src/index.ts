@@ -87,6 +87,7 @@ export type {
   IncorrectMember,
   InsuranceLine,
   Interchange,
+  MedicarePlan,
   Member,
   Party,
   PersonName,

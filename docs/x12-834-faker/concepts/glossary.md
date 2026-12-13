@@ -123,13 +123,21 @@ INS10 `Y` marks a disabled member, for example a child who stays covered past 26
 
 Coverage a former employee keeps paying for after leaving the job. HCA doesn't use INS07, the COBRA qualifying event: it sends INS04 `09` and puts eligibility type `C` in the first byte of `REF*1L`.
 
+### Retiree
+
+A former employee who keeps their coverage after retiring. HCA sends INS04 `04`, puts eligibility type `R` in the first byte of `REF*1L`, and gives the retirement date in `DTP*286`, on the subscriber only. INS08 stays `AC`, as on all HCA records.
+
+### Medicare
+
+The federal health plan for people 65 and older. INS06 says which parts the member has: `A`, `B`, or `C` for both. A member with INS06 also has `REF*F6`, the Medicare claim number, and `DTP*338`, the date Part A and/or Part B starts.
+
 ### Subscriber number
 
 `REF*0F`: the subscriber's ID, repeated on each dependent. Usually the subscriber's SSN.
 
 ### Group number
 
-`REF*1L`: the group or policy number. HCA sends 9 bytes: the eligibility type (for example `C` COBRA), the agency and subagency (3 bytes each), a blank ESRD byte and the gender.
+`REF*1L`: the group or policy number. HCA sends 9 bytes: the eligibility type (for example `C` COBRA or `R` retiree), the agency and subagency (3 bytes each), a blank ESRD byte and the gender.
 
 ### Coverage
 

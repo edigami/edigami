@@ -16,6 +16,7 @@ import {
 import { addSubscriberSignatureDate } from './scenarios/add-subscriber-signature-date.ts';
 import { changeDependentDisability } from './scenarios/change-dependent-disability.ts';
 import { changeSubscriberCobra } from './scenarios/change-subscriber-cobra.ts';
+import { changeSubscriberRetire } from './scenarios/change-subscriber-retire.ts';
 import { scenarios } from './scenarios/index.ts';
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
@@ -196,6 +197,24 @@ describe('annotate', () => {
     const ins = rows.find((r) => r.name === 'INS');
     expect(ins?.meaning).toContain('for the reason COBRA (INS04 `09`)');
     expect(rows.find((r) => r.name === 'REF*1L')).toBeDefined();
+  });
+
+  it('reads a Medicare retiree: INS04 04, INS06, REF*F6, DTP*286 and DTP*338', () => {
+    const rows = annotate(scenarioFixture(changeSubscriberRetire).content);
+    const ins = rows.find((r) => r.name === 'INS');
+    expect(ins?.meaning).toContain('for the reason retirement (INS04 `04`)');
+    expect(ins?.meaning).toContain('with Medicare Parts A and B (INS06 `C`)');
+    expect(rows.find((r) => r.name === 'REF*F6')?.meaning).toBe(
+      'Medicare claim number: `900150015A`.',
+    );
+    expect(rows.find((r) => r.name === 'DTP*286')).toMatchObject({
+      loop: '2000',
+      meaning: 'Retires on 2026-12-31.',
+    });
+    expect(rows.find((r) => r.name === 'DTP*338')).toMatchObject({
+      loop: '2000',
+      meaning: 'Medicare Part A/B starts 2026-11-01.',
+    });
   });
 
   it('reads DTP*300 as the signature date', () => {

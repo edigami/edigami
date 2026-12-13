@@ -594,6 +594,75 @@ export const rules: readonly Rule[] = [
       return problems;
     },
   ),
+  rule(
+    'retiree-eligibility-type',
+    {
+      source: 'HCA-4.12 #71, #87, #110 (inferred)',
+      description:
+        'A member sent for INS04 `04` (retirement) is the subscriber, with a REF*1L whose first byte, the eligibility type, is `R`, and a retirement date (`DTP*286`). `DTP*286` is the subscriber retirement date, so it is sent on the subscriber only.',
+      senders: ['hcaPebb'],
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        if (m.retirementDate !== undefined && !m.subscriber) {
+          problems.push(
+            `member[${i}] has DTP*286 (retirement), but is not the subscriber`,
+          );
+        }
+        if (m.maintenanceReason !== '04') return;
+        const at = `member[${i}] has INS04 '04' (retirement)`;
+        if (!m.subscriber) {
+          problems.push(`${at}, but is not the subscriber`);
+        }
+        if (m.groupNumber === undefined) {
+          problems.push(`${at}, but no REF*1L`);
+        } else if (!m.groupNumber.startsWith('R')) {
+          problems.push(
+            `${at}, but REF*1L begins '${m.groupNumber.slice(0, 1)}', not 'R'`,
+          );
+        }
+        if (m.retirementDate === undefined) {
+          problems.push(`${at}, but no DTP*286`);
+        }
+      });
+      return problems;
+    },
+  ),
+  rule(
+    'medicare-plan-code',
+    {
+      source: 'HCA-4.12 #73, #94, #95, #110 (inferred)',
+      description:
+        'A member with a Medicare plan code (INS06 `A`, `B` or `C`) has a Medicare claim number (`REF*F6`) and the date Medicare starts (`DTP*338`); a member without one has neither.',
+      senders: ['hcaPebb'],
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        if (m.medicarePlan === undefined) {
+          if (m.medicareClaimNumber !== undefined) {
+            problems.push(`member[${i}] has REF*F6, but no INS06`);
+          }
+          if (m.medicareStart !== undefined) {
+            problems.push(`member[${i}] has DTP*338, but no INS06`);
+          }
+          return;
+        }
+        const at = `member[${i}] has INS06 '${m.medicarePlan}'`;
+        if (!['A', 'B', 'C'].includes(m.medicarePlan)) {
+          problems.push(`${at}, not 'A', 'B' or 'C'`);
+        }
+        if (m.medicareClaimNumber === undefined) {
+          problems.push(`${at}, but no REF*F6`);
+        }
+        if (m.medicareStart === undefined) {
+          problems.push(`${at}, but no DTP*338`);
+        }
+      });
+      return problems;
+    },
+  ),
 ];
 
 function sameAddress(a: Address, b: Address): boolean {

@@ -74,6 +74,7 @@ const maintenanceReasons: Codes = {
   '01': 'divorce',
   '02': 'birth',
   '03': 'involuntary termination, such as a death',
+  '04': 'retirement',
   '09': 'COBRA',
   '14': 'voluntary withdrawal',
   '21': 'disability',
@@ -81,10 +82,16 @@ const maintenanceReasons: Codes = {
   XN: 'notification only',
 };
 const benefitStatuses: Codes = { A: 'active' };
+const medicarePlans: Codes = {
+  A: 'Medicare Part A',
+  B: 'Medicare Part B',
+  C: 'Medicare Parts A and B',
+};
 const employmentStatuses: Codes = { AC: 'active', FT: 'full-time' };
 const references: Codes = {
   '0F': 'Subscriber number',
   '1L': 'Group or policy number',
+  F6: 'Medicare claim number',
 };
 const nameEntities: Codes = {
   IL: 'insured or subscriber',
@@ -103,6 +110,8 @@ const levels: Codes = {
 };
 const disabilityTypes: Codes = { '1': 'short-term', '3': 'permanent' };
 const dates: Codes = {
+  '286': 'Retires on',
+  '338': 'Medicare Part A/B starts',
   '348': 'Coverage starts',
   '349': 'Coverage ends',
   '300': 'Signed on',
@@ -220,6 +229,8 @@ export function annotate(content: string): Annotation[] {
             : e(1) === 'N'
               ? `a dependent (${ref(1)}), the subscriber's ${code(relationships, 2)} (${ref(2)})`
               : code({}, 1);
+        const medicare =
+          e(6) === '' ? '' : `, with ${code(medicarePlans, 6)} (${ref(6)})`;
         const employment =
           e(8) === ''
             ? ''
@@ -236,7 +247,7 @@ export function annotate(content: string): Annotation[] {
           e(12) === ''
             ? ''
             : ` The member died on ${isoDate(e(12))} (${ref(12)}, a ${c(e(11))} date per ${ref(11)}).`;
-        meaning = `A new member starts: ${member}. What happened: ${code(maintenanceTypes, 3)} (${ref(3)}), for the reason ${code(maintenanceReasons, 4)} (${ref(4)}). Benefit status ${code(benefitStatuses, 5)} (${ref(5)})${employment}${disabled}.${death}`;
+        meaning = `A new member starts: ${member}. What happened: ${code(maintenanceTypes, 3)} (${ref(3)}), for the reason ${code(maintenanceReasons, 4)} (${ref(4)}). Benefit status ${code(benefitStatuses, 5)} (${ref(5)})${medicare}${employment}${disabled}.${death}`;
         break;
       }
       case 'REF':

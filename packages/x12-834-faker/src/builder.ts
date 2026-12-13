@@ -32,6 +32,7 @@ import type {
   Header,
   IncorrectMember,
   InsuranceLine,
+  MedicarePlan,
   Member,
   PersonName,
 } from './model.ts';
@@ -89,6 +90,14 @@ export interface SubscriberInput
   readonly disabled?: boolean;
   /** INS12, with INS11 `D8`: the date the subscriber died. Default: none. */
   readonly deathDate?: PlainDate;
+  /** INS06: the Medicare plan code (HCA-4.12 #73). Default: left out. */
+  readonly medicarePlan?: MedicarePlan;
+  /** REF*F6: the Medicare claim number (HCA-4.12 #94–95). Default: none. */
+  readonly medicareClaimNumber?: string;
+  /** DTP*338: when Medicare Part A/B starts (HCA-4.12 #110). Default: none. */
+  readonly medicareStart?: PlainDate;
+  /** DTP*286: the date the subscriber retires (HCA-4.12 #110). Default: none. */
+  readonly retirementDate?: PlainDate;
   /** REF*0F. Default: the SSN, or a generated one if `ssn` is `null`. */
   readonly subscriberId?: string;
   /** REF*1L. Default: the profiles' `groupNumber`. */
@@ -140,6 +149,12 @@ export interface DependentInput
   readonly disabled?: boolean;
   /** INS12, with INS11 `D8`: the date the dependent died. Default: none. */
   readonly deathDate?: PlainDate;
+  /** INS06: the Medicare plan code (HCA-4.12 #73). Default: left out. */
+  readonly medicarePlan?: MedicarePlan;
+  /** REF*F6: the Medicare claim number (HCA-4.12 #94–95). Default: none. */
+  readonly medicareClaimNumber?: string;
+  /** DTP*338: when Medicare Part A/B starts (HCA-4.12 #110). Default: none. */
+  readonly medicareStart?: PlainDate;
   /** REF*1L. Default: the subscriber's. */
   readonly groupNumber?: string;
   /**
@@ -474,12 +489,24 @@ function subscriber(
     maintenanceType: input.maintenanceType,
     maintenanceReason: input.maintenanceReason,
     benefitStatus: input.benefitStatus,
+    ...(input.medicarePlan === undefined
+      ? {}
+      : { medicarePlan: input.medicarePlan }),
     employmentStatus: input.employmentStatus ?? v.employmentStatus,
     ...(input.disabled === undefined ? {} : { disabled: input.disabled }),
     ...(input.deathDate === undefined ? {} : { deathDate: input.deathDate }),
     subscriberId:
       input.subscriberId ?? memberSsn ?? ssn(stream('subscriberId')),
     groupNumber: input.groupNumber ?? v.groupNumber,
+    ...(input.medicareClaimNumber === undefined
+      ? {}
+      : { medicareClaimNumber: input.medicareClaimNumber }),
+    ...(input.retirementDate === undefined
+      ? {}
+      : { retirementDate: input.retirementDate }),
+    ...(input.medicareStart === undefined
+      ? {}
+      : { medicareStart: input.medicareStart }),
     name:
       input.name === undefined
         ? personName({
@@ -532,12 +559,21 @@ function dependent(
     maintenanceType: input.maintenanceType,
     maintenanceReason: input.maintenanceReason,
     benefitStatus: input.benefitStatus,
+    ...(input.medicarePlan === undefined
+      ? {}
+      : { medicarePlan: input.medicarePlan }),
     ...(input.disabled === undefined ? {} : { disabled: input.disabled }),
     ...(input.deathDate === undefined ? {} : { deathDate: input.deathDate }),
     subscriberId: head.subscriberId,
     ...(head.groupNumber === undefined && input.groupNumber === undefined
       ? {}
       : { groupNumber: input.groupNumber ?? head.groupNumber }),
+    ...(input.medicareClaimNumber === undefined
+      ? {}
+      : { medicareClaimNumber: input.medicareClaimNumber }),
+    ...(input.medicareStart === undefined
+      ? {}
+      : { medicareStart: input.medicareStart }),
     name:
       input.name === undefined
         ? {

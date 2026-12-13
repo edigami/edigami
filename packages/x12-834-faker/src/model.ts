@@ -67,6 +67,15 @@ export interface Party {
   readonly id: string;
 }
 
+/** INS06, the Medicare plan code (HCA-4.12 #73). */
+export type MedicarePlan =
+  /** Medicare Part A. */
+  | 'A'
+  /** Medicare Part B. */
+  | 'B'
+  /** Medicare Parts A and B. */
+  | 'C';
+
 /** One member: loop 2000 and its 2100A–C, 2200 and 2300 loops. */
 export interface Member {
   /** INS01: `true` writes `Y` (the subscriber), `false` writes `N`. */
@@ -79,6 +88,12 @@ export interface Member {
   readonly maintenanceReason: string;
   /** INS05, for example `A` active. */
   readonly benefitStatus: string;
+  /**
+   * INS06: the Medicare plan the member has, `A` Part A, `B` Part B or `C`
+   * both (HCA-4.12 #73). Sent with `medicareClaimNumber` and `medicareStart`
+   * (rule `medicare-plan-code`). Default: left out.
+   */
+  readonly medicarePlan?: MedicarePlan;
   /** INS08, for example `FT` full-time. Subscribers only. */
   readonly employmentStatus?: string;
   /**
@@ -96,6 +111,21 @@ export interface Member {
   readonly subscriberId: string;
   /** REF*1L: the group or policy number. */
   readonly groupNumber?: string;
+  /**
+   * REF*F6: the member's Medicare health insurance claim number
+   * (HCA-4.12 #94–95), sent with `medicarePlan`.
+   */
+  readonly medicareClaimNumber?: string;
+  /**
+   * DTP*286: the date the subscriber retires (HCA-4.12 #110). Subscribers
+   * only, sent with INS04 `04` (rule `retiree-eligibility-type`).
+   */
+  readonly retirementDate?: PlainDate;
+  /**
+   * DTP*338: the date Medicare Part A and/or Part B starts (HCA-4.12 #110),
+   * sent with `medicarePlan`.
+   */
+  readonly medicareStart?: PlainDate;
   /** NM103–NM105. */
   readonly name: PersonName;
   /** NM109 with NM108 `34`. */

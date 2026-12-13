@@ -24,6 +24,7 @@ import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
 import { addSubscriberSignatureDate } from './scenarios/add-subscriber-signature-date.ts';
 import { changeDependentDisability } from './scenarios/change-dependent-disability.ts';
 import { changeSubscriberCobra } from './scenarios/change-subscriber-cobra.ts';
+import { changeSubscriberRetire } from './scenarios/change-subscriber-retire.ts';
 import { terminateSpouseDeath } from './scenarios/terminate-spouse-death.ts';
 
 const file = {
@@ -501,6 +502,42 @@ describe('addDependent', () => {
     expect(m?.maintenanceReason).toBe('09');
     expect(m?.groupNumber).toBe('CZZZZZZ F');
     expect(m?.demographics.gender).toBe('F');
+  });
+
+  it('carries the Medicare fields and retirement date given', () => {
+    const [m] = changeSubscriberRetire.build().members;
+    expect(m).toMatchObject({
+      maintenanceReason: '04',
+      medicarePlan: 'C',
+      groupNumber: 'RZZZZZZ M',
+      medicareClaimNumber: '900150015A',
+      retirementDate: plainDate(2026, 12, 31),
+      medicareStart: plainDate(2026, 11, 1),
+    });
+  });
+
+  it('gives a dependent the Medicare fields given, and no retirement date', () => {
+    const [, d] = new Transaction834Builder(
+      { sender: hcaPebb, receiver: ump },
+      { seed: 1 },
+    )
+      .file(file)
+      .addSubscriber({ ...person, maintenanceType: '001' })
+      .addDependent({
+        ...person,
+        maintenanceType: '001',
+        relationship: '01',
+        medicarePlan: 'A',
+        medicareClaimNumber: '900150016A',
+        medicareStart: plainDate(2026, 6, 1),
+      })
+      .build().members;
+    expect(d).toMatchObject({
+      medicarePlan: 'A',
+      medicareClaimNumber: '900150016A',
+      medicareStart: plainDate(2026, 6, 1),
+    });
+    expect(d).not.toHaveProperty('retirementDate');
   });
 
   it('keeps loop 2200 before the coverages when 2100B is added', () => {
