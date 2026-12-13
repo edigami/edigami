@@ -100,10 +100,12 @@ export {
   setElement,
 } from './mutate.ts';
 export { base } from './profiles/base.ts';
+export { davisVision } from './profiles/davis-vision.ts';
 export { deltaCare } from './profiles/delta-care.ts';
 export { eyeMed } from './profiles/eye-med.ts';
 export { hcaPebb } from './profiles/hca-pebb.ts';
 export { receivers } from './profiles/index.ts';
+export { metLifeVision } from './profiles/met-life-vision.ts';
 export {
   type BaseProfile,
   type Cited,

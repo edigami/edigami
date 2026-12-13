@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { addSubscriberAloneModel } from '../sample-model.ts';
 import { addSubscriberAlone } from '../scenarios/add-subscriber-alone.ts';
 import { base } from './base.ts';
+import { davisVision } from './davis-vision.ts';
 import { deltaCare } from './delta-care.ts';
 import { eyeMed } from './eye-med.ts';
 import { hcaPebb } from './hca-pebb.ts';
 import { receivers } from './index.ts';
+import { metLifeVision } from './met-life-vision.ts';
 import {
   type ProfileKey,
   type ReceiverProfile,
@@ -174,13 +176,23 @@ describe('hcaPebb with ump', () => {
 
 describe('the hcaPebb carriers', () => {
   it('registers the thin slice carriers first, then the later ones', () => {
-    expect(receivers).toStrictEqual([ump, deltaCare, eyeMed, udp, willamette]);
+    expect(receivers).toStrictEqual([
+      ump,
+      deltaCare,
+      eyeMed,
+      udp,
+      willamette,
+      davisVision,
+      metLifeVision,
+    ]);
     expect(receivers.map((r) => r.lines.value)).toStrictEqual([
       ['HLT'],
       ['DEN'],
       ['VIS'],
       ['DEN'],
       ['DEN'],
+      ['VIS'],
+      ['VIS'],
     ]);
   });
 

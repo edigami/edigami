@@ -8,9 +8,11 @@ import {
 import { addMonths, compare, plainDate } from './dates.ts';
 import { isSyntheticSsn } from './identity.ts';
 import type { Coverage, Member } from './model.ts';
+import { davisVision } from './profiles/davis-vision.ts';
 import { deltaCare } from './profiles/delta-care.ts';
 import { eyeMed } from './profiles/eye-med.ts';
 import { hcaPebb } from './profiles/hca-pebb.ts';
+import { metLifeVision } from './profiles/met-life-vision.ts';
 import type { ReceiverProfile, SenderProfile } from './profiles/profile.ts';
 import { udp } from './profiles/udp.ts';
 import { ump } from './profiles/ump.ts';
@@ -215,6 +217,8 @@ describe('Transaction834Builder', () => {
     [eyeMed, 'VIS', 'EDIGAMI-EYEMED'],
     [udp, 'DEN', 'EDIGAMI-UDP'],
     [willamette, 'DEN', 'EDIGAMI-WILLAMETTE'],
+    [davisVision, 'VIS', 'EDIGAMI-DAVIS'],
+    [metLifeVision, 'VIS', 'EDIGAMI-METLIFE'],
   ] as const)(
     'takes the line and plan from %s when the coverage leaves them out',
     (receiver, line, plan) => {

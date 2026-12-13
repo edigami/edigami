@@ -165,7 +165,7 @@ One sender's companion guide rules, such as `hcaPebb`. Today it is the only send
 
 ### Receiver profile
 
-One carrier, typed to its sender: `ump` (health), `deltaCare`, `udp` and `willamette` (dental) and `eyeMed` (vision). It also declares the carrier's lines of business and plans.
+One carrier, typed to its sender: `ump` (health); `deltaCare`, `udp` and `willamette` (dental); and `eyeMed`, `davisVision` and `metLifeVision` (vision). It also declares the carrier's lines of business and plans.
 
 ### Override
 

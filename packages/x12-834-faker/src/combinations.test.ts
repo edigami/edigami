@@ -141,6 +141,8 @@ describe('combinations', () => {
       { receiver: 'eyeMed', outcome: 'same' },
       { receiver: 'udp', outcome: 'carrier-constant' },
       { receiver: 'willamette', outcome: 'same' },
+      { receiver: 'davisVision', outcome: 'same' },
+      { receiver: 'metLifeVision', outcome: 'same' },
     ]);
   });
 
@@ -165,6 +167,8 @@ describe('combinations', () => {
       { receiver: 'eyeMed', outcome: 'same' },
       { receiver: 'udp', outcome: 'same' },
       { receiver: 'willamette', outcome: 'same' },
+      { receiver: 'davisVision', outcome: 'same' },
+      { receiver: 'metLifeVision', outcome: 'same' },
     ]);
   });
 
@@ -196,6 +200,8 @@ describe('combinations', () => {
       { receiver: 'eyeMed', outcome: 'refused' },
       { receiver: 'udp', outcome: 'refused' },
       { receiver: 'willamette', outcome: 'refused' },
+      { receiver: 'davisVision', outcome: 'refused' },
+      { receiver: 'metLifeVision', outcome: 'refused' },
     ]);
   });
 
@@ -288,6 +294,8 @@ describe('the registry', () => {
       { receiver: 'eyeMed', outcome: 'same' },
       { receiver: 'udp', outcome: 'carrier-constant' },
       { receiver: 'willamette', outcome: 'same' },
+      { receiver: 'davisVision', outcome: 'same' },
+      { receiver: 'metLifeVision', outcome: 'same' },
     ]);
   });
 });
