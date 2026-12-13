@@ -131,6 +131,10 @@ A former employee who keeps their coverage after retiring. HCA sends INS04 `04`,
 
 The federal health plan for people 65 and older. INS06 says which parts the member has: `A`, `B`, or `C` for both. A member with INS06 also has `REF*F6`, the Medicare claim number, and `DTP*338`, the date Part A and/or Part B starts.
 
+### Medicare Advantage
+
+A private health plan that takes the place of Original Medicare; one with prescription drugs is a MAPD plan. UnitedHealthcare's MAPD Balance and Complete (HD04 `MB`, `MC`) are two (HCA-4.12 PEBB codes). Like a [Medicare Supplement](#medicare-supplement) plan, only a member with Medicare (INS06) can have one.
+
 ### Medicare Supplement
 
 A health plan that pays what Medicare leaves to the member. Premera's Plans F and G (HD04 `F`, `G`) are two (HCA-4.12 PEBB codes). Only a member with Medicare (INS06) can have one, so the builder refuses it for anyone else.
@@ -191,7 +195,7 @@ One sender's companion guide rules, such as `hcaPebb`. Today it is the only send
 
 ### Receiver profile
 
-One carrier, typed to its sender: `ump`, `kpWa`, `kpNw` and `premera` (health); `deltaCare`, `udp` and `willamette` (dental); and `eyeMed`, `davisVision` and `metLifeVision` (vision). It also declares the carrier's lines of business and plans.
+One carrier, typed to its sender: `ump`, `kpWa`, `kpNw`, `premera` and `uhcMedicare` (health); `deltaCare`, `udp` and `willamette` (dental); and `eyeMed`, `davisVision` and `metLifeVision` (vision). It also declares the carrier's lines of business and plans.
 
 ### Override
 

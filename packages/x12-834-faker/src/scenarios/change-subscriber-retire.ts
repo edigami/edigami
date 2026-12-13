@@ -26,49 +26,58 @@
 // its start at the beginning of the year (HCA-4.12 #190, #194, #197). Names
 // and the address are seeded defaults (identity.ts). Line and plan come from
 // the receiver, so the scenario is carrier-neutral (G3).
+import type { Transaction834Builder } from '../builder.ts';
 import { plainDate } from '../dates.ts';
 import { hcaPebb } from '../profiles/hca-pebb.ts';
 import { ump } from '../profiles/ump.ts';
-import { type Scenario, scenario } from '../scenario.ts';
+import { type Scenario, type ScenarioMeta, scenario } from '../scenario.ts';
 
 const asOf = plainDate(2026, 12, 14);
 const enrolled = plainDate(2026, 1, 1);
 const ssn = '900150015';
 
+/** What retirement is, with `ump` as its carrier. */
+export const changeSubscriberRetireMeta: ScenarioMeta<'hcaPebb'> = {
+  id: 'change-subscriber-retire',
+  description:
+    'An employee with Medicare retires at the end of the year and keeps their coverage as a retiree, in a changes-only file.',
+  tags: ['change', 'retiree', 'medicare', 'changes-only'],
+  profiles: { sender: hcaPebb, receiver: ump },
+};
+
+/** Adds the header and the retiree; shared with its combinations. */
+export const defineChangeSubscriberRetire = (
+  b: Transaction834Builder<'hcaPebb'>,
+): unknown =>
+  b
+    .file({ asOf, time: '1100', reference: 'EDIGAMI-0018', action: '2' })
+    // Change (001), retirement (04), active, Medicare Parts A and B (C).
+    // REF*1L is eligibility type R, agency ZZZ, subagency ZZZ, a blank ESRD
+    // byte and gender M.
+    .addSubscriber(
+      {
+        maintenanceType: '001',
+        maintenanceReason: '04',
+        benefitStatus: 'A',
+        medicarePlan: 'C',
+        subscriberId: ssn,
+        ssn,
+        groupNumber: 'RZZZZZZ M',
+        medicareClaimNumber: `${ssn}A`,
+        retirementDate: plainDate(2026, 12, 31),
+        medicareStart: plainDate(2026, 11, 1),
+        demographics: { birthDate: plainDate(1961, 11, 2), gender: 'M' },
+      },
+      (m) =>
+        m.addCoverage({
+          maintenanceType: '001',
+          coverageLevel: 'EMP',
+          start: enrolled,
+        }),
+    );
+
 /** Retirement, sent by `hcaPebb` to `ump`. */
 export const changeSubscriberRetire: Scenario = scenario(
-  {
-    id: 'change-subscriber-retire',
-    description:
-      'An employee with Medicare retires at the end of the year and keeps their coverage as a retiree, in a changes-only file.',
-    tags: ['change', 'retiree', 'medicare', 'changes-only'],
-    profiles: { sender: hcaPebb, receiver: ump },
-  },
-  (b) =>
-    b
-      .file({ asOf, time: '1100', reference: 'EDIGAMI-0018', action: '2' })
-      // Change (001), retirement (04), active, Medicare Parts A and B (C).
-      // REF*1L is eligibility type R, agency ZZZ, subagency ZZZ, a blank ESRD
-      // byte and gender M.
-      .addSubscriber(
-        {
-          maintenanceType: '001',
-          maintenanceReason: '04',
-          benefitStatus: 'A',
-          medicarePlan: 'C',
-          subscriberId: ssn,
-          ssn,
-          groupNumber: 'RZZZZZZ M',
-          medicareClaimNumber: `${ssn}A`,
-          retirementDate: plainDate(2026, 12, 31),
-          medicareStart: plainDate(2026, 11, 1),
-          demographics: { birthDate: plainDate(1961, 11, 2), gender: 'M' },
-        },
-        (m) =>
-          m.addCoverage({
-            maintenanceType: '001',
-            coverageLevel: 'EMP',
-            start: enrolled,
-          }),
-      ),
+  changeSubscriberRetireMeta,
+  defineChangeSubscriberRetire,
 );

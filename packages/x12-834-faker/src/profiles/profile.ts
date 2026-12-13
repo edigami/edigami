@@ -15,7 +15,7 @@
 // resolved value can always say where it came from.
 //
 // Profiles are passed explicitly; there is no default sender or receiver.
-import type { InsuranceLine } from '../model.ts';
+import type { Header, InsuranceLine } from '../model.ts';
 
 /** The values a profile can supply. Each names the X12 element it fills. */
 export interface ProfileValues {
@@ -51,10 +51,33 @@ export interface ProfileValues {
   readonly employmentStatus: string;
   /**
    * REF*38 after BGN: the master policy number, or `undefined` to leave the
-   * segment out. A scenario can't pin `undefined`: an override of
+   * segment out. One number for every file, or one per kind of file
+   * (`PolicyNumberByFile`). A scenario can't pin `undefined`: an override of
    * `undefined` falls through to the profiles.
    */
-  readonly masterPolicyNumber: string | undefined;
+  readonly masterPolicyNumber: string | PolicyNumberByFile | undefined;
+}
+
+/**
+ * A master policy number that depends on the kind of file (BGN08), as
+ * UnitedHealthcare's does from HCA (HCA-4.12 #45).
+ */
+export interface PolicyNumberByFile {
+  /** BGN08 `2`: changes only. */
+  readonly changes: string;
+  /** BGN08 `4`: the full file (audit). */
+  readonly fullFile: string;
+}
+
+/** The REF*38 value a file of this kind (BGN08) carries, if any. */
+export function policyNumberFor(
+  value: ProfileValues['masterPolicyNumber'],
+  action: Header['action'],
+): string | undefined {
+  if (value === undefined || typeof value === 'string') {
+    return value;
+  }
+  return action === '2' ? value.changes : value.fullFile;
 }
 
 /** The name of one profile value. */

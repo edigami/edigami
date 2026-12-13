@@ -117,16 +117,19 @@ export {
   type CitedValues,
   type Layer,
   type Plan,
+  type PolicyNumberByFile,
   type ProfileKey,
   type ProfileLayers,
   type ProfileValues,
   type Provenance,
+  policyNumberFor,
   type ReceiverProfile,
   type ResolvedProfile,
   resolveProfile,
   type SenderProfile,
 } from './profiles/profile.ts';
 export { udp } from './profiles/udp.ts';
+export { uhcMedicare } from './profiles/uhc-medicare.ts';
 export { ump } from './profiles/ump.ts';
 export { willamette } from './profiles/willamette.ts';
 export { referenceDocs, rulesReference } from './reference.ts';

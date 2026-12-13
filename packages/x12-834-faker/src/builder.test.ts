@@ -18,6 +18,7 @@ import { metLifeVision } from './profiles/met-life-vision.ts';
 import { premera } from './profiles/premera.ts';
 import type { ReceiverProfile, SenderProfile } from './profiles/profile.ts';
 import { udp } from './profiles/udp.ts';
+import { uhcMedicare } from './profiles/uhc-medicare.ts';
 import { ump } from './profiles/ump.ts';
 import { willamette } from './profiles/willamette.ts';
 import { addSubscriberAloneModel } from './sample-model.ts';
@@ -352,6 +353,38 @@ describe('Transaction834Builder', () => {
           );
       expect(refuse).toThrow(
         "receiver 'premera' plan 'EDIGAMI-PREMERA-PLAN-G' is for Medicare members; the member has no INS06",
+      );
+    });
+
+    it("sends UnitedHealthcare's REF*38 for the kind of file", () => {
+      // A full file sends every member as an audit record (030, XN).
+      const build = (action: '2' | '4') => {
+        const audit = action === '4';
+        return new Transaction834Builder({
+          sender: hcaPebb,
+          receiver: uhcMedicare,
+        })
+          .file({ ...file, action })
+          .addSubscriber(
+            {
+              ...person,
+              ...medicare,
+              ...(audit
+                ? { maintenanceType: '030', maintenanceReason: 'XN' }
+                : {}),
+            },
+            (m) =>
+              m.addCoverage({
+                ...neutral,
+                ...(audit ? { maintenanceType: '030' } : {}),
+              }),
+          )
+          .build();
+      };
+      expect(build('2').header.policyNumber).toBe('EDIGAMI-UHC-CHG');
+      expect(build('4').header.policyNumber).toBe('EDIGAMI-UHC-AUD');
+      expect(build('2').members[0]?.coverages[0]?.plan).toBe(
+        'EDIGAMI-UHC-MAPD-BALANCE',
       );
     });
 

@@ -10,6 +10,7 @@ import { metLifeVision } from './met-life-vision.ts';
 import { premera } from './premera.ts';
 import type { ReceiverProfile } from './profile.ts';
 import { udp } from './udp.ts';
+import { uhcMedicare } from './uhc-medicare.ts';
 import { ump } from './ump.ts';
 import { willamette } from './willamette.ts';
 
@@ -25,4 +26,5 @@ export const receivers: readonly ReceiverProfile[] = [
   kpWa,
   kpNw,
   premera,
+  uhcMedicare,
 ];

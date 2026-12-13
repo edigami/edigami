@@ -13,11 +13,13 @@ import { metLifeVision } from './met-life-vision.ts';
 import { premera } from './premera.ts';
 import {
   type ProfileKey,
+  policyNumberFor,
   type ReceiverProfile,
   resolveProfile,
   type SenderProfile,
 } from './profile.ts';
 import { udp } from './udp.ts';
+import { uhcMedicare } from './uhc-medicare.ts';
 import { ump } from './ump.ts';
 import { willamette } from './willamette.ts';
 
@@ -190,6 +192,7 @@ describe('the hcaPebb carriers', () => {
       kpWa,
       kpNw,
       premera,
+      uhcMedicare,
     ]);
     expect(receivers.map((r) => r.lines.value)).toStrictEqual([
       ['HLT'],
@@ -199,6 +202,7 @@ describe('the hcaPebb carriers', () => {
       ['DEN'],
       ['VIS'],
       ['VIS'],
+      ['HLT'],
       ['HLT'],
       ['HLT'],
       ['HLT'],
@@ -247,6 +251,7 @@ describe('the hcaPebb carriers', () => {
     ],
     ['kpNw', kpNw, ['D', 'DHSA', 'DW', 'DHSW']],
     ['premera', premera, ['F', 'G']],
+    ['uhcMedicare', uhcMedicare, ['MB', 'MC']],
   ] as const)('%s offers every plan the sheet lists for it', (_, r, codes) => {
     expect(r.plans.map((p) => p.source)).toStrictEqual(
       codes.map((c) => `HCA-4.12 PEBB codes: ${c} (placeholder)`),
@@ -267,6 +272,8 @@ describe('the hcaPebb carriers', () => {
       'EDIGAMI-KPWA-MEDICARE',
       'EDIGAMI-PREMERA-PLAN-F',
       'EDIGAMI-PREMERA-PLAN-G',
+      'EDIGAMI-UHC-MAPD-BALANCE',
+      'EDIGAMI-UHC-MAPD-COMPLETE',
     ]);
   });
 
@@ -282,6 +289,24 @@ describe('the hcaPebb carriers', () => {
         expect(plan.source).toMatch(/^HCA-4\.12 /);
       }
     }
+  });
+});
+
+describe('policyNumberFor', () => {
+  it('gives one number to every kind of file', () => {
+    expect(policyNumberFor('EDIGAMI-DELTA-POLICY', '2')).toBe(
+      'EDIGAMI-DELTA-POLICY',
+    );
+    expect(policyNumberFor('EDIGAMI-DELTA-POLICY', '4')).toBe(
+      'EDIGAMI-DELTA-POLICY',
+    );
+    expect(policyNumberFor(undefined, '4')).toBeUndefined();
+  });
+
+  it('picks the number for the kind of file', () => {
+    const byFile = { changes: 'EDIGAMI-CHG', fullFile: 'EDIGAMI-AUD' };
+    expect(policyNumberFor(byFile, '2')).toBe('EDIGAMI-CHG');
+    expect(policyNumberFor(byFile, '4')).toBe('EDIGAMI-AUD');
   });
 });
 

@@ -13,6 +13,7 @@ import { hcaPebb } from './profiles/hca-pebb.ts';
 import { receivers } from './profiles/index.ts';
 import type { ReceiverProfile } from './profiles/profile.ts';
 import { udp } from './profiles/udp.ts';
+import { uhcMedicare } from './profiles/uhc-medicare.ts';
 import { ump } from './profiles/ump.ts';
 import { scenario } from './scenario.ts';
 import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
@@ -99,10 +100,41 @@ describe('withoutCarrierConstants', () => {
     expect(withoutCarrierConstants(model, ump)).toBe(model);
   });
 
+  // UnitedHealthcare's policy number depends on the kind of file (BGN08).
+  it('takes out the policy number for the kind of file', () => {
+    const changes = changeSubscriberRetire.build(undefined, uhcMedicare);
+    expect(changes.header.policyNumber).toBe('EDIGAMI-UHC-CHG');
+    const fullFile = {
+      ...changes,
+      header: {
+        ...changes.header,
+        action: '4',
+        policyNumber: 'EDIGAMI-UHC-AUD',
+      },
+    } as const;
+    for (const m of [changes, fullFile]) {
+      const { policyNumber: _p, ...header } = m.header;
+      expect(withoutCarrierConstants(m, uhcMedicare)).toStrictEqual({
+        ...m,
+        header,
+      });
+    }
+  });
+
+  it('keeps a policy number meant for the other kind of file', () => {
+    const changes = changeSubscriberRetire.build(undefined, uhcMedicare);
+    const fullFile = {
+      ...changes,
+      header: { ...changes.header, action: '4' },
+    } as const;
+    expect(withoutCarrierConstants(fullFile, uhcMedicare)).toBe(fullFile);
+  });
+
   it('knows which carriers have constants', () => {
     expect(receivers.filter(hasCarrierConstants).map((r) => r.name)).toEqual([
       'deltaCare',
       'udp',
+      'uhcMedicare',
     ]);
   });
 });
@@ -147,6 +179,7 @@ describe('combinations', () => {
       { receiver: 'kpWa', outcome: 'same' },
       { receiver: 'kpNw', outcome: 'same' },
       { receiver: 'premera', outcome: 'refused' },
+      { receiver: 'uhcMedicare', outcome: 'refused' },
     ]);
   });
 
@@ -176,6 +209,7 @@ describe('combinations', () => {
       { receiver: 'kpWa', outcome: 'same' },
       { receiver: 'kpNw', outcome: 'same' },
       { receiver: 'premera', outcome: 'refused' },
+      { receiver: 'uhcMedicare', outcome: 'refused' },
     ]);
   });
 
@@ -212,6 +246,7 @@ describe('combinations', () => {
       { receiver: 'kpWa', outcome: 'same' },
       { receiver: 'kpNw', outcome: 'same' },
       { receiver: 'premera', outcome: 'refused' },
+      { receiver: 'uhcMedicare', outcome: 'refused' },
     ]);
   });
 
@@ -299,6 +334,18 @@ describe('the registry', () => {
     });
   });
 
+  // UnitedHealthcare's plans are for Medicare members too, and its REF*38
+  // is a carrier constant, so the retiree is its one committed combination.
+  it('builds change-subscriber-retire for uhcMedicare with its constants', () => {
+    expect(combinations(changeSubscriberRetire, receivers)).toContainEqual({
+      receiver: 'uhcMedicare',
+      outcome: 'carrier-constant',
+    });
+    expect(committedFor('change-subscriber-retire')).toStrictEqual([
+      'uhcMedicare',
+    ]);
+  });
+
   it('names a registered scenario in every combinationOf', () => {
     const ids = new Set(scenarios.map((s) => s.id));
     for (const s of scenarios) {
@@ -319,6 +366,7 @@ describe('the registry', () => {
       { receiver: 'kpWa', outcome: 'same' },
       { receiver: 'kpNw', outcome: 'same' },
       { receiver: 'premera', outcome: 'refused' },
+      { receiver: 'uhcMedicare', outcome: 'refused' },
     ]);
   });
 });

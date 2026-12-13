@@ -25,9 +25,11 @@
 // `carrier-constant`, and the registry test asks for exactly one committed
 // combination per carrier that has constants. The safeguard: a value counts
 // as a constant only while the file carries exactly the receiver profile's
-// value. If a scenario pins another value, or a future rule makes the value
-// depend on the file (an audit file, say), the build is `differs` again and
-// must be committed.
+// value. If a scenario pins another value, the build is `differs` again and
+// must be committed. A constant may depend on the kind of file the profile
+// itself declares: UnitedHealthcare's REF*38 is one number for changes and
+// another for the full file (`PolicyNumberByFile`), and either counts as the
+// carrier's constant in a file of its kind.
 //
 // The carrier's constants today:
 //
@@ -37,7 +39,7 @@
 // for that carrier: the builder refuses it (`CoverageRefusedError`).
 import { CoverageRefusedError } from './builder.ts';
 import type { Enrollment834 } from './model.ts';
-import type { ReceiverProfile } from './profiles/profile.ts';
+import { policyNumberFor, type ReceiverProfile } from './profiles/profile.ts';
 import type { Scenario } from './scenario.ts';
 
 /** What stands in for the carrier's identity in `withoutCarrier()`. */
@@ -73,7 +75,10 @@ export function withoutCarrierConstants(
   model: Enrollment834,
   receiver: ReceiverProfile,
 ): Enrollment834 {
-  const policy = receiver.values.masterPolicyNumber?.value;
+  const policy = policyNumberFor(
+    receiver.values.masterPolicyNumber?.value,
+    model.header.action,
+  );
   if (policy === undefined || model.header.policyNumber !== policy) {
     return model;
   }

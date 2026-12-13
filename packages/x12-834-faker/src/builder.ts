@@ -39,6 +39,7 @@ import type {
 import { base } from './profiles/base.ts';
 import {
   type ProfileValues,
+  policyNumberFor,
   type ReceiverProfile,
   type ResolvedProfile,
   resolveProfile,
@@ -386,6 +387,7 @@ export class Transaction834Builder<Sender extends string = string> {
       throw new Error('an 834 needs at least one member');
     }
     const v = this.#profile.values;
+    const policyNumber = policyNumberFor(v.masterPolicyNumber, file.action);
     const model: Enrollment834 = {
       asOf: file.asOf,
       time: file.time,
@@ -402,9 +404,7 @@ export class Transaction834Builder<Sender extends string = string> {
         purpose: '00',
         reference: file.reference,
         action: file.action,
-        ...(v.masterPolicyNumber === undefined
-          ? {}
-          : { policyNumber: v.masterPolicyNumber }),
+        ...(policyNumber === undefined ? {} : { policyNumber }),
       },
       sponsor: {
         name: v.sponsorName,

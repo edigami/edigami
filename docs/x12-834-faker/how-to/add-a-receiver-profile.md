@@ -54,7 +54,8 @@ export const davisVision: ReceiverProfile<'hcaPebb'> = {
 - `sender` must be the sender profile's name. `ReceiverProfile<'hcaPebb'>` makes TypeScript refuse it with any other sender, and `resolveProfile()` refuses it at run time too.
 - Set only the values that differ from the sender and the base profile. Anything left out comes from the layers below ([the layers](../concepts/profiles.md#the-layers)).
 - List every line of business in `lines` and every plan in `plans`. A coverage that leaves out its line and plan gets the carrier's line, if it offers only one, and the first plan under it.
-- Mark a plan `medicare: true` if it is for Medicare members only, such as a Medicare Supplement plan. The builder refuses it for a member with no INS06.
+- Mark a plan `medicare: true` if it is for Medicare members only, such as a Medicare Supplement or Medicare Advantage plan. The builder refuses it for a member with no INS06.
+- If the carrier gets a master policy number (`REF*38`), set `masterPolicyNumber`. Give `{ changes, fullFile }` instead of one string if the guide gives one number per kind of file (BGN08), as it does for UnitedHealthcare.
 
 When you copy the file into `profiles/`, the import becomes `./profile.ts`.
 
