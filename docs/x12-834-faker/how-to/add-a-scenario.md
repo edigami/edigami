@@ -6,7 +6,7 @@ A [scenario](../concepts/glossary.md#scenario) is one committed fixture: a one-s
 
 Read [`SOURCES.md`](../../../fixtures/x12/834/005010X220A1/SOURCES.md) first. A scenario must show something the others don't: a code, a combination of codes or a member structure that no fixture has yet. The same file for another carrier isn't a new case: every scenario is already built for each carrier of its sender ([combinations](../concepts/profiles.md#carrier-neutral-scenarios-and-combinations)).
 
-No fixture has INS02 `53` (domestic partner), so this one is new.
+No fixture adds a domestic partner (INS02 `53`) to an employee who is already enrolled, so this one is new.
 
 ## 2. Write the scenario
 

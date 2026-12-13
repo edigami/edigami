@@ -413,6 +413,32 @@ export const rules: readonly Rule[] = [
       return problems;
     },
   ),
+  rule(
+    'one-spouse-or-partner',
+    {
+      source: 'HCA-4.12 #69 (inferred)',
+      description:
+        'A household has at most one spouse or domestic partner (INS02 `01` or `53`) who stays covered: one being terminated (INS03 `024`) can sit beside the one who replaces them.',
+    },
+    (model) => {
+      const problems: string[] = [];
+      let first: string | undefined;
+      model.members.forEach((m, i) => {
+        if (m.subscriber) first = undefined;
+        if (m.relationship !== '01' && m.relationship !== '53') return;
+        if (m.maintenanceType === '024') return;
+        const at = `member[${i}]`;
+        if (first === undefined) {
+          first = at;
+        } else {
+          problems.push(
+            `${at} (INS02 '${m.relationship}') is a second spouse or domestic partner in the household, after ${first}`,
+          );
+        }
+      });
+      return problems;
+    },
+  ),
 ];
 
 function sameAddress(a: Address, b: Address): boolean {

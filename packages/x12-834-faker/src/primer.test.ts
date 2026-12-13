@@ -130,6 +130,19 @@ describe('annotate', () => {
     );
   });
 
+  it('reads INS02 53 and 10 as a domestic partner and a foster child', () => {
+    const family = scenarios.find(
+      (s) => s.id === 'add-subscriber-with-partner-and-foster-child',
+    );
+    if (family === undefined) throw new Error('no partner scenario');
+    const dependents = annotate(scenarioFixture(family).content)
+      .filter((r) => r.name === 'INS' && r.meaning.includes('a dependent'))
+      .map((r) => r.meaning);
+    expect(dependents).toHaveLength(2);
+    expect(dependents[0]).toContain("the subscriber's domestic partner");
+    expect(dependents[1]).toContain("the subscriber's foster child");
+  });
+
   it('refuses a code it has no words for', () => {
     const changed = sample.replace('INS*N*19*', 'INS*N*99*');
     expect(() => annotate(changed)).toThrow(

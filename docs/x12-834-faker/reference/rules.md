@@ -82,3 +82,10 @@ A member with a mailing address (loop 2100C) also has a residence address (N3 an
 
 - Source: HCA-4.12 #132–142, #167–178 (inferred)
 - Senders: all
+
+## `one-spouse-or-partner`
+
+A household has at most one spouse or domestic partner (INS02 `01` or `53`) who stays covered: one being terminated (INS03 `024`) can sit beside the one who replaces them.
+
+- Source: HCA-4.12 #69 (inferred)
+- Senders: all

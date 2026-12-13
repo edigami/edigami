@@ -669,3 +669,77 @@ describe('mailing-address-differs-from-residence', () => {
     );
   });
 });
+
+describe('one-spouse-or-partner', () => {
+  const r = byId('one-spouse-or-partner');
+
+  /** The sample subscriber, then one dependent per relationship given. */
+  function household(
+    ...dependents: (readonly [string, string?])[]
+  ): Enrollment834 {
+    return {
+      ...sample,
+      members: [
+        first,
+        ...dependents.map(([relationship, maintenanceType = '021']) => ({
+          ...first,
+          subscriber: false,
+          relationship,
+          maintenanceType,
+        })),
+      ],
+    };
+  }
+
+  it('applies to every sender', () => {
+    expect(r.senders).toBeUndefined();
+  });
+
+  it('passes one spouse, or one partner, with children', () => {
+    expect(r.check(household(['01'], ['19'], ['10']))).toEqual([]);
+    expect(r.check(household(['53'], ['10']))).toEqual([]);
+  });
+
+  it('passes a terminated spouse beside a new partner', () => {
+    expect(r.check(household(['01', '024'], ['53']))).toEqual([]);
+  });
+
+  it('counts each household on its own', () => {
+    const model = household(['01']);
+    expect(
+      r.check({ ...model, members: [...model.members, ...model.members] }),
+    ).toEqual([]);
+  });
+
+  it('flags a spouse beside a partner, and two spouses', () => {
+    expect(r.check(household(['01'], ['53']))).toEqual([
+      "member[2] (INS02 '53') is a second spouse or domestic partner in the household, after member[1]",
+    ]);
+    expect(r.check(household(['01'], ['19'], ['01', '001']))).toEqual([
+      "member[3] (INS02 '01') is a second spouse or domestic partner in the household, after member[1]",
+    ]);
+  });
+
+  it('fails a build that adds a partner beside a spouse', () => {
+    const addition = {
+      maintenanceType: '021',
+      maintenanceReason: '28',
+      benefitStatus: 'A',
+    } as const;
+    expect(() =>
+      new Transaction834Builder({ sender: hcaPebb, receiver: ump }, { seed: 1 })
+        .file({
+          asOf: plainDate(2026, 12, 10),
+          time: '0930',
+          reference: 'EDIGAMI-0001',
+          action: '2',
+        })
+        .addSubscriber(addition)
+        .addDependent({ ...addition, relationship: '01' })
+        .addDependent({ ...addition, relationship: '53' })
+        .build(),
+    ).toThrow(
+      "rule 'one-spouse-or-partner' (HCA-4.12 #69 (inferred)) failed: member[2] (INS02 '53') is a second spouse or domestic partner in the household, after member[1]",
+    );
+  });
+});
