@@ -4,6 +4,8 @@
 import { davisVision } from './davis-vision.ts';
 import { deltaCare } from './delta-care.ts';
 import { eyeMed } from './eye-med.ts';
+import { kpNw } from './kp-nw.ts';
+import { kpWa } from './kp-wa.ts';
 import { metLifeVision } from './met-life-vision.ts';
 import type { ReceiverProfile } from './profile.ts';
 import { udp } from './udp.ts';
@@ -19,4 +21,6 @@ export const receivers: readonly ReceiverProfile[] = [
   willamette,
   davisVision,
   metLifeVision,
+  kpWa,
+  kpNw,
 ];

@@ -12,6 +12,8 @@ import { davisVision } from './profiles/davis-vision.ts';
 import { deltaCare } from './profiles/delta-care.ts';
 import { eyeMed } from './profiles/eye-med.ts';
 import { hcaPebb } from './profiles/hca-pebb.ts';
+import { kpNw } from './profiles/kp-nw.ts';
+import { kpWa } from './profiles/kp-wa.ts';
 import { metLifeVision } from './profiles/met-life-vision.ts';
 import type { ReceiverProfile, SenderProfile } from './profiles/profile.ts';
 import { udp } from './profiles/udp.ts';
@@ -219,6 +221,8 @@ describe('Transaction834Builder', () => {
     [willamette, 'DEN', 'EDIGAMI-WILLAMETTE'],
     [davisVision, 'VIS', 'EDIGAMI-DAVIS'],
     [metLifeVision, 'VIS', 'EDIGAMI-METLIFE'],
+    [kpWa, 'HLT', 'EDIGAMI-KPWA-CLASSIC'],
+    [kpNw, 'HLT', 'EDIGAMI-KPNW-CLASSIC'],
   ] as const)(
     'takes the line and plan from %s when the coverage leaves them out',
     (receiver, line, plan) => {

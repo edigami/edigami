@@ -105,6 +105,8 @@ export { deltaCare } from './profiles/delta-care.ts';
 export { eyeMed } from './profiles/eye-med.ts';
 export { hcaPebb } from './profiles/hca-pebb.ts';
 export { receivers } from './profiles/index.ts';
+export { kpNw } from './profiles/kp-nw.ts';
+export { kpWa } from './profiles/kp-wa.ts';
 export { metLifeVision } from './profiles/met-life-vision.ts';
 export {
   type BaseProfile,

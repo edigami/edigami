@@ -7,6 +7,8 @@ import { deltaCare } from './delta-care.ts';
 import { eyeMed } from './eye-med.ts';
 import { hcaPebb } from './hca-pebb.ts';
 import { receivers } from './index.ts';
+import { kpNw } from './kp-nw.ts';
+import { kpWa } from './kp-wa.ts';
 import { metLifeVision } from './met-life-vision.ts';
 import {
   type ProfileKey,
@@ -184,6 +186,8 @@ describe('the hcaPebb carriers', () => {
       willamette,
       davisVision,
       metLifeVision,
+      kpWa,
+      kpNw,
     ]);
     expect(receivers.map((r) => r.lines.value)).toStrictEqual([
       ['HLT'],
@@ -193,6 +197,8 @@ describe('the hcaPebb carriers', () => {
       ['DEN'],
       ['VIS'],
       ['VIS'],
+      ['HLT'],
+      ['HLT'],
     ]);
   });
 
@@ -223,6 +229,25 @@ describe('the hcaPebb carriers', () => {
       expect(resolved.values.senderId).toBe('EDIGAMI-HCA');
     },
   );
+
+  // The guide's HD04 code for each plan, in the order of the PEBB Codes sheet.
+  it.each([
+    [
+      'kpWa',
+      kpWa,
+      ['C', 'CV', 'CHSA', 'CMED', 'CW', 'CVW', 'CHSW', 'C1', 'C1W'],
+    ],
+    ['kpNw', kpNw, ['D', 'DHSA', 'DW', 'DHSW']],
+  ] as const)('%s offers every plan the sheet lists for it', (_, r, codes) => {
+    expect(r.plans.map((p) => p.source)).toStrictEqual(
+      codes.map((c) => `HCA-4.12 PEBB codes: ${c} (placeholder)`),
+    );
+    expect(new Set(r.plans.map((p) => p.code)).size).toBe(codes.length);
+    for (const plan of r.plans) {
+      expect(plan.line).toBe('HLT');
+      expect(plan.code.length).toBeLessThanOrEqual(50);
+    }
+  });
 
   it('cites the HCA guide for every sender and receiver value', () => {
     for (const profile of [hcaPebb, ...receivers]) {

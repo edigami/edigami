@@ -143,6 +143,8 @@ describe('combinations', () => {
       { receiver: 'willamette', outcome: 'same' },
       { receiver: 'davisVision', outcome: 'same' },
       { receiver: 'metLifeVision', outcome: 'same' },
+      { receiver: 'kpWa', outcome: 'same' },
+      { receiver: 'kpNw', outcome: 'same' },
     ]);
   });
 
@@ -169,6 +171,8 @@ describe('combinations', () => {
       { receiver: 'willamette', outcome: 'same' },
       { receiver: 'davisVision', outcome: 'same' },
       { receiver: 'metLifeVision', outcome: 'same' },
+      { receiver: 'kpWa', outcome: 'same' },
+      { receiver: 'kpNw', outcome: 'same' },
     ]);
   });
 
@@ -202,6 +206,8 @@ describe('combinations', () => {
       { receiver: 'willamette', outcome: 'refused' },
       { receiver: 'davisVision', outcome: 'refused' },
       { receiver: 'metLifeVision', outcome: 'refused' },
+      { receiver: 'kpWa', outcome: 'same' },
+      { receiver: 'kpNw', outcome: 'same' },
     ]);
   });
 
@@ -296,6 +302,8 @@ describe('the registry', () => {
       { receiver: 'willamette', outcome: 'same' },
       { receiver: 'davisVision', outcome: 'same' },
       { receiver: 'metLifeVision', outcome: 'same' },
+      { receiver: 'kpWa', outcome: 'same' },
+      { receiver: 'kpNw', outcome: 'same' },
     ]);
   });
 });
