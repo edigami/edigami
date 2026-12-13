@@ -49,6 +49,19 @@ REASONS: dict[str, Reason] = {
         "4",
         r"SE count of {actual} for SE02=\S+ is wrong\. I count {expected}",
     ),
+    # AK9 code 5: number of included transaction sets doesn't match actual count.
+    "ge-count-mismatch": Reason(
+        "group",
+        "5",
+        r"GE count of {actual} for GE02=\S+ is wrong\. I count {expected}",
+    ),
+    # TA1 code 021: invalid number of included groups. pyx12 doesn't say
+    # the counts, so the message can't be matched against them.
+    "iea-count-mismatch": Reason(
+        "interchange",
+        "ISA_021_invalid_group_count",
+        r"IEA count for IEA02=\S+ is wrong",
+    ),
     # AK9 code 4: group control number in GE doesn't match the GS.
     "group-control-number-mismatch": Reason(
         "group",

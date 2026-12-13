@@ -14,9 +14,15 @@ export const expectedErrorSchemaVersion = 1;
  * What is wrong with an invalid file. Each kind names one error a parser
  * should report; `pnpm fixtures:check` maps it to what pyx12 reports.
  * - `se-count-mismatch`: SE01 isn't the number of segments from ST to SE.
+ * - `ge-count-mismatch`: GE01 isn't the number of transaction sets in the group.
+ * - `iea-count-mismatch`: IEA01 isn't the number of groups in the interchange.
  * - `group-control-number-mismatch`: GE02 isn't the group's GS06.
  */
-export type ErrorKind = 'se-count-mismatch' | 'group-control-number-mismatch';
+export type ErrorKind =
+  | 'se-count-mismatch'
+  | 'ge-count-mismatch'
+  | 'iea-count-mismatch'
+  | 'group-control-number-mismatch';
 
 /** The error itself: what a parser should report. Every value is JSON-safe. */
 export interface ErrorRecord {

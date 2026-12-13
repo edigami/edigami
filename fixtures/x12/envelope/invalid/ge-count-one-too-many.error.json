@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "ge-count-one-too-many",
+    "description": "GE01 counts one transaction set more than the group has.",
+    "tags": [
+      "ge-count",
+      "several-sets",
+      "lf"
+    ]
+  },
+  "error": {
+    "kind": "ge-count-mismatch",
+    "segment": "GE",
+    "element": "GE01",
+    "expected": 3,
+    "actual": 4
+  }
+}

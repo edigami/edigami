@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "iea-count-one-too-few",
+    "description": "IEA01 counts one group fewer than the interchange has.",
+    "tags": [
+      "iea-count",
+      "several-groups",
+      "lf"
+    ]
+  },
+  "error": {
+    "kind": "iea-count-mismatch",
+    "segment": "IEA",
+    "element": "IEA01",
+    "expected": 2,
+    "actual": 1
+  }
+}

@@ -156,13 +156,19 @@ describe('invalid envelope fixtures', () => {
     }
   });
 
-  // RFC 00002, section 15: wrong SE01 and mismatched control numbers.
-  it('covers both kinds', () => {
+  // RFC 00002, section 15: wrong SE01 and mismatched control numbers; the
+  // HCA employer carriers plan, step 20: wrong GE01 and IEA01.
+  it('covers every kind', () => {
     const kinds = envelopeInvalidCases.map(
       (c) => c.breaks(envelopeSegments(baseOf(c.base))).error.kind,
     );
     expect(new Set(kinds)).toEqual(
-      new Set(['se-count-mismatch', 'group-control-number-mismatch']),
+      new Set([
+        'se-count-mismatch',
+        'ge-count-mismatch',
+        'iea-count-mismatch',
+        'group-control-number-mismatch',
+      ]),
     );
   });
 

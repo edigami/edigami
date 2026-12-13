@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "ge-count-one-too-few-one-line",
+    "description": "The second group’s GE01 counts one transaction set fewer than it has, in a file on one line.",
+    "tags": [
+      "ge-count",
+      "several-groups",
+      "several-sets",
+      "one-line"
+    ]
+  },
+  "error": {
+    "kind": "ge-count-mismatch",
+    "segment": "GE",
+    "element": "GE01",
+    "expected": 2,
+    "actual": 1
+  }
+}

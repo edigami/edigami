@@ -8,7 +8,7 @@ The builder never makes a broken file. A [mutation](../concepts/glossary.md#muta
 
 An invalid envelope fixture breaks one of the valid files in [`fixtures/x12/envelope/`](../../../fixtures/x12/envelope/SOURCES.md), named by its case id in `envelope-fixtures.ts`. Break one thing only, so the file fails for one reason.
 
-The error must be a kind pyx12 can report. The kinds are the `ErrorKind` type in `invalid.ts`: `se-count-mismatch` and `group-control-number-mismatch`.
+The error must be a kind pyx12 can report. The kinds are the `ErrorKind` type in `invalid.ts`: `se-count-mismatch`, `ge-count-mismatch`, `iea-count-mismatch` and `group-control-number-mismatch`.
 
 ## 2. Write the case
 

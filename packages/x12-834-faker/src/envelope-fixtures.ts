@@ -361,6 +361,31 @@ function seCountOff(nth: number, by: number): EnvelopeInvalidCase['breaks'] {
   };
 }
 
+/**
+ * A count in the trailer of one group or of the interchange, moved by `by`:
+ * GE01 (`segment` `GE`, the `nth` group) or IEA01 (`segment` `IEA`).
+ */
+function trailerCountOff(
+  segment: 'GE' | 'IEA',
+  nth: number,
+  by: number,
+): EnvelopeInvalidCase['breaks'] {
+  return (segments) => {
+    const expected = Number(elementOf(segments, segment, nth, 1));
+    const actual = expected + by;
+    return {
+      mutations: [setElement({ id: segment, nth }, 1, String(actual))],
+      error: {
+        kind: segment === 'GE' ? 'ge-count-mismatch' : 'iea-count-mismatch',
+        segment,
+        element: `${segment}01`,
+        expected,
+        actual,
+      },
+    };
+  };
+}
+
 /** Every invalid envelope fixture, in the order `SOURCES.md` lists them. */
 export const envelopeInvalidCases: readonly EnvelopeInvalidCase[] = [
   {
@@ -398,6 +423,36 @@ export const envelopeInvalidCases: readonly EnvelopeInvalidCase[] = [
         },
       };
     },
+  },
+  {
+    id: 'ge-count-one-too-many',
+    description: 'GE01 counts one transaction set more than the group has.',
+    tags: ['ge-count', 'several-sets', 'lf'],
+    base: 'several-sets-one-group',
+    breaks: trailerCountOff('GE', 1, +1),
+  },
+  {
+    id: 'ge-count-one-too-few-one-line',
+    description:
+      'The second group’s GE01 counts one transaction set fewer than it has, in a file on one line.',
+    tags: ['ge-count', 'several-groups', 'several-sets', 'one-line'],
+    base: 'several-groups-several-sets',
+    breaks: trailerCountOff('GE', 2, -1),
+  },
+  {
+    id: 'iea-count-one-too-many-crlf',
+    description:
+      'IEA01 counts one group more than the interchange has, in a CRLF file.',
+    tags: ['iea-count', 'one-group', 'crlf'],
+    base: 'one-set-crlf',
+    breaks: trailerCountOff('IEA', 1, +1),
+  },
+  {
+    id: 'iea-count-one-too-few',
+    description: 'IEA01 counts one group fewer than the interchange has.',
+    tags: ['iea-count', 'several-groups', 'lf'],
+    base: 'several-groups',
+    breaks: trailerCountOff('IEA', 1, -1),
   },
 ];
 

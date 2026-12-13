@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "iea-count-one-too-many-crlf",
+    "description": "IEA01 counts one group more than the interchange has, in a CRLF file.",
+    "tags": [
+      "iea-count",
+      "one-group",
+      "crlf"
+    ]
+  },
+  "error": {
+    "kind": "iea-count-mismatch",
+    "segment": "IEA",
+    "element": "IEA01",
+    "expected": 1,
+    "actual": 2
+  }
+}
