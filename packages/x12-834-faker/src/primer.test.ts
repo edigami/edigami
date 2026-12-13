@@ -143,6 +143,16 @@ describe('annotate', () => {
     expect(dependents[1]).toContain("the subscriber's foster child");
   });
 
+  it('reads INS04 01 as a divorce', () => {
+    const divorce = scenarios.find((s) => s.id === 'terminate-spouse-divorce');
+    if (divorce === undefined) throw new Error('no divorce scenario');
+    const spouse = annotate(scenarioFixture(divorce).content).filter(
+      (r) => r.name === 'INS' && r.meaning.includes('divorce'),
+    );
+    expect(spouse).toHaveLength(1);
+    expect(spouse[0]?.meaning).toContain("the subscriber's spouse");
+  });
+
   it('refuses a code it has no words for', () => {
     const changed = sample.replace('INS*N*19*', 'INS*N*99*');
     expect(() => annotate(changed)).toThrow(

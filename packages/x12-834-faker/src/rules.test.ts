@@ -330,8 +330,8 @@ describe('dependent-shares-subscriber-plan', () => {
   });
 });
 
-describe('termination-reason-03-or-14', () => {
-  const r = byId('termination-reason-03-or-14');
+describe('termination-reason', () => {
+  const r = byId('termination-reason');
 
   it('applies to hcaPebb only', () => {
     expect(r.senders).toEqual(['hcaPebb']);
@@ -358,6 +358,38 @@ describe('termination-reason-03-or-14', () => {
     });
     expect(r.check(model)).toEqual([
       "member[0] is terminated (INS03 '024'), but INS04 is '07', not '03' or '14'",
+    ]);
+  });
+
+  it('passes a spouse who leaves through divorce', () => {
+    const model = withMember({
+      subscriber: false,
+      relationship: '01',
+      maintenanceType: '024',
+      maintenanceReason: '01',
+    });
+    expect(r.check(model)).toEqual([]);
+  });
+
+  it('flags divorce on a terminated member who isn’t a spouse', () => {
+    const model = withMember({
+      maintenanceType: '024',
+      maintenanceReason: '01',
+    });
+    expect(r.check(model)).toEqual([
+      "member[0] is terminated (INS03 '024'), but INS04 is '01', not '03' or '14'",
+    ]);
+  });
+
+  it('names divorce as an option when the member is a spouse', () => {
+    const model = withMember({
+      subscriber: false,
+      relationship: '01',
+      maintenanceType: '024',
+      maintenanceReason: '07',
+    });
+    expect(r.check(model)).toEqual([
+      "member[0] is terminated (INS03 '024'), but INS04 is '07', not '03' or '14' or '01'",
     ]);
   });
 });
@@ -740,6 +772,69 @@ describe('one-spouse-or-partner', () => {
         .build(),
     ).toThrow(
       "rule 'one-spouse-or-partner' (HCA-4.12 #69 (inferred)) failed: member[2] (INS02 '53') is a second spouse or domestic partner in the household, after member[1]",
+    );
+  });
+});
+
+describe('divorce-ends-a-spouse', () => {
+  const r = byId('divorce-ends-a-spouse');
+
+  it('applies to hcaPebb only', () => {
+    expect(r.senders).toEqual(['hcaPebb']);
+  });
+
+  it('passes a terminated spouse with reason 01', () => {
+    const model = withMember({
+      subscriber: false,
+      relationship: '01',
+      maintenanceType: '024',
+      maintenanceReason: '01',
+    });
+    expect(r.check(model)).toEqual([]);
+  });
+
+  it('ignores other reasons', () => {
+    expect(r.check(withMember({ maintenanceReason: '28' }))).toEqual([]);
+  });
+
+  it('flags divorce on a partner, and on a spouse who stays', () => {
+    const partner = withMember({
+      subscriber: false,
+      relationship: '53',
+      maintenanceType: '024',
+      maintenanceReason: '01',
+    });
+    expect(r.check(partner)).toEqual([
+      "member[0] has INS04 '01' (divorce), but is INS02 '53' with INS03 '024', not a spouse ('01') being terminated ('024')",
+    ]);
+    const staying = withMember({
+      subscriber: false,
+      relationship: '01',
+      maintenanceType: '001',
+      maintenanceReason: '01',
+    });
+    expect(r.check(staying)).toEqual([
+      "member[0] has INS04 '01' (divorce), but is INS02 '01' with INS03 '001', not a spouse ('01') being terminated ('024')",
+    ]);
+  });
+
+  it('fails a build that sends divorce on the subscriber', () => {
+    expect(() =>
+      new Transaction834Builder({ sender: hcaPebb, receiver: ump }, { seed: 1 })
+        .file({
+          asOf: plainDate(2026, 12, 10),
+          time: '0930',
+          reference: 'EDIGAMI-0001',
+          action: '2',
+        })
+        .addSubscriber({
+          maintenanceType: '001',
+          maintenanceReason: '01',
+          benefitStatus: 'A',
+        })
+        .build(),
+    ).toThrow(
+      "rule 'divorce-ends-a-spouse' (HCA-4.12 #69, #71 (inferred)) failed: member[0] has INS04 '01' (divorce), but is INS02 '18' with INS03 '001', not a spouse ('01') being terminated ('024')",
     );
   });
 });

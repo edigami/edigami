@@ -71,6 +71,7 @@ const maintenanceTypes: Codes = {
   '030': 'audit',
 };
 const maintenanceReasons: Codes = {
+  '01': 'divorce',
   '02': 'birth',
   '03': 'involuntary termination',
   '14': 'voluntary withdrawal',

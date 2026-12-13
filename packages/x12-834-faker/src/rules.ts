@@ -261,22 +261,24 @@ export const rules: readonly Rule[] = [
     },
   ),
   rule(
-    'termination-reason-03-or-14',
+    'termination-reason',
     {
       source: 'HCA-4.12 #71',
       description:
-        'A terminated member (INS03 `024`) says whether the termination is involuntary (INS04 `03`) or voluntary (INS04 `14`).',
+        'A terminated member (INS03 `024`) says whether the termination is involuntary (INS04 `03`) or voluntary (INS04 `14`); a spouse (INS02 `01`) may instead leave through divorce (INS04 `01`).',
       senders: ['hcaPebb'],
     },
     (model) => {
       const problems: string[] = [];
       model.members.forEach((m, i) => {
         if (m.maintenanceType !== '024') return;
-        if (m.maintenanceReason !== '03' && m.maintenanceReason !== '14') {
-          problems.push(
-            `member[${i}] is terminated (INS03 '024'), but INS04 is '${m.maintenanceReason}', not '03' or '14'`,
-          );
+        if (m.maintenanceReason === '03' || m.maintenanceReason === '14') {
+          return;
         }
+        if (m.maintenanceReason === '01' && m.relationship === '01') return;
+        problems.push(
+          `member[${i}] is terminated (INS03 '024'), but INS04 is '${m.maintenanceReason}', not '03' or '14'${m.relationship === '01' ? " or '01'" : ''}`,
+        );
       });
       return problems;
     },
@@ -435,6 +437,26 @@ export const rules: readonly Rule[] = [
             `${at} (INS02 '${m.relationship}') is a second spouse or domestic partner in the household, after ${first}`,
           );
         }
+      });
+      return problems;
+    },
+  ),
+  rule(
+    'divorce-ends-a-spouse',
+    {
+      source: 'HCA-4.12 #69, #71 (inferred)',
+      description:
+        'Divorce (INS04 `01`) is sent only on a spouse (INS02 `01`) who is being terminated (INS03 `024`).',
+      senders: ['hcaPebb'],
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        if (m.maintenanceReason !== '01') return;
+        if (m.relationship === '01' && m.maintenanceType === '024') return;
+        problems.push(
+          `member[${i}] has INS04 '01' (divorce), but is INS02 '${m.relationship}' with INS03 '${m.maintenanceType}', not a spouse ('01') being terminated ('024')`,
+        );
       });
       return problems;
     },

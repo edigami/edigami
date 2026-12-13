@@ -48,9 +48,9 @@ In a household, each dependent coverage (HD03 and HD04) is one the subscriber al
 - Source: HCA-4.12 #193, #194, #197 (inferred)
 - Senders: all
 
-## `termination-reason-03-or-14`
+## `termination-reason`
 
-A terminated member (INS03 `024`) says whether the termination is involuntary (INS04 `03`) or voluntary (INS04 `14`).
+A terminated member (INS03 `024`) says whether the termination is involuntary (INS04 `03`) or voluntary (INS04 `14`); a spouse (INS02 `01`) may instead leave through divorce (INS04 `01`).
 
 - Source: HCA-4.12 #71
 - Senders: `hcaPebb`
@@ -89,3 +89,10 @@ A household has at most one spouse or domestic partner (INS02 `01` or `53`) who 
 
 - Source: HCA-4.12 #69 (inferred)
 - Senders: all
+
+## `divorce-ends-a-spouse`
+
+Divorce (INS04 `01`) is sent only on a spouse (INS02 `01`) who is being terminated (INS03 `024`).
+
+- Source: HCA-4.12 #69, #71 (inferred)
+- Senders: `hcaPebb`

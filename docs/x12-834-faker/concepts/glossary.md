@@ -104,7 +104,7 @@ What happened to a member (INS03) or a coverage (HD01): `021` addition, `001` ch
 
 ### Maintenance reason
 
-Why it happened (INS04), for example `28` initial enrollment, `XN` notification only, `03` involuntary termination and `14` voluntary withdrawal.
+Why it happened (INS04), for example `28` initial enrollment, `XN` notification only, `03` involuntary termination, `14` voluntary withdrawal and `01` divorce.
 
 ### Benefit status
 
