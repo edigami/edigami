@@ -7,6 +7,7 @@ Written 2026-12-10. Turns milestone 2 of [RFC 00002](../rfc/00002-x12-834-faker.
 - Each step is one small pull request that leaves `main` green.
 - Once a step is merged, tick its box and add the date, as in `Done 2026-12-11: …`.
 - A step that adds a model feature also adds, in the same pull request, its business rules with citations, its TSDoc, its docs (RFC 00002, decision 13) and, for an invalid kind, its pyx12 mapping in `scripts/fixtures-check/check.py`.
+- Code that a step adds or changes reads and writes files with `node:fs/promises` (`readFile`, `writeFile`, `mkdir`, `readdir`, `stat`, `access`), not the sync functions of `node:fs`. Use a sync function only where an async one can't work, and say why in a comment.
 - **Ordering principle:** a new carrier gets a committed fixture of its own only when its files differ in more than its IDs, line of business and plans (G3 in the thin-slice plan, `combinations.ts`). So each group adds the model feature first, then the carrier that makes the feature show up.
 
 ## Scope
@@ -29,6 +30,10 @@ Written 2026-12-10. Turns milestone 2 of [RFC 00002](../rfc/00002-x12-834-faker.
 **Receivers:** the rest of RFC 00002's list (`kpWa`, `kpNw`, `premera`, `willamette`, `davisVision`, `metLifeVision`), plus two the guide names that the list didn't: `udp` (Uniform Dental Plan, HD04 `1`) and `uhcMedicare` (UnitedHealthcare Medicare Advantage, HD04 `MB` and `MC`). Regence stays out: the guide names it for REF\*38 but gives it no plan code.
 
 ## Steps
+
+### Before A. Groundwork
+
+- [ ] **0. Move file access to `node:fs/promises`.** Replace the sync `node:fs` calls in `packages/x12-834-faker/src/cli.ts`, `seeds-cli.ts`, the test files (`cross-checks`, `determinism`, `docs`, `fixtures`, `package`, `primer`) and `scripts/sync-jsr-versions.mjs` with their `node:fs/promises` versions. `existsSync` becomes `access` or `stat` with the error caught. Behavior and output don't change: the drift check and the byte-for-byte cross-checks show it.
 
 ### A. Carrier differences
 
