@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "iea02-without-leading-zeros-one-line",
+    "description": "IEA02 is ISA13 without its leading zeros, in a file on one line.",
+    "tags": [
+      "interchange-control-number",
+      "one-group",
+      "one-line"
+    ]
+  },
+  "error": {
+    "kind": "interchange-control-number-mismatch",
+    "segment": "IEA",
+    "element": "IEA02",
+    "expected": "000000102",
+    "actual": "102"
+  }
+}

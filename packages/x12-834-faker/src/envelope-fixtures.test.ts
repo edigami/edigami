@@ -157,7 +157,8 @@ describe('invalid envelope fixtures', () => {
   });
 
   // RFC 00002, section 15: wrong SE01 and mismatched control numbers; the
-  // HCA employer carriers plan, step 20: wrong GE01 and IEA01.
+  // HCA employer carriers plan, steps 20 and 21: wrong GE01 and IEA01, and
+  // mismatched ISA13/IEA02 and ST02/SE02.
   it('covers every kind', () => {
     const kinds = envelopeInvalidCases.map(
       (c) => c.breaks(envelopeSegments(baseOf(c.base))).error.kind,
@@ -167,7 +168,9 @@ describe('invalid envelope fixtures', () => {
         'se-count-mismatch',
         'ge-count-mismatch',
         'iea-count-mismatch',
+        'interchange-control-number-mismatch',
         'group-control-number-mismatch',
+        'transaction-control-number-mismatch',
       ]),
     );
   });
@@ -212,9 +215,13 @@ describe('invalid envelope fixtures', () => {
 
   it.each(envelopeInvalidCases)('$id: keeps its base’s layout', (c) => {
     const base = baseOf(c.base);
-    const [x12] = envelopeInvalidFixtures(c);
+    const [x12, sidecar] = envelopeInvalidFixtures(c);
     const text = content(base);
-    expect(x12.content.length).toBe(text.length);
+    // Only the changed value's width moves the length.
+    const { error } = JSON.parse(sidecar.content) as ExpectedError;
+    expect(x12.content.length - text.length).toBe(
+      String(error.actual).length - String(error.expected).length,
+    );
     expect(x12.content.replace(/[^\r\n]/g, '')).toBe(
       text.replace(/[^\r\n]/g, ''),
     );

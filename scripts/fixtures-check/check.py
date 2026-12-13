@@ -62,11 +62,25 @@ REASONS: dict[str, Reason] = {
         "ISA_021_invalid_group_count",
         r"IEA count for IEA02=\S+ is wrong",
     ),
+    # TA1 code 001: the interchange control numbers in the header and
+    # trailer don't match.
+    "interchange-control-number-mismatch": Reason(
+        "interchange",
+        "ISA_001_control_number_mismatch",
+        r"IEA id={actual} does not match ISA id={expected}",
+    ),
     # AK9 code 4: group control number in GE doesn't match the GS.
     "group-control-number-mismatch": Reason(
         "group",
         "4",
         r"GE id={actual} does not match GS id={expected}",
+    ),
+    # AK5/IK5 code 3: transaction set control number in the header and
+    # trailer don't match.
+    "transaction-control-number-mismatch": Reason(
+        "transaction",
+        "3",
+        r"SE id={actual} does not match ST id={expected}",
     ),
 }
 

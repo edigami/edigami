@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "iea02-next-interchange",
+    "description": "IEA02 is the next interchange’s control number instead of ISA13.",
+    "tags": [
+      "interchange-control-number",
+      "one-group",
+      "lf"
+    ]
+  },
+  "error": {
+    "kind": "interchange-control-number-mismatch",
+    "segment": "IEA",
+    "element": "IEA02",
+    "expected": "000000101",
+    "actual": "000000102"
+  }
+}

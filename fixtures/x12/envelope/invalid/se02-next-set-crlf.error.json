@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "id": "se02-next-set-crlf",
+    "description": "SE02 is the next set’s control number instead of its own ST02, in a CRLF file.",
+    "tags": [
+      "transaction-control-number",
+      "one-set",
+      "crlf"
+    ]
+  },
+  "error": {
+    "kind": "transaction-control-number-mismatch",
+    "segment": "SE",
+    "element": "SE02",
+    "expected": "0001",
+    "actual": "0002"
+  }
+}

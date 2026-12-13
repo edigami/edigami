@@ -386,6 +386,41 @@ function trailerCountOff(
   };
 }
 
+/**
+ * The control number in a trailer set to `to(expected)`, so it no longer
+ * matches its header's: IEA02 against ISA13 (`trailer` `IEA`), or SE02
+ * against the `nth` set's ST02 (`trailer` `SE`).
+ */
+function trailerControlNumberOff(
+  trailer: 'IEA' | 'SE',
+  nth: number,
+  to: (expected: string, segments: readonly Segment[]) => string,
+): EnvelopeInvalidCase['breaks'] {
+  const [header, position] = trailer === 'IEA' ? ['ISA', 13] : ['ST', 2];
+  return (segments) => {
+    const expected = elementOf(segments, header, nth, position);
+    const actual = to(expected, segments);
+    return {
+      mutations: [setElement({ id: trailer, nth }, 2, actual)],
+      error: {
+        kind:
+          trailer === 'IEA'
+            ? 'interchange-control-number-mismatch'
+            : 'transaction-control-number-mismatch',
+        segment: trailer,
+        element: `${trailer}02`,
+        expected,
+        actual,
+      },
+    };
+  };
+}
+
+/** `n` plus one, padded with zeros to `n`'s width. */
+function next(n: string): string {
+  return String(Number(n) + 1).padStart(n.length, '0');
+}
+
 /** Every invalid envelope fixture, in the order `SOURCES.md` lists them. */
 export const envelopeInvalidCases: readonly EnvelopeInvalidCase[] = [
   {
@@ -453,6 +488,40 @@ export const envelopeInvalidCases: readonly EnvelopeInvalidCase[] = [
     tags: ['iea-count', 'several-groups', 'lf'],
     base: 'several-groups',
     breaks: trailerCountOff('IEA', 1, -1),
+  },
+  {
+    id: 'iea02-next-interchange',
+    description:
+      'IEA02 is the next interchange’s control number instead of ISA13.',
+    tags: ['interchange-control-number', 'one-group', 'lf'],
+    base: 'one-set-line-per-segment',
+    breaks: trailerControlNumberOff('IEA', 1, next),
+  },
+  {
+    id: 'iea02-without-leading-zeros-one-line',
+    description:
+      'IEA02 is ISA13 without its leading zeros, in a file on one line.',
+    tags: ['interchange-control-number', 'one-group', 'one-line'],
+    base: 'one-set-one-line',
+    breaks: trailerControlNumberOff('IEA', 1, (n) => String(Number(n))),
+  },
+  {
+    id: 'se02-repeats-previous-set',
+    description:
+      'The third set’s SE02 repeats the second set’s control number instead of its own ST02.',
+    tags: ['transaction-control-number', 'several-sets', 'lf'],
+    base: 'several-sets-one-group',
+    breaks: trailerControlNumberOff('SE', 3, (_, segments) =>
+      elementOf(segments, 'ST', 2, 2),
+    ),
+  },
+  {
+    id: 'se02-next-set-crlf',
+    description:
+      'SE02 is the next set’s control number instead of its own ST02, in a CRLF file.',
+    tags: ['transaction-control-number', 'one-set', 'crlf'],
+    base: 'one-set-crlf',
+    breaks: trailerControlNumberOff('SE', 1, next),
   },
 ];
 
