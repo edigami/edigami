@@ -22,6 +22,7 @@ import { willamette } from './profiles/willamette.ts';
 import { addSubscriberAloneModel } from './sample-model.ts';
 import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
 import { changeDependentDisability } from './scenarios/change-dependent-disability.ts';
+import { changeSubscriberCobra } from './scenarios/change-subscriber-cobra.ts';
 import { terminateSpouseDeath } from './scenarios/terminate-spouse-death.ts';
 
 const file = {
@@ -487,6 +488,13 @@ describe('addDependent', () => {
     expect(dep?.disabilities).toStrictEqual([
       { type: '3', start: plainDate(2018, 3, 1) },
     ]);
+  });
+
+  it('carries a given REF*1L, with reason 09 and the gender it ends in', () => {
+    const [m] = changeSubscriberCobra.build().members;
+    expect(m?.maintenanceReason).toBe('09');
+    expect(m?.groupNumber).toBe('CZZZZZZ F');
+    expect(m?.demographics.gender).toBe('F');
   });
 
   it('keeps loop 2200 before the coverages when 2100B is added', () => {

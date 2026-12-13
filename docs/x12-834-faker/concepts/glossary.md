@@ -105,7 +105,7 @@ What happened to a member (INS03) or a coverage (HD01): `021` addition, `001` ch
 
 ### Maintenance reason
 
-Why it happened (INS04), for example `28` initial enrollment, `XN` notification only, `03` involuntary termination (HCA sends a death this way, with the date of death in INS12), `14` voluntary withdrawal, `01` divorce and `21` disability.
+Why it happened (INS04), for example `28` initial enrollment, `XN` notification only, `03` involuntary termination (HCA sends a death this way, with the date of death in INS12), `14` voluntary withdrawal, `01` divorce, `09` COBRA and `21` disability.
 
 ### Benefit status
 
@@ -119,13 +119,17 @@ INS08, for example `AC` (active) in `hcaPebb` files and `FT` (full-time) in the 
 
 INS10 `Y` marks a disabled member, for example a child who stays covered past 26. Loop 2200 says what kind: `DSB01` is `1` short-term or `3` permanent, `DTP*360` the date it begins and `DTP*361` the date it ends. A permanent disability has no end date.
 
+### COBRA
+
+Coverage a former employee keeps paying for after leaving the job. HCA doesn't use INS07, the COBRA qualifying event: it sends INS04 `09` and puts eligibility type `C` in the first byte of `REF*1L`.
+
 ### Subscriber number
 
 `REF*0F`: the subscriber's ID, repeated on each dependent. Usually the subscriber's SSN.
 
 ### Group number
 
-`REF*1L`: the group or policy number.
+`REF*1L`: the group or policy number. HCA sends 9 bytes: the eligibility type (for example `C` COBRA), the agency and subagency (3 bytes each), a blank ESRD byte and the gender.
 
 ### Coverage
 

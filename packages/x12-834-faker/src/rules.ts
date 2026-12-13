@@ -546,6 +546,29 @@ export const rules: readonly Rule[] = [
       return problems;
     },
   ),
+  rule(
+    'cobra-eligibility-type',
+    {
+      source: 'HCA-4.12 #71, #87 (inferred)',
+      description:
+        'A member sent for INS04 `09` (COBRA) has a REF*1L whose first byte, the eligibility type, is `C`; HCA leaves INS07 unused (HCA-4.12 #74).',
+      senders: ['hcaPebb'],
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        if (m.maintenanceReason !== '09') return;
+        if (m.groupNumber === undefined) {
+          problems.push(`member[${i}] has INS04 '09' (COBRA), but no REF*1L`);
+        } else if (!m.groupNumber.startsWith('C')) {
+          problems.push(
+            `member[${i}] has INS04 '09' (COBRA), but REF*1L begins '${m.groupNumber.slice(0, 1)}', not 'C'`,
+          );
+        }
+      });
+      return problems;
+    },
+  ),
 ];
 
 function sameAddress(a: Address, b: Address): boolean {

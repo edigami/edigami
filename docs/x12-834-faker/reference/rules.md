@@ -110,3 +110,10 @@ Loop 2200 and INS04 `21` (disability) are sent only on a member marked disabled 
 
 - Source: HCA-4.12 #76, #181, #185 (inferred)
 - Senders: `hcaPebb`
+
+## `cobra-eligibility-type`
+
+A member sent for INS04 `09` (COBRA) has a REF*1L whose first byte, the eligibility type, is `C`; HCA leaves INS07 unused (HCA-4.12 #74).
+
+- Source: HCA-4.12 #71, #87 (inferred)
+- Senders: `hcaPebb`

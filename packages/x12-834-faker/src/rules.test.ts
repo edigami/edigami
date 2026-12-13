@@ -1011,3 +1011,49 @@ describe('disability-on-a-disabled-member', () => {
     );
   });
 });
+
+describe('cobra-eligibility-type', () => {
+  const r = byId('cobra-eligibility-type');
+  const cobra = (more: Partial<Member>) =>
+    withMember({ maintenanceType: '001', maintenanceReason: '09', ...more });
+
+  it('applies to hcaPebb only', () => {
+    expect(r.senders).toEqual(['hcaPebb']);
+  });
+
+  it('passes reason 09 with eligibility type C, and other reasons with any REF*1L', () => {
+    expect(r.check(cobra({ groupNumber: 'CZZZZZZ F' }))).toEqual([]);
+    expect(r.check(withMember({ groupNumber: 'EDIGAMI-GROUP-1' }))).toEqual([]);
+  });
+
+  it('flags reason 09 without REF*1L or with another eligibility type', () => {
+    const model = cobra({});
+    const [{ groupNumber: _, ...noRef1l }] = model.members as [Member];
+    expect(r.check({ ...model, members: [noRef1l] })).toEqual([
+      "member[0] has INS04 '09' (COBRA), but no REF*1L",
+    ]);
+    expect(r.check(cobra({ groupNumber: 'RZZZZZZ F' }))).toEqual([
+      "member[0] has INS04 '09' (COBRA), but REF*1L begins 'R', not 'C'",
+    ]);
+  });
+
+  it('fails a build that sends reason 09 with the default group number', () => {
+    expect(() =>
+      new Transaction834Builder({ sender: hcaPebb, receiver: ump }, { seed: 1 })
+        .file({
+          asOf: plainDate(2026, 12, 11),
+          time: '1100',
+          reference: 'EDIGAMI-0001',
+          action: '2',
+        })
+        .addSubscriber({
+          maintenanceType: '001',
+          maintenanceReason: '09',
+          benefitStatus: 'A',
+        })
+        .build(),
+    ).toThrow(
+      "rule 'cobra-eligibility-type' (HCA-4.12 #71, #87 (inferred)) failed: member[0] has INS04 '09' (COBRA), but REF*1L begins 'E', not 'C'",
+    );
+  });
+});

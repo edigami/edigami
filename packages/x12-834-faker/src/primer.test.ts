@@ -14,6 +14,7 @@ import {
   table,
 } from './primer.ts';
 import { changeDependentDisability } from './scenarios/change-dependent-disability.ts';
+import { changeSubscriberCobra } from './scenarios/change-subscriber-cobra.ts';
 import { scenarios } from './scenarios/index.ts';
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
@@ -187,6 +188,13 @@ describe('annotate', () => {
       loop: '2200',
       meaning: 'Disability begins 2018-03-01.',
     });
+  });
+
+  it('reads INS04 09 as COBRA', () => {
+    const rows = annotate(scenarioFixture(changeSubscriberCobra).content);
+    const ins = rows.find((r) => r.name === 'INS');
+    expect(ins?.meaning).toContain('for the reason COBRA (INS04 `09`)');
+    expect(rows.find((r) => r.name === 'REF*1L')).toBeDefined();
   });
 
   it('refuses a code it has no words for', () => {

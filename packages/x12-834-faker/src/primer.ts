@@ -74,6 +74,7 @@ const maintenanceReasons: Codes = {
   '01': 'divorce',
   '02': 'birth',
   '03': 'involuntary termination, such as a death',
+  '09': 'COBRA',
   '14': 'voluntary withdrawal',
   '21': 'disability',
   '28': 'initial enrollment',
