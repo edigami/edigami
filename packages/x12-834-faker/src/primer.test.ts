@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { access, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { scenarioFixture } from './fixtures.ts';
@@ -16,7 +16,7 @@ import {
 import { scenarios } from './scenarios/index.ts';
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
-const committed = readFileSync(`${repoRoot}${primerPath}`, 'utf8');
+const committed = await readFile(`${repoRoot}${primerPath}`, 'utf8');
 const sample = scenarioFixture(primerScenario).content;
 
 describe('the 834 primer', () => {
@@ -26,11 +26,11 @@ describe('the 834 primer', () => {
     expect(primerFixture(committed).content).toBe(committed);
   });
 
-  it('samples a registered scenario, so pyx12 validates the same file', () => {
+  it('samples a registered scenario, so pyx12 validates the same file', async () => {
     expect(scenarios).toContain(primerScenario);
-    expect(
-      existsSync(`${repoRoot}${scenarioFixture(primerScenario).path}`),
-    ).toBe(true);
+    await expect(
+      access(`${repoRoot}${scenarioFixture(primerScenario).path}`),
+    ).resolves.toBeUndefined();
   });
 
   it('shows the fixture byte for byte, and explains every segment once', () => {

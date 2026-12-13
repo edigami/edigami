@@ -1,9 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { access, readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 
 const packageDir = new URL('../', import.meta.url);
 const pkg = JSON.parse(
-  readFileSync(new URL('package.json', packageDir), 'utf8'),
+  await readFile(new URL('package.json', packageDir), 'utf8'),
 );
 
 const dependencyFields = [
@@ -18,8 +18,10 @@ describe('@edigami/x12-834-faker package', () => {
     expect(pkg.private).toBe(true);
   });
 
-  it('has no jsr.json, so it is never published to JSR', () => {
-    expect(existsSync(new URL('jsr.json', packageDir))).toBe(false);
+  it('has no jsr.json, so it is never published to JSR', async () => {
+    await expect(access(new URL('jsr.json', packageDir))).rejects.toThrow(
+      /ENOENT/,
+    );
   });
 
   // RFC 00002: the faker must not share code with the parsers it tests, or a

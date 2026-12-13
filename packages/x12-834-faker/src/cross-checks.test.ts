@@ -5,7 +5,7 @@
 // bug in the builder, renderer or serializer, or in the hand-written file:
 // read both against the guide. Never fix it by copying the faker's output
 // into the file.
-import { readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { crossChecks } from './cross-checks/index.ts';
@@ -16,8 +16,8 @@ import { base } from './profiles/base.ts';
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
 /** The committed file, as bytes decoded one to one. */
-function handWritten(path: string): string {
-  return readFileSync(`${repoRoot}${path}`, 'latin1');
+function handWritten(path: string): Promise<string> {
+  return readFile(`${repoRoot}${path}`, 'latin1');
 }
 
 describe('hand-written cross-check files', () => {
@@ -32,10 +32,10 @@ describe('hand-written cross-check files', () => {
   describe.each(
     crossChecks.map((c, i) => ({ c, path: handWrittenPaths()[i] })),
   )('$c.id', ({ c, path }) => {
-    it('matches the faker byte for byte', () => {
+    it('matches the faker byte for byte', async () => {
       const fixture = scenarioFixture(c);
       expect(fixture.path).toBe(path);
-      expect(fixture.content).toBe(handWritten(fixture.path));
+      expect(fixture.content).toBe(await handWritten(fixture.path));
     });
 
     // Every field is pinned, so no seeded default reaches the file.
@@ -56,8 +56,8 @@ describe('hand-written cross-check files', () => {
     // RFC 00002, decision 14: written by hand or not, every SSN is in area
     // 900-999, group 01-49. NM108 `34` marks NM109 as an SSN, and REF*0F
     // carries the subscriber's SSN.
-    it('uses only synthetic SSNs', () => {
-      const ssns = handWritten(path ?? '')
+    it('uses only synthetic SSNs', async () => {
+      const ssns = (await handWritten(path ?? ''))
         .split('~\n')
         .map((segment) => segment.split('*'))
         .flatMap((e) =>
@@ -71,8 +71,8 @@ describe('hand-written cross-check files', () => {
       for (const ssn of ssns) expect(ssn, ssn).toSatisfy(isSyntheticSsn);
     });
 
-    it('is one segment per line, LF only, printable ASCII', () => {
-      const text = handWritten(path ?? '');
+    it('is one segment per line, LF only, printable ASCII', async () => {
+      const text = await handWritten(path ?? '');
       expect(text).toMatch(/^ISA\*[ -~]*~\n([ -~]*~\n)*$/);
     });
   });

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -41,15 +41,16 @@ describe('determinism guard', () => {
     expect(findBanned('const r = rng(seed, path).next();')).toEqual([]);
   });
 
-  it('finds no clock or Math.random() call in src', () => {
-    const files = readdirSync(srcDir, { recursive: true, encoding: 'utf8' })
+  it('finds no clock or Math.random() call in src', async () => {
+    const files = (await readdir(srcDir, { recursive: true, encoding: 'utf8' }))
       .map((file) => file.replaceAll('\\', '/'))
       .filter((file) => file.endsWith('.ts') && file !== thisFile);
 
-    const hits = files.flatMap((file) =>
-      findBanned(readFileSync(`${srcDir}/${file}`, 'utf8')).map(
-        (hit) => `${file} ${hit}`,
-      ),
+    const sources = await Promise.all(
+      files.map((file) => readFile(`${srcDir}/${file}`, 'utf8')),
+    );
+    const hits = files.flatMap((file, i) =>
+      findBanned(sources[i] as string).map((hit) => `${file} ${hit}`),
     );
 
     expect(files.length).toBeGreaterThan(0);

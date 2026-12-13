@@ -3,7 +3,7 @@
 // the code in examples/quick-start.ts and show what it prints; each how-to
 // guide's code must be a file in examples/, which how-to.test.ts runs; and
 // every relative link, anchors included, must lead somewhere.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -22,19 +22,32 @@ function repoPath(path: string): string {
   return relative(repoRoot, path).replace(/\\/g, '/');
 }
 
-function read(path: string): string {
-  return readFileSync(path, 'utf8');
+function read(path: string): Promise<string> {
+  return readFile(path, 'utf8');
+}
+
+async function exists(path: string): Promise<boolean> {
+  try {
+    await stat(path);
+    return true;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;
+    throw error;
+  }
 }
 
 /** Every Markdown file under `dir`, recursively. */
-function markdownFiles(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) {
-      return markdownFiles(path);
-    }
-    return name.endsWith('.md') ? [path] : [];
-  });
+async function markdownFiles(dir: string): Promise<string[]> {
+  const found = await Promise.all(
+    (await readdir(dir)).map(async (name) => {
+      const path = join(dir, name);
+      if ((await stat(path)).isDirectory()) {
+        return markdownFiles(path);
+      }
+      return name.endsWith('.md') ? [path] : [];
+    }),
+  );
+  return found.flat();
 }
 
 /** The contents of each fenced block with this info string, in order. */
@@ -81,11 +94,18 @@ function relativeLinks(markdown: string): [string, string | undefined][] {
     });
 }
 
-describe('package README quick start', () => {
-  const readme = read(readmePath);
+// it.each needs its cases while the tests are collected, so these are read
+// up front.
+const readme = await read(readmePath);
+const guides = (await readdir(howToDir)).sort();
+const examples = (await readdir(examplesDir))
+  .filter((name) => name.endsWith('.ts'))
+  .sort();
+const docFiles = [readmePath, primerPath, ...(await markdownFiles(docsDir))];
 
-  it('is the code in examples/quick-start.ts, byte for byte', () => {
-    const example = read(join(packageDir, 'src/examples/quick-start.ts'));
+describe('package README quick start', () => {
+  it('is the code in examples/quick-start.ts, byte for byte', async () => {
+    const example = await read(join(packageDir, 'src/examples/quick-start.ts'));
     expect(fencedBlocks(readme, 'ts')).toEqual([example]);
   });
 
@@ -99,12 +119,10 @@ describe('package README quick start', () => {
 });
 
 describe('how-to guides', () => {
-  const guides = readdirSync(howToDir).sort();
-  const examples = readdirSync(examplesDir)
-    .filter((name) => name.endsWith('.ts'))
-    .sort();
-  const shown = (name: string) =>
-    fencedBlocks(read(join(howToDir, name)), 'ts');
+  const shown = async (name: string) =>
+    fencedBlocks(await read(join(howToDir, name)), 'ts');
+  const exampleSources = () =>
+    Promise.all(examples.map((e) => read(join(examplesDir, e))));
 
   it('covers each task RFC 00002 names', () => {
     expect(guides).toEqual([
@@ -118,9 +136,9 @@ describe('how-to guides', () => {
 
   it.each(guides)(
     '%s shows only code from examples/, byte for byte',
-    (name) => {
-      const files = new Set(examples.map((e) => read(join(examplesDir, e))));
-      const blocks = shown(name);
+    async (name) => {
+      const files = new Set(await exampleSources());
+      const blocks = await shown(name);
       expect(blocks.length).toBeGreaterThan(0);
       for (const block of blocks) {
         expect(files.has(block), block.split('\n', 1)[0]).toBe(true);
@@ -128,23 +146,22 @@ describe('how-to guides', () => {
     },
   );
 
-  it('shows every example in examples/ in a guide or the README', () => {
+  it('shows every example in examples/ in a guide or the README', async () => {
     const blocks = new Set([
-      ...guides.flatMap(shown),
-      ...fencedBlocks(read(readmePath), 'ts'),
+      ...(await Promise.all(guides.map(shown))).flat(),
+      ...fencedBlocks(readme, 'ts'),
     ]);
+    const sources = await exampleSources();
     const unshown = examples.filter(
-      (e) => !blocks.has(read(join(examplesDir, e))),
+      (_, i) => !blocks.has(sources[i] as string),
     );
     expect(unshown).toEqual([]);
   });
 });
 
 describe('faker docs links', () => {
-  const files = [readmePath, primerPath, ...markdownFiles(docsDir)];
-
   it('finds the primer, the concept docs, the how-to guides and the architecture doc', () => {
-    const names = files.map(repoPath);
+    const names = docFiles.map(repoPath);
     expect(names).toEqual(
       expect.arrayContaining([
         'packages/x12-834-faker/README.md',
@@ -159,22 +176,25 @@ describe('faker docs links', () => {
     );
   });
 
-  it.each(files.map((f) => [repoPath(f), f]))(
+  it.each(docFiles.map((f) => [repoPath(f), f]))(
     '%s links only to files and headings that exist',
-    (_name, file) => {
-      const broken = relativeLinks(read(file)).flatMap(([path, fragment]) => {
-        const target = path === '' ? file : join(dirname(file), path);
-        if (!existsSync(target)) {
-          return [`${path}: no such file`];
-        }
-        if (fragment === undefined || !target.endsWith('.md')) {
-          return [];
-        }
-        return anchorsOf(read(target)).has(fragment)
-          ? []
-          : [`${path}#${fragment}: no such heading`];
-      });
-      expect(broken).toEqual([]);
+    async (_name, file) => {
+      const links = relativeLinks(await read(file));
+      const broken = await Promise.all(
+        links.map(async ([path, fragment]) => {
+          const target = path === '' ? file : join(dirname(file), path);
+          if (!(await exists(target))) {
+            return [`${path}: no such file`];
+          }
+          if (fragment === undefined || !target.endsWith('.md')) {
+            return [];
+          }
+          return anchorsOf(await read(target)).has(fragment)
+            ? []
+            : [`${path}#${fragment}: no such heading`];
+        }),
+      );
+      expect(broken.flat()).toEqual([]);
     },
   );
 

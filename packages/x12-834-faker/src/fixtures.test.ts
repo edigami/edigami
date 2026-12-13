@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { fixtures, handWrittenPaths } from './fixtures.ts';
@@ -56,14 +56,19 @@ describe('fixtures', () => {
   // fixtures/. Every listed file is one `pnpm fixtures` writes or a
   // hand-written cross-check file, so this also catches a stale file left
   // behind by a renamed scenario.
-  it('has no file under fixtures/ that `pnpm fixtures` does not write', () => {
+  it('has no file under fixtures/ that `pnpm fixtures` does not write', async () => {
     const written = new Set([
       ...fixtures().map((f) => f.path),
       ...handWrittenPaths(),
     ]);
-    const onDisk = readdirSync(`${repoRoot}fixtures`, { recursive: true })
-      .map((p) => `fixtures/${String(p).replaceAll('\\', '/')}`)
-      .filter((p) => statSync(`${repoRoot}${p}`).isFile())
+    const paths = (
+      await readdir(`${repoRoot}fixtures`, { recursive: true })
+    ).map((p) => `fixtures/${String(p).replaceAll('\\', '/')}`);
+    const isFile = await Promise.all(
+      paths.map(async (p) => (await stat(`${repoRoot}${p}`)).isFile()),
+    );
+    const onDisk = paths
+      .filter((_, i) => isFile[i])
       .filter((p) => p !== 'fixtures/README.md');
     expect(onDisk.filter((p) => !written.has(p))).toEqual([]);
   });
@@ -74,9 +79,9 @@ describe('fixtures', () => {
 
   // The drift check in CI (`pnpm fixtures && git diff --exit-code`) catches
   // the same thing; this test catches it in `pnpm test` too.
-  it('matches the committed files: run `pnpm fixtures` after a change', () => {
+  it('matches the committed files: run `pnpm fixtures` after a change', async () => {
     for (const fixture of [...fixtures(), ...referenceDocs()]) {
-      const committed = readFileSync(`${repoRoot}${fixture.path}`, 'utf8');
+      const committed = await readFile(`${repoRoot}${fixture.path}`, 'utf8');
       expect(committed, fixture.path).toBe(fixture.content);
     }
   });

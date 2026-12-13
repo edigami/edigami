@@ -4,7 +4,7 @@
 // (`pnpm fixtures:check <folder>`). The folder is for a test run, never
 // fixtures/: these files aren't committed. Refuses a `valid/` folder that
 // already holds files, so a batch never mixes in an older run.
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { propertySeedCount, seededFixtures } from './seeds.ts';
@@ -23,17 +23,27 @@ if (positionals.length !== 1) {
 }
 
 const valid = join(resolve(positionals[0] as string), 'valid');
-if (existsSync(valid) && readdirSync(valid).length > 0) {
+/** The names in `dir`, or none if it doesn't exist. */
+async function entries(dir: string): Promise<string[]> {
+  try {
+    return await readdir(dir);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
+if ((await entries(valid)).length > 0) {
   console.error(`${valid} isn't empty; give a new folder`);
   process.exit(2);
 }
 
 const range = { from: Number(values.from), count: Number(values.count) };
 const files = seededFixtures(range);
-mkdirSync(valid, { recursive: true });
+await mkdir(valid, { recursive: true });
 for (const file of files) {
   // No newline translation: the bytes on disk are the bytes in `content`.
-  writeFileSync(
+  await writeFile(
     join(valid, file.path.slice('valid/'.length)),
     file.content,
     'utf8',
