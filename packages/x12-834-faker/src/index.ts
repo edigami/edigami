@@ -64,6 +64,7 @@ export {
   isSyntheticSsn,
   lastName,
   lastNames,
+  nameMaxLengths,
   personName,
   phone,
   ssn,

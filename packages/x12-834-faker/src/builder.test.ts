@@ -6,7 +6,7 @@ import {
   Transaction834Builder,
 } from './builder.ts';
 import { addMonths, compare, plainDate } from './dates.ts';
-import { isSyntheticSsn } from './identity.ts';
+import { isSyntheticSsn, nameMaxLengths } from './identity.ts';
 import type { Coverage, Member } from './model.ts';
 import { davisVision } from './profiles/davis-vision.ts';
 import { deltaCare } from './profiles/delta-care.ts';
@@ -580,6 +580,42 @@ describe('seeded defaults', () => {
     expect(build(3, { ...minimal, name })[0]?.name).toStrictEqual(name);
   });
 
+  it('makes the names of some subscribers as long as NM103 and NM104 allow', () => {
+    const names = Array.from(
+      { length: 200 },
+      (_, seed) => build(seed, minimal)[0]?.name,
+    );
+    const long = names.filter((n) => n?.last.length === nameMaxLengths.last);
+    expect(long.length).toBeGreaterThan(2);
+    for (const n of long) expect(n?.first).toHaveLength(nameMaxLengths.first);
+    for (const n of names) {
+      expect(n?.last.length).toBeLessThanOrEqual(nameMaxLengths.last);
+      expect(n?.first.length).toBeLessThanOrEqual(nameMaxLengths.first);
+    }
+  });
+
+  it('keeps a given name at the maximum lengths and refuses one longer', () => {
+    const name = {
+      last: 'TEST'.padEnd(nameMaxLengths.last, 'L'),
+      first: 'TEST'.padEnd(nameMaxLengths.first, 'F'),
+      middle: 'TEST'.padEnd(nameMaxLengths.middle, 'M'),
+      suffix: 'TEST'.padEnd(nameMaxLengths.suffix, 'S'),
+    };
+    expect(build(3, { ...minimal, name })[0]?.name).toStrictEqual(name);
+    expect(() =>
+      build(3, { ...minimal, name: { ...name, last: `${name.last}L` } }),
+    ).toThrow("name.last (NM103) can be at most 60 characters, got 61: 'TEST");
+    expect(() =>
+      build(3, { ...minimal, name: { ...name, first: `${name.first}F` } }),
+    ).toThrow('name.first (NM104) can be at most 35 characters, got 36');
+    expect(() =>
+      build(3, { ...minimal, name: { ...name, middle: `${name.middle}M` } }),
+    ).toThrow('name.middle (NM105) can be at most 25 characters, got 26');
+    expect(() =>
+      build(3, { ...minimal, name: { ...name, suffix: `${name.suffix}S` } }),
+    ).toThrow('name.suffix (NM107) can be at most 10 characters, got 11');
+  });
+
   it('leaves earlier members unchanged when one is added', () => {
     const [alone] = build(9, minimal);
     const [first, second] = build(9, minimal, minimal);
@@ -636,6 +672,19 @@ describe('addDependent', () => {
       (_, seed) => household(seed, child)[1]?.name.suffix,
     );
     expect(suffixes.filter((s) => s !== undefined).length).toBeGreaterThan(5);
+  });
+
+  it('gives a dependent a first name as long as NM104 allows, and refuses one longer', () => {
+    const firsts = Array.from(
+      { length: 200 },
+      (_, seed) => household(seed, child)[1]?.name.first ?? '',
+    );
+    expect(firsts.some((f) => f.length === nameMaxLengths.first)).toBe(true);
+    expect(firsts.every((f) => f.length <= nameMaxLengths.first)).toBe(true);
+    const first = 'TEST'.padEnd(nameMaxLengths.first + 1, 'F');
+    expect(() =>
+      household(1, { ...child, name: { last: 'TESTKID', first } }),
+    ).toThrow('name.first (NM104) can be at most 35 characters, got 36');
   });
 
   it('needs a subscriber first', () => {
@@ -979,6 +1028,13 @@ describe('loop 2100B (incorrect)', () => {
       expect(m.incorrect?.name.last).not.toBe(m.name.last);
       expect(m.incorrect?.name.last).toMatch(/TEST/);
     }
+  });
+
+  it('refuses a previous name longer than NM103 allows', () => {
+    const last = 'TEST'.padEnd(nameMaxLengths.last + 1, 'L');
+    expect(() => changed(1, { incorrect: { name: { last } } })).toThrow(
+      'incorrect.name.last (NM103) can be at most 60 characters, got 61',
+    );
   });
 
   it('leaves out the previous SSN and demographics unless given', () => {

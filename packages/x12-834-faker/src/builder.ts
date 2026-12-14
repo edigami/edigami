@@ -22,7 +22,13 @@ import {
   formatCcyymmdd,
   type PlainDate,
 } from './dates.ts';
-import { address, lastName, personName, ssn } from './identity.ts';
+import {
+  address,
+  lastName,
+  nameMaxLengths,
+  personName,
+  ssn,
+} from './identity.ts';
 import type {
   Address,
   Coverage,
@@ -532,8 +538,9 @@ function subscriber(
             middle: stream('name.middle'),
             last: stream('name.last'),
             suffix: stream('name.suffix'),
+            length: stream('name.length'),
           })
-        : { ...input.name },
+        : { ...checkName(input.name, 'name') },
     ...(memberSsn === null ? {} : { ssn: memberSsn }),
     ...(memberAddress === null
       ? {}
@@ -573,6 +580,7 @@ function dependent(
     middle: stream('name.middle'),
     last: stream('name.last'),
     suffix: stream('name.suffix'),
+    length: stream('name.length'),
   });
   return withIncorrect(input.incorrect, stream, {
     subscriber: false,
@@ -607,7 +615,7 @@ function dependent(
               ? {}
               : { suffix: generated.suffix }),
           }
-        : { ...input.name },
+        : { ...checkName(input.name, 'name') },
     ...(memberSsn === null ? {} : { ssn: memberSsn }),
     ...(memberAddress === undefined
       ? {}
@@ -666,7 +674,7 @@ function withIncorrect(
   if (input === undefined) return member;
   const { mailingAddress, disabilities, coverages, ...rest } = member;
   const current = member.name;
-  const given = input.name ?? {};
+  const given = checkName(input.name ?? {}, 'incorrect.name');
   const last =
     input.name === undefined
       ? differentLastName(stream, current.last)
@@ -699,6 +707,31 @@ function withIncorrect(
     ...(disabilities === undefined ? {} : { disabilities }),
     coverages,
   };
+}
+
+const NAME_ELEMENTS = {
+  last: 'NM103',
+  first: 'NM104',
+  middle: 'NM105',
+  suffix: 'NM107',
+} as const satisfies Record<keyof PersonName, string>;
+
+/**
+ * `name`, if no part of it is longer than its element allows
+ * (`nameMaxLengths`). A longer part throws a `RangeError` that names the
+ * input field and the element.
+ */
+function checkName<T extends Partial<PersonName>>(name: T, field: string): T {
+  for (const part of ['last', 'first', 'middle', 'suffix'] as const) {
+    const value = name[part];
+    const max = nameMaxLengths[part];
+    if (value !== undefined && value.length > max) {
+      throw new RangeError(
+        `${field}.${part} (${NAME_ELEMENTS[part]}) can be at most ${max} characters, got ${value.length}: '${value}'`,
+      );
+    }
+  }
+  return name;
 }
 
 /** A generated last name that isn't `current`. */

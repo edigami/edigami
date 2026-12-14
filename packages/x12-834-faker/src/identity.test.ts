@@ -6,6 +6,7 @@ import {
   isSyntheticSsn,
   lastName,
   lastNames,
+  nameMaxLengths,
   personName,
   phone,
   ssn,
@@ -22,6 +23,7 @@ function nameFor(seed: number) {
     middle: rng(seed, 'name.middle'),
     last: rng(seed, 'name.last'),
     suffix: rng(seed, 'name.suffix'),
+    length: rng(seed, 'name.length'),
   });
 }
 
@@ -82,6 +84,26 @@ describe('personName', () => {
     }
   });
 
+  it('makes about one name in twenty as long as NM103 and NM104 allow', () => {
+    const names = SEEDS.map(nameFor);
+    const long = names.filter((n) => n.last.length === nameMaxLengths.last);
+    expect(long.length).toBeGreaterThan(SEEDS.length * 0.03);
+    expect(long.length).toBeLessThan(SEEDS.length * 0.07);
+    for (const n of long) {
+      expect(n.first).toHaveLength(nameMaxLengths.first);
+      expect(n.first.startsWith('TEST')).toBe(true);
+      expect(n.last).toMatch(/^(O'TEST|TEST)/);
+      expect(n.last).toMatch(/^[A-Z'-]+$/);
+      expect(n.first).toMatch(/^[A-Z]+$/);
+    }
+    for (const n of names) {
+      expect(n.last.length).toBeLessThanOrEqual(nameMaxLengths.last);
+      expect(n.first.length).toBeLessThanOrEqual(nameMaxLengths.first);
+      expect(n.middle?.length ?? 0).toBeLessThanOrEqual(nameMaxLengths.middle);
+      expect(n.suffix?.length ?? 0).toBeLessThanOrEqual(nameMaxLengths.suffix);
+    }
+  });
+
   it('reaches apostrophes, hyphens, middle initials and no middle name', () => {
     const names = SEEDS.map(nameFor);
     expect(names.some((n) => n.last.startsWith("O'TEST"))).toBe(true);
@@ -116,7 +138,9 @@ describe('personName', () => {
 
   it('takes its last name from lastName() on the same stream', () => {
     for (const seed of SEEDS.slice(0, 200)) {
-      expect(nameFor(seed).last).toBe(lastName(rng(seed, 'name.last')));
+      expect(
+        nameFor(seed).last.startsWith(lastName(rng(seed, 'name.last'))),
+      ).toBe(true);
     }
   });
 
@@ -127,6 +151,7 @@ describe('personName', () => {
       middle: rng(7, 'name.middle'),
       last: rng(7, 'name.last'),
       suffix: rng(7, 'name.suffix'),
+      length: rng(7, 'name.length'),
     });
     expect(b.last).toBe(a.last);
     expect(b.middle).toBe(a.middle);

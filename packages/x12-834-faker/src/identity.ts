@@ -74,19 +74,43 @@ export const lastNames: readonly string[] = [
 export const suffixes: readonly string[] = ['JR', 'SR', 'II', 'III'];
 
 /**
+ * The longest each part of a name can be: the 5010 maximum lengths of NM103
+ * (data element 1035), NM104 (1036), NM105 (1037) and NM107 (1039).
+ */
+export const nameMaxLengths: Readonly<Record<keyof PersonName, number>> = {
+  last: 60,
+  first: 35,
+  middle: 25,
+  suffix: 10,
+};
+
+/**
  * A `TEST`-marked name. One last name in six has an apostrophe
  * (`O'TESTCEDAR`) and one in six a hyphen (`TESTCEDAR-BIRCH`); half the names
  * have a single-letter middle name, and one in ten a suffix from `suffixes`.
- * Each part has its own stream.
+ * One name in twenty is as long as NM103 and NM104 allow (`nameMaxLengths`):
+ * its last and first names go on with more trees and NATO words, run
+ * together, and stop at the maximum. Each part has its own stream.
  */
 export function personName(r: {
   first: Rng;
   middle: Rng;
   last: Rng;
   suffix: Rng;
+  length: Rng;
 }): PersonName {
-  const first = r.first.pick(firstNames);
-  const last = lastName(r.last);
+  const long = r.length.int(0, 19) === 0;
+  const first = long
+    ? lengthen(
+        r.first.pick(firstNames),
+        firstNames,
+        nameMaxLengths.first,
+        r.length,
+      )
+    : r.first.pick(firstNames);
+  const last = long
+    ? lengthen(lastName(r.last), lastNames, nameMaxLengths.last, r.length)
+    : lastName(r.last);
   const middle =
     r.middle.int(0, 1) === 0 ? undefined : r.middle.pick(LETTERS.split(''));
   const suffix = r.suffix.int(0, 9) === 0 ? r.suffix.pick(suffixes) : undefined;
@@ -110,6 +134,21 @@ export function lastName(r: Rng): string {
     : shape === 2
       ? `${base}-${r.pick(lastNames).slice('TEST'.length)}`
       : base;
+}
+
+/**
+ * `name` with words from `words` (less their `TEST`) run on after it, cut to
+ * exactly `max` characters. `name` keeps its `TEST` marker at the start.
+ */
+function lengthen(
+  name: string,
+  words: readonly string[],
+  max: number,
+  r: Rng,
+): string {
+  let long = name;
+  while (long.length < max) long += r.pick(words).slice('TEST'.length);
+  return long.slice(0, max);
 }
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
