@@ -123,6 +123,20 @@ export function personName(r: {
 }
 
 /**
+ * `value` with accented letters and other compatibility forms folded to plain
+ * ones (`TESTJOSÉ` → `TESTJOSE`, `ﬁ` → `fi`): NFKD, then combining marks
+ * dropped. A character with no plain form, such as `ß`, is left as it is.
+ */
+export function foldToAscii(value: string): string {
+  return value.normalize('NFKD').replace(/\p{M}/gu, '');
+}
+
+/** Whether every character of `value` is printable ASCII (space to `~`). */
+export function isPrintableAscii(value: string): boolean {
+  return /^[\x20-\x7E]*$/.test(value);
+}
+
+/**
  * A `TEST`-marked last name: one in six has an apostrophe (`O'TESTCEDAR`),
  * one in six a hyphen (`TESTCEDAR-BIRCH`).
  */

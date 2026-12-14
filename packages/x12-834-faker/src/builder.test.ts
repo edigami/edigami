@@ -616,6 +616,82 @@ describe('seeded defaults', () => {
     ).toThrow('name.suffix (NM107) can be at most 10 characters, got 11');
   });
 
+  it('folds accented letters in a given name and address to ASCII', () => {
+    const [member] = build(3, {
+      ...minimal,
+      name: { last: 'TESTPEÑA', first: 'TESTJOSÉ', middle: 'É', suffix: 'Ⅲ' },
+      address: {
+        lines: ['12 TESTMÜLLER STRASSE', 'APT Ç'],
+        city: 'TESTSÃO',
+        state: 'WA',
+        zip: '98101',
+      },
+      mailingAddress: {
+        lines: ['PO BOX 1 TESTÅ'],
+        city: 'TESTÖ',
+        state: 'WA',
+        zip: '98101',
+      },
+    });
+    expect(member?.name).toStrictEqual({
+      last: 'TESTPENA',
+      first: 'TESTJOSE',
+      middle: 'E',
+      suffix: 'III',
+    });
+    expect(member?.address).toStrictEqual({
+      lines: ['12 TESTMULLER STRASSE', 'APT C'],
+      city: 'TESTSAO',
+      state: 'WA',
+      zip: '98101',
+    });
+    expect(member?.mailingAddress).toStrictEqual({
+      lines: ['PO BOX 1 TESTA'],
+      city: 'TESTO',
+      state: 'WA',
+      zip: '98101',
+    });
+  });
+
+  it('checks the length of a name after folding it', () => {
+    const last = 'TEST'.padEnd(nameMaxLengths.last, 'É');
+    expect(
+      build(3, { ...minimal, name: { last, first: 'TESTA' } })[0]?.name,
+    ).toStrictEqual({
+      last: 'TEST'.padEnd(nameMaxLengths.last, 'E'),
+      first: 'TESTA',
+    });
+  });
+
+  it('refuses a character in a name or address with no ASCII form', () => {
+    expect(() =>
+      build(3, { ...minimal, name: { last: 'TESTSTRAßE', first: 'TESTA' } }),
+    ).toThrow(
+      "name.last (NM103) has 'ß', which has no ASCII form: 'TESTSTRAßE'",
+    );
+    expect(() =>
+      build(3, { ...minimal, name: { last: 'TESTB', first: 'TEST😀' } }),
+    ).toThrow("name.first (NM104) has '😀', which has no ASCII form");
+    expect(() =>
+      build(3, { ...minimal, name: { last: 'TESTB', first: 'TEST\tA' } }),
+    ).toThrow('name.first (NM104) has');
+    const address = {
+      lines: ['1 TESTŁ ST'],
+      city: 'SEATTLE',
+      state: 'WA',
+      zip: '98101',
+    } as const;
+    expect(() => build(3, { ...minimal, address })).toThrow(
+      "address.lines[0] (N301) has 'Ł', which has no ASCII form",
+    );
+    expect(() =>
+      build(3, {
+        ...minimal,
+        mailingAddress: { ...address, lines: ['1 TEST ST'], city: 'TESTŁ' },
+      }),
+    ).toThrow("mailingAddress.city (N401) has 'Ł'");
+  });
+
   it('leaves earlier members unchanged when one is added', () => {
     const [alone] = build(9, minimal);
     const [first, second] = build(9, minimal, minimal);
@@ -685,6 +761,24 @@ describe('addDependent', () => {
     expect(() =>
       household(1, { ...child, name: { last: 'TESTKID', first } }),
     ).toThrow('name.first (NM104) can be at most 35 characters, got 36');
+  });
+
+  it('folds the given name of a dependent and address, and refuses one with no ASCII form', () => {
+    const [, kid] = household(1, {
+      ...child,
+      name: { last: 'TESTKID', first: 'TESTZOË' },
+      address: {
+        lines: ['1 TESTÉ ST'],
+        city: 'SEATTLE',
+        state: 'WA',
+        zip: '98101',
+      },
+    });
+    expect(kid?.name).toStrictEqual({ last: 'TESTKID', first: 'TESTZOE' });
+    expect(kid?.address?.lines).toStrictEqual(['1 TESTE ST']);
+    expect(() =>
+      household(1, { ...child, name: { last: 'TESTKID', first: 'TESTŁ' } }),
+    ).toThrow("name.first (NM104) has 'Ł'");
   });
 
   it('needs a subscriber first', () => {
@@ -1035,6 +1129,14 @@ describe('loop 2100B (incorrect)', () => {
     expect(() => changed(1, { incorrect: { name: { last } } })).toThrow(
       'incorrect.name.last (NM103) can be at most 60 characters, got 61',
     );
+  });
+
+  it('folds a previous name to ASCII, and refuses one with no ASCII form', () => {
+    const m = changed(1, { incorrect: { name: { last: 'TESTNUÑEZ' } } });
+    expect(m.incorrect?.name.last).toBe('TESTNUNEZ');
+    expect(() =>
+      changed(1, { incorrect: { name: { last: 'TESTGROß' } } }),
+    ).toThrow("incorrect.name.last (NM103) has 'ß'");
   });
 
   it('leaves out the previous SSN and demographics unless given', () => {

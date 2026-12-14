@@ -61,6 +61,8 @@ export {
   address,
   email,
   firstNames,
+  foldToAscii,
+  isPrintableAscii,
   isSyntheticSsn,
   lastName,
   lastNames,

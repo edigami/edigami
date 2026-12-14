@@ -206,6 +206,13 @@ describe('render834Body', () => {
     ]);
   });
 
+  it('refuses a name that contains a delimiter of the file', () => {
+    const name = { last: 'TEST*STAR', first: 'TESTALPHA' };
+    expect(() => body(withMember({ ...subscriber, name }))).toThrow(
+      "contains the delimiter '*': 'TEST*STAR'",
+    );
+  });
+
   it("writes a suffix in NM107, as in RFC 00002's example name", () => {
     const name = {
       last: "O'TESTNAME-BRAVO",

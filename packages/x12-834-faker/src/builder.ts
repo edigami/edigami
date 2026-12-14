@@ -24,6 +24,8 @@ import {
 } from './dates.ts';
 import {
   address,
+  foldToAscii,
+  isPrintableAscii,
   lastName,
   nameMaxLengths,
   personName,
@@ -505,7 +507,9 @@ function subscriber(
           street: stream('address.street'),
           place: stream('address.place'),
         })
-      : input.address;
+      : input.address === null
+        ? null
+        : cleanAddress(input.address, 'address');
   const dmg = input.demographics ?? {};
   return withIncorrect(input.incorrect, stream, {
     subscriber: true,
@@ -540,7 +544,7 @@ function subscriber(
             suffix: stream('name.suffix'),
             length: stream('name.length'),
           })
-        : { ...checkName(input.name, 'name') },
+        : cleanName(input.name, 'name'),
     ...(memberSsn === null ? {} : { ssn: memberSsn }),
     ...(memberAddress === null
       ? {}
@@ -552,7 +556,9 @@ function subscriber(
     },
     ...(input.mailingAddress === undefined
       ? {}
-      : { mailingAddress: copyAddress(input.mailingAddress) }),
+      : {
+          mailingAddress: cleanAddress(input.mailingAddress, 'mailingAddress'),
+        }),
     ...copyDisabilities(input.disabilities),
     coverages,
     ...copyMedicarePartD(input.medicarePartD),
@@ -568,11 +574,17 @@ function dependent(
   const stream = (field: string) => rng(g.seed, `${g.path}.${field}`);
   const memberSsn = input.ssn === undefined ? ssn(stream('ssn')) : input.ssn;
   const memberAddress =
-    input.address === undefined ? head.address : (input.address ?? undefined);
+    input.address === undefined
+      ? head.address
+      : input.address === null
+        ? undefined
+        : cleanAddress(input.address, 'address');
   const mailing =
     input.mailingAddress === undefined
       ? head.mailingAddress
-      : (input.mailingAddress ?? undefined);
+      : input.mailingAddress === null
+        ? undefined
+        : cleanAddress(input.mailingAddress, 'mailingAddress');
   const dmg = input.demographics ?? {};
   const child = input.relationship === '19' || input.relationship === '10';
   const generated = personName({
@@ -615,7 +627,7 @@ function dependent(
               ? {}
               : { suffix: generated.suffix }),
           }
-        : { ...checkName(input.name, 'name') },
+        : cleanName(input.name, 'name'),
     ...(memberSsn === null ? {} : { ssn: memberSsn }),
     ...(memberAddress === undefined
       ? {}
@@ -674,7 +686,7 @@ function withIncorrect(
   if (input === undefined) return member;
   const { mailingAddress, disabilities, coverages, ...rest } = member;
   const current = member.name;
-  const given = checkName(input.name ?? {}, 'incorrect.name');
+  const given = cleanName(input.name ?? {}, 'incorrect.name');
   const last =
     input.name === undefined
       ? differentLastName(stream, current.last)
@@ -717,21 +729,57 @@ const NAME_ELEMENTS = {
 } as const satisfies Record<keyof PersonName, string>;
 
 /**
- * `name`, if no part of it is longer than its element allows
- * (`nameMaxLengths`). A longer part throws a `RangeError` that names the
- * input field and the element.
+ * A copy of `name` with each part folded to ASCII (`foldToAscii`). A part that
+ * still has a character outside printable ASCII, or is longer than its element
+ * allows (`nameMaxLengths`), throws a `RangeError` that names the input field
+ * and the element.
  */
-function checkName<T extends Partial<PersonName>>(name: T, field: string): T {
+function cleanName<T extends Partial<PersonName>>(name: T, field: string): T {
+  const clean: Partial<Record<keyof PersonName, string>> = {};
   for (const part of ['last', 'first', 'middle', 'suffix'] as const) {
-    const value = name[part];
+    const given = name[part];
+    if (given === undefined) continue;
+    const label = `${field}.${part} (${NAME_ELEMENTS[part]})`;
+    const value = cleanText(given, label);
     const max = nameMaxLengths[part];
-    if (value !== undefined && value.length > max) {
+    if (value.length > max) {
       throw new RangeError(
-        `${field}.${part} (${NAME_ELEMENTS[part]}) can be at most ${max} characters, got ${value.length}: '${value}'`,
+        `${label} can be at most ${max} characters, got ${value.length}: '${value}'`,
       );
     }
+    clean[part] = value;
   }
-  return name;
+  return { ...name, ...clean };
+}
+
+/**
+ * A copy of `a` with every field folded to ASCII, as `cleanName` does. Throws
+ * a `RangeError` naming the field and element if one can't be.
+ */
+function cleanAddress(a: Address, field: string): Address {
+  const [first, second] = a.lines;
+  const line1 = cleanText(first, `${field}.lines[0] (N301)`);
+  return {
+    lines:
+      second === undefined
+        ? [line1]
+        : [line1, cleanText(second, `${field}.lines[1] (N302)`)],
+    city: cleanText(a.city, `${field}.city (N401)`),
+    state: cleanText(a.state, `${field}.state (N402)`),
+    zip: cleanText(a.zip, `${field}.zip (N403)`),
+  };
+}
+
+/** `value` folded to ASCII; throws if a character has no ASCII form. */
+function cleanText(value: string, label: string): string {
+  const folded = foldToAscii(value);
+  if (!isPrintableAscii(folded)) {
+    const bad = [...folded].find((c) => !isPrintableAscii(c));
+    throw new RangeError(
+      `${label} has '${bad}', which has no ASCII form: '${value}'`,
+    );
+  }
+  return folded;
 }
 
 /** A generated last name that isn't `current`. */

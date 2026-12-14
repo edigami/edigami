@@ -3,6 +3,8 @@ import {
   address,
   email,
   firstNames,
+  foldToAscii,
+  isPrintableAscii,
   isSyntheticSsn,
   lastName,
   lastNames,
@@ -156,6 +158,38 @@ describe('personName', () => {
     expect(b.last).toBe(a.last);
     expect(b.middle).toBe(a.middle);
     expect(b.suffix).toBe(a.suffix);
+  });
+});
+
+describe('foldToAscii', () => {
+  it.each([
+    ['TESTJOSÉ', 'TESTJOSE'],
+    ['TESTPEÑA', 'TESTPENA'],
+    ['TESTMÜLLER', 'TESTMULLER'],
+    ['testçå', 'testca'],
+    ['ﬁ', 'fi'],
+    ['ＴＥＳＴ', 'TEST'],
+    ["O'TESTCEDAR-BIRCH", "O'TESTCEDAR-BIRCH"],
+  ])('folds %s to %s', (value, folded) => {
+    expect(foldToAscii(value)).toBe(folded);
+    expect(isPrintableAscii(foldToAscii(value))).toBe(true);
+  });
+
+  it.each(['TESTSTRAßE', 'TEST😀', 'TESTŁ'])(
+    'leaves %s with a character that has no ASCII form',
+    (value) => {
+      expect(isPrintableAscii(foldToAscii(value))).toBe(false);
+    },
+  );
+});
+
+describe('isPrintableAscii', () => {
+  it('accepts space to tilde, and nothing else', () => {
+    expect(isPrintableAscii(' ~TEST 123')).toBe(true);
+    expect(isPrintableAscii('')).toBe(true);
+    for (const c of ['\t', '\n', '\x7F', '\u00A0', 'É']) {
+      expect(isPrintableAscii(c)).toBe(false);
+    }
   });
 });
 
