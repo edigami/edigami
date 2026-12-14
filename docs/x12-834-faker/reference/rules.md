@@ -152,3 +152,16 @@ Medicare Part D (loop 2700) is sent only on a member with a Medicare plan code (
 
 - Source: HCA-4.12 #73, #212–239 (inferred)
 - Senders: `hcaPebb`
+
+## Guessed from the TR3
+
+The TR3 isn’t purchased, so its situational rules and code values are guessed, and pyx12 accepts each guess. This is the list of those guesses ([RFC 00002](../../rfc/00002-x12-834-faker.md), decision 3): every rule and profile value whose source starts with `TR3`. The `(inferred)` rules above are inferred from a companion guide, not guessed from the TR3. Decision 3 says when to buy the TR3.
+
+| Rule or value | Element | Sets | Source |
+| --- | --- | --- | --- |
+| [`base`](profiles.md#base) `senderQualifier` | `ISA05` | `ZZ` | TR3 (inferred): ZZ mutually defined; placeholder IDs are not tax IDs |
+| [`base`](profiles.md#base) `receiverQualifier` | `ISA07` | `ZZ` | TR3 (inferred): ZZ mutually defined; placeholder IDs are not tax IDs |
+| [`base`](profiles.md#base) `masterPolicyNumber` | `REF*38 (after BGN)` | left out | TR3 (inferred): REF*38 is situational; sent only to a carrier that has one |
+| [`base`](profiles.md#base) `sponsorIdQualifier` | `1000A N103` | `FI` | TR3 (inferred): FI federal taxpayer ID |
+| [`base`](profiles.md#base) `payerIdQualifier` | `1000B N103` | `FI` | TR3 (inferred): FI federal taxpayer ID |
+| [`base`](profiles.md#base) `employmentStatus` | `INS08` | `FT` | TR3 (inferred): FT full-time |

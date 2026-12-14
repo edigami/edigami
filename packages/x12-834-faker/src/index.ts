@@ -144,10 +144,13 @@ export { uhcMedicare } from './profiles/uhc-medicare.ts';
 export { ump } from './profiles/ump.ts';
 export { willamette } from './profiles/willamette.ts';
 export {
+  type Profiles,
   profileElements,
   profilesReference,
   referenceDocs,
   rulesReference,
+  type Tr3Guess,
+  tr3Guesses,
 } from './reference.ts';
 export {
   type EnvelopeParties,
