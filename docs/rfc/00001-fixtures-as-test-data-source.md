@@ -155,11 +155,16 @@ Files with 10,000+ members, for streaming and performance tests, are generated a
    fixtures/**/*.x12 -text
    ```
 
-2. **Reading fixtures in tests:** `tsconfig.base.json` includes only the `ES2022` library, with no Node.js types, so a test calling `node:fs` fails `pnpm typecheck`. That restriction is what keeps the published code portable across Node.js, Deno, Bun and browsers, so adding `@types/node` to the shared config isn't an option: it would let library code use Node.js APIs without a type error. Two options that give the extra types to test files only:
-   - Load fixtures with Vite's `import.meta.glob('…/*.x12', { query: '?raw', eager: true })`, which needs the `vite/client` types.
-   - Read them with `node:fs`, which needs `@types/node`.
+2. **Reading fixtures in tests:** `tsconfig.base.json` includes only the `ES2022` library, with no Node.js types, so a test calling `node:fs` fails `pnpm typecheck`. That restriction is what keeps the published code portable across Node.js, Deno, Bun and browsers, so adding `@types/node` to the shared config isn't an option: it would let library code use Node.js APIs without a type error.
 
-   Tests sit next to the code in `src/` (for example `src/transaction-set.test.ts`), so the extra types can't be scoped by folder. Scope them by file pattern instead: either a separate tsconfig that includes only `*.test.ts`, or a `/// <reference types="…" />` line at the top of each test file that needs them. Either way, the non-test files in `src/`, the ones that get published, keep the strict ES2022-only setup.
+   **Decided:** tests read fixtures with `node:fs/promises` (`readFile`), and the Node.js types come from a test-only tsconfig. In each package that has tests reading fixtures:
+   - `tsconfig.json` extends `tsconfig.base.json` and leaves out `src/**/*.test.ts`. It checks the published code, so a Node.js API there fails `pnpm typecheck`.
+   - `tsconfig.test.json` extends `tsconfig.json`, includes only `src/**/*.test.ts` and sets `"types": ["node"]`.
+   - The package's `typecheck` script runs both: `tsc && tsc -p tsconfig.test.json`.
+
+   Two alternatives were rejected:
+   - **Vite's `import.meta.glob('…/*.x12', { query: '?raw', eager: true })`** with the `vite/client` types: it ties tests to a Vite-only feature. Vitest runs on Node.js anyway, and the repo's tooling already reads files with `node:fs/promises`.
+   - **A `/// <reference types="node" />` line in each test file:** a reference directive adds the types to the whole `tsc` program, not just the file it's in. The published files in the same program could then use Node.js APIs without a type error.
 
 3. **Fixture tooling:** the faker in `packages/x12-834-faker/` (private, left out of JSR publishing), root scripts `pnpm fixtures` and `pnpm fixtures:check`, and a CI job that runs the faker, the drift check and the pyx12 check. pyx12 needs Python in CI.
 
@@ -172,7 +177,3 @@ Work this RFC describes that is still ahead ([RFC statuses](README.md#moving-bet
 | Rest of the 834 valid catalog, the rows the HCA guide doesn't define: BGN08 `RX`, BGN01 `15`, RD8 dates, 2100D–H, 2310, 2320, one file with every loop the TR3 allows | A sender profile whose guide defines them                            | [Closing plan](../plans/making-plans-for-rfc-00001-and-00002.md), item 14 |
 | `.expected.json` parser snapshots                                                                                                                                     | Once the parser exists                                               | —                                                                         |
 | Large files (10,000+ members) generated at test time                                                                                                                  | Once the parser exists; streaming output once it has a streaming API | —                                                                         |
-
-## Open questions
-
-- Which of the two options for reading fixtures in tests, and should the extra types come from a test-only tsconfig or from per-file references?
