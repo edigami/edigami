@@ -19,7 +19,7 @@ Written 2026-12-09. Turns the thin slice's definition of done ([RFC 00002](../rf
 | G4  | How the hand-written cross-check fixtures are compared with the faker                | Step 29   | **Decided:** byte equality, with every field pinned by override (RFC 00002, decision 10C)                                                                                    |
 | G5  | How "fails pyx12 for its recorded reason" maps pyx12 messages to `.error.json` kinds | Step 27   | **Decided:** `REASONS` in `scripts/fixtures-check/check.py` maps each `kind` to a pyx12 error level, code and message pattern; pyx12 must report exactly one error (step 27) |
 | G6  | The `.truth.json` contract has no schema or version                                  | Step 15   | **Decided:** `"schemaVersion": 1` plus the `Truth834` type exported by the faker                                                                                             |
-| G7  | RFC 00001 and RFC 00002 aren't accepted yet                                          | Step 0    | **Decided:** build on the drafts                                                                                                                                             |
+| G7  | RFC 00001 and RFC 00002 aren't accepted yet                                          | Step 0    | **Decided:** build on the drafts, accepted 2026-12-14                                                                                                                        |
 
 RFC 00001's open question (how tests read fixtures) doesn't block the faker. It matters once parser tests read fixtures.
 
