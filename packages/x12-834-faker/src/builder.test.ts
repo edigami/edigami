@@ -569,6 +569,17 @@ describe('seeded defaults', () => {
     });
   });
 
+  it('gives some subscribers a suffix, and keeps one given', () => {
+    const generated = Array.from(
+      { length: 200 },
+      (_, seed) => build(seed, minimal)[0]?.name.suffix,
+    );
+    expect(generated.some((s) => s === undefined)).toBe(true);
+    expect(generated.filter((s) => s !== undefined).length).toBeGreaterThan(5);
+    const name = { last: "O'TESTNAME-BRAVO", first: 'TESTALPHA', suffix: 'JR' };
+    expect(build(3, { ...minimal, name })[0]?.name).toStrictEqual(name);
+  });
+
   it('leaves earlier members unchanged when one is added', () => {
     const [alone] = build(9, minimal);
     const [first, second] = build(9, minimal, minimal);
@@ -618,6 +629,14 @@ describe('addDependent', () => {
     for (const d of dependents) b.addDependent(d, (m) => m.addCoverage(family));
     return b.build().members as Member[];
   }
+
+  it('gives some dependents a suffix of their own', () => {
+    const suffixes = Array.from(
+      { length: 200 },
+      (_, seed) => household(seed, child)[1]?.name.suffix,
+    );
+    expect(suffixes.filter((s) => s !== undefined).length).toBeGreaterThan(5);
+  });
 
   it('needs a subscriber first', () => {
     expect(() => builder().addDependent(child)).toThrow(
@@ -951,11 +970,12 @@ describe('loop 2100B (incorrect)', () => {
     return model.members[0] as Member;
   }
 
-  it('keeps the first and middle name and generates another last name', () => {
+  it('keeps the first name, middle name and suffix and generates another last name', () => {
     for (let seed = 0; seed < 50; seed++) {
       const m = changed(seed);
       expect(m.incorrect?.name.first).toBe(m.name.first);
       expect(m.incorrect?.name.middle).toBe(m.name.middle);
+      expect(m.incorrect?.name.suffix).toBe(m.name.suffix);
       expect(m.incorrect?.name.last).not.toBe(m.name.last);
       expect(m.incorrect?.name.last).toMatch(/TEST/);
     }

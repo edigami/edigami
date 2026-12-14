@@ -67,6 +67,7 @@ export {
   personName,
   phone,
   ssn,
+  suffixes,
 } from './identity.ts';
 export {
   type ErrorKind,

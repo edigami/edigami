@@ -63,7 +63,8 @@
         "groupNumber": "EDIGAMI-GROUP-1",
         "name": {
           "last": "TESTPINE-CEDAR",
-          "first": "TESTGOLF"
+          "first": "TESTGOLF",
+          "suffix": "II"
         },
         "ssn": "922144398",
         "address": {
@@ -993,7 +994,8 @@
         "name": {
           "last": "TESTLARCH",
           "first": "TESTVICTOR",
-          "middle": "N"
+          "middle": "N",
+          "suffix": "SR"
         },
         "ssn": "980482867",
         "address": {
@@ -1050,7 +1052,8 @@
         "name": {
           "last": "TESTSPRUCE",
           "first": "TESTZULU",
-          "middle": "E"
+          "middle": "E",
+          "suffix": "III"
         },
         "ssn": "900200020",
         "address": {

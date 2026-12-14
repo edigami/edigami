@@ -106,7 +106,10 @@ export interface SubscriberInput
   readonly subscriberId?: string;
   /** REF*1L. Default: the profiles' `groupNumber`. */
   readonly groupNumber?: string;
-  /** NM103–105, used as given. Default: a generated `TEST`-marked name. */
+  /**
+   * NM103–105 and NM107, used as given. Default: a generated `TEST`-marked
+   * name.
+   */
   readonly name?: PersonName;
   /** NM109. Default: a generated 9xx SSN; `null` leaves NM108–109 out. */
   readonly ssn?: string | null;
@@ -164,8 +167,8 @@ export interface DependentInput
   /** REF*1L. Default: the subscriber's. */
   readonly groupNumber?: string;
   /**
-   * NM103–105, used as given. Default: a generated `TEST`-marked first name
-   * and middle initial, with the subscriber's last name.
+   * NM103–105 and NM107, used as given. Default: a generated `TEST`-marked
+   * first name, middle initial and suffix, with the subscriber's last name.
    */
   readonly name?: PersonName;
   /** NM109. Default: a generated 9xx SSN; `null` leaves NM108–109 out. */
@@ -195,9 +198,10 @@ export interface DependentInput
  */
 export interface IncorrectInput {
   /**
-   * NM103–105 before the change. Each field given is kept; the rest are the
-   * member's current ones. Default: the current first and middle name with a
-   * generated last name that differs from the current one.
+   * NM103–105 and NM107 before the change. Each field given is kept; the
+   * rest are the member's current ones. Default: the current first name,
+   * middle name and suffix with a generated last name that differs from the
+   * current one.
    */
   readonly name?: Partial<PersonName>;
   /** NM109 before the change. Default: left out. */
@@ -527,6 +531,7 @@ function subscriber(
             first: stream('name.first'),
             middle: stream('name.middle'),
             last: stream('name.last'),
+            suffix: stream('name.suffix'),
           })
         : { ...input.name },
     ...(memberSsn === null ? {} : { ssn: memberSsn }),
@@ -567,6 +572,7 @@ function dependent(
     first: stream('name.first'),
     middle: stream('name.middle'),
     last: stream('name.last'),
+    suffix: stream('name.suffix'),
   });
   return withIncorrect(input.incorrect, stream, {
     subscriber: false,
@@ -597,6 +603,9 @@ function dependent(
             ...(generated.middle === undefined
               ? {}
               : { middle: generated.middle }),
+            ...(generated.suffix === undefined
+              ? {}
+              : { suffix: generated.suffix }),
           }
         : { ...input.name },
     ...(memberSsn === null ? {} : { ssn: memberSsn }),
@@ -663,10 +672,12 @@ function withIncorrect(
       ? differentLastName(stream, current.last)
       : (given.last ?? current.last);
   const middle = given.middle ?? current.middle;
+  const suffix = given.suffix ?? current.suffix;
   const name: PersonName = {
     last,
     first: given.first ?? current.first,
     ...(middle === undefined ? {} : { middle }),
+    ...(suffix === undefined ? {} : { suffix }),
   };
   const incorrect: IncorrectMember = {
     name,

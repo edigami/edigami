@@ -70,21 +70,32 @@ export const lastNames: readonly string[] = [
   'WILLOW',
 ].map((n) => `TEST${n}`);
 
+/** The generational suffixes a generated name can have (NM107). */
+export const suffixes: readonly string[] = ['JR', 'SR', 'II', 'III'];
+
 /**
  * A `TEST`-marked name. One last name in six has an apostrophe
  * (`O'TESTCEDAR`) and one in six a hyphen (`TESTCEDAR-BIRCH`); half the names
- * have a single-letter middle name. Each part has its own stream.
+ * have a single-letter middle name, and one in ten a suffix from `suffixes`.
+ * Each part has its own stream.
  */
 export function personName(r: {
   first: Rng;
   middle: Rng;
   last: Rng;
+  suffix: Rng;
 }): PersonName {
   const first = r.first.pick(firstNames);
   const last = lastName(r.last);
   const middle =
     r.middle.int(0, 1) === 0 ? undefined : r.middle.pick(LETTERS.split(''));
-  return middle === undefined ? { last, first } : { last, first, middle };
+  const suffix = r.suffix.int(0, 9) === 0 ? r.suffix.pick(suffixes) : undefined;
+  return {
+    last,
+    first,
+    ...(middle === undefined ? {} : { middle }),
+    ...(suffix === undefined ? {} : { suffix }),
+  };
 }
 
 /**

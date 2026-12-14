@@ -206,6 +206,29 @@ describe('render834Body', () => {
     ]);
   });
 
+  it("writes a suffix in NM107, as in RFC 00002's example name", () => {
+    const name = {
+      last: "O'TESTNAME-BRAVO",
+      first: 'TESTALPHA',
+      suffix: 'JR',
+    };
+    expect(body(withMember({ ...subscriber, name }))).toContain(
+      "NM1*IL*1*O'TESTNAME-BRAVO*TESTALPHA***JR*34*900010001",
+    );
+    const { ssn: _s, ...noSsn } = subscriber;
+    expect(body(withMember({ ...noSsn, name }))).toContain(
+      "NM1*IL*1*O'TESTNAME-BRAVO*TESTALPHA***JR",
+    );
+    expect(
+      body(
+        withMember({
+          ...subscriber,
+          incorrect: { name: { ...name, middle: 'Q', suffix: 'SR' } },
+        }),
+      ),
+    ).toContain("NM1*70*1*O'TESTNAME-BRAVO*TESTALPHA*Q**SR");
+  });
+
   it('writes loop 2100B after 2100A, and NM101 74 for the corrected name', () => {
     const lines = body(
       withMember({

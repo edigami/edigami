@@ -9,6 +9,7 @@ import {
   personName,
   phone,
   ssn,
+  suffixes,
 } from './identity.ts';
 import { rng } from './rng.ts';
 import { waPlaces } from './wa-places.ts';
@@ -20,6 +21,7 @@ function nameFor(seed: number) {
     first: rng(seed, 'name.first'),
     middle: rng(seed, 'name.middle'),
     last: rng(seed, 'name.last'),
+    suffix: rng(seed, 'name.suffix'),
   });
 }
 
@@ -91,6 +93,22 @@ describe('personName', () => {
     );
   });
 
+  it('gives about one name in ten a suffix, each from the list', () => {
+    const names = SEEDS.map(nameFor);
+    const withSuffix = names.filter((n) => n.suffix !== undefined);
+    expect(withSuffix.length).toBeGreaterThan(SEEDS.length * 0.07);
+    expect(withSuffix.length).toBeLessThan(SEEDS.length * 0.13);
+    for (const s of suffixes) {
+      expect(withSuffix.some((n) => n.suffix === s)).toBe(true);
+    }
+    expect(withSuffix.every((n) => suffixes.includes(n.suffix ?? ''))).toBe(
+      true,
+    );
+    expect(names.every((n) => !('suffix' in n) || n.suffix !== undefined)).toBe(
+      true,
+    );
+  });
+
   it('draws first and last names from the TEST lists', () => {
     expect(firstNames.every((n) => n.startsWith('TEST'))).toBe(true);
     expect(lastNames.every((n) => n.startsWith('TEST'))).toBe(true);
@@ -108,9 +126,11 @@ describe('personName', () => {
       first: rng(8, 'name.first'),
       middle: rng(7, 'name.middle'),
       last: rng(7, 'name.last'),
+      suffix: rng(7, 'name.suffix'),
     });
     expect(b.last).toBe(a.last);
     expect(b.middle).toBe(a.middle);
+    expect(b.suffix).toBe(a.suffix);
   });
 });
 

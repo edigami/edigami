@@ -72,7 +72,8 @@
         },
         "name": {
           "last": "TESTPINE-CEDAR",
-          "first": "TESTGOLF"
+          "first": "TESTGOLF",
+          "suffix": "II"
         },
         "ssn": "900150015",
         "address": {

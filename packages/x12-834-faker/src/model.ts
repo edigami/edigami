@@ -196,6 +196,8 @@ export interface PersonName {
   readonly first: string;
   /** NM105. */
   readonly middle?: string;
+  /** NM107: a generational suffix, such as `JR` or `III`. */
+  readonly suffix?: string;
 }
 
 export interface Address {

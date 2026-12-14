@@ -12,7 +12,7 @@
   "error": {
     "kind": "truncated",
     "segment": "IEA",
-    "expected": 1127,
-    "actual": 1110
+    "expected": 1129,
+    "actual": 1112
   }
 }

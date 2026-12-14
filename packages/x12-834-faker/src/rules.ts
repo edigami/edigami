@@ -222,6 +222,7 @@ export const rules: readonly Rule[] = [
           was.name.last === m.name.last &&
           was.name.first === m.name.first &&
           was.name.middle === m.name.middle &&
+          was.name.suffix === m.name.suffix &&
           (was.ssn === undefined || was.ssn === m.ssn) &&
           (was.demographics === undefined ||
             (compare(was.demographics.birthDate, m.demographics.birthDate) ===

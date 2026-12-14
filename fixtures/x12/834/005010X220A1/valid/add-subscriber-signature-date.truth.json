@@ -59,7 +59,8 @@
         "groupNumber": "EDIGAMI-GROUP-1",
         "name": {
           "last": "TESTPINE-CEDAR",
-          "first": "TESTGOLF"
+          "first": "TESTGOLF",
+          "suffix": "II"
         },
         "ssn": "922144398",
         "address": {
