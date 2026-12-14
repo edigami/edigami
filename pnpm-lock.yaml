@@ -35,7 +35,11 @@ importers:
         specifier: ^22.20.7
         version: 22.20.7
 
-  packages/x12-core: {}
+  packages/x12-core:
+    devDependencies:
+      "@types/node":
+        specifier: ^22.20.7
+        version: 22.20.7
 
 packages:
   "@biomejs/biome@2.6.3":
