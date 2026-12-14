@@ -1,14 +1,16 @@
 // The profile registry. `receivers` lists every receiver profile, so the
 // combination check (combinations.ts) can build each scenario against every
-// carrier of its sender.
+// carrier of its sender. `senders` lists every sender profile, for the
+// generated reference/profiles.md.
 import { davisVision } from './davis-vision.ts';
 import { deltaCare } from './delta-care.ts';
 import { eyeMed } from './eye-med.ts';
+import { hcaPebb } from './hca-pebb.ts';
 import { kpNw } from './kp-nw.ts';
 import { kpWa } from './kp-wa.ts';
 import { metLifeVision } from './met-life-vision.ts';
 import { premera } from './premera.ts';
-import type { ReceiverProfile } from './profile.ts';
+import type { ReceiverProfile, SenderProfile } from './profile.ts';
 import { udp } from './udp.ts';
 import { uhcMedicare } from './uhc-medicare.ts';
 import { ump } from './ump.ts';
@@ -28,3 +30,6 @@ export const receivers: readonly ReceiverProfile[] = [
   premera,
   uhcMedicare,
 ];
+
+/** Every sender profile. */
+export const senders: readonly SenderProfile[] = [hcaPebb];

@@ -1,6 +1,6 @@
 # Profiles
 
-A scenario says what happens: who enrolls, in what, from when. It doesn't say what HCA's sender ID is or which plan code UMP uses. Those values come from profiles, so each one is written once, with its source, and every scenario gets it ([RFC 00002](../../rfc/00002-x12-834-faker.md), decision 6).
+A scenario says what happens: who enrolls, in what, from when. It doesn't say what HCA's sender ID is or which plan code UMP uses. Those values come from profiles, so each one is written once, with its source, and every scenario gets it ([RFC 00002](../../rfc/00002-x12-834-faker.md), decision 6). [reference/profiles.md](../reference/profiles.md) lists every value of every profile, with its element and source, generated from the code.
 
 ## The layers
 

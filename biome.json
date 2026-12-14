@@ -38,6 +38,10 @@
       "formatter": { "enabled": false }
     },
     {
+      "includes": ["docs/x12-834-faker/reference/**"],
+      "formatter": { "enabled": false }
+    },
+    {
       "includes": ["packages/x12-834-faker/**"],
       "linter": {
         "rules": {

@@ -52,7 +52,7 @@ Only the two commands write files. Everything else returns paths and contents (`
 
 - `fixtures/x12/834/005010X220A1/valid/`: one `.x12` file and one `.truth.json` per scenario, the truth sidecars of the hand-written cross-checks, and `SOURCES.md` listing every file. It never writes the cross-check `.x12` files.
 - `fixtures/x12/envelope/`: the envelope fixtures for `x12-core`, each a real 834 body inside the envelope layout under test. `valid/` files get an envelope truth sidecar, and `invalid/` files get an `.error.json`.
-- `docs/x12-834-faker/reference/`: docs generated from the code, such as the business rules.
+- `docs/x12-834-faker/reference/`: docs generated from the code: the business rules and the profiles.
 - the annotated sample in [`docs/x12/834-primer.md`](../x12/834-primer.md): the fixture of one registered scenario, with what each segment means, read from its values. The rest of the primer is written by hand, and `pnpm fixtures` keeps it as is.
 
 `fixtures/README.md` lists the rules every committed fixture follows.
