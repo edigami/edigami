@@ -2,7 +2,7 @@
 
 Generates synthetic [834](../../docs/x12-834-faker/concepts/glossary.md#834) files (benefit enrollment) for edigami's test fixtures. Every name, ID and street in its output is fake, and the same input always gives the same bytes.
 
-The package is internal. It is private, never published, and runs only on Node.js. It imports no other `@edigami` package: the fixtures test the parsers, so they must not share code with them ([RFC 00002](../../docs/rfc/00002-x12-834-faker.md), decision 2).
+The package is internal. It is private, never published, and runs only on Node.js: version 22.18 or later, because `pnpm fixtures` and `pnpm fixtures:seeds` run its TypeScript source directly and need Node to strip the types without a flag. The published `@edigami` packages still run on Node.js 20+ ([tech stack](../../docs/architecture/tech-stack.md)). It imports no other `@edigami` package: the fixtures test the parsers, so they must not share code with them ([RFC 00002](../../docs/rfc/00002-x12-834-faker.md), decision 2).
 
 ## Commands
 

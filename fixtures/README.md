@@ -25,6 +25,8 @@ pnpm fixtures
 
 and commit the result. CI regenerates them and fails if `fixtures/` changes.
 
+`pnpm fixtures` and `pnpm fixtures:seeds` run the faker's TypeScript source directly, so they need Node.js 22.18 or later, which strips the types without a flag. The published `@edigami` packages still run on Node.js 20+ ([tech stack](../docs/architecture/tech-stack.md)).
+
 ## Hand-written files
 
 The `cross-check-*.x12` files in `x12/834/005010X220A1/valid/` were written by hand from the HCA companion guide, without the faker ([RFC 00002](../docs/rfc/00002-x12-834-faker.md), decision 10C). They catch mistakes in the faker itself. For each one, `packages/x12-834-faker/src/cross-checks/` builds the same case with every field pinned, and a test fails unless the faker writes the same bytes. `pnpm fixtures` writes their `.truth.json` sidecars and `SOURCES.md` rows, never the `.x12` files.
