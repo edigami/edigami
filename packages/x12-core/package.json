@@ -27,6 +27,9 @@
   },
   "scripts": {
     "build": "tsdown",
-    "typecheck": "tsc"
+    "typecheck": "tsc && tsc -p tsconfig.test.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7"
   }
 }
