@@ -143,7 +143,7 @@ Files with 10,000+ members, for streaming and performance tests, are generated a
 
 ### Risks
 
-- **No TR3 at hand.** The situational rules ("required when…") are in the TR3, which X12 sells. It isn't being bought for now: we rely on the pyx12 map and, per sender profile, the companion guides, and keep a list of situational rules we had to guess. Buy it if that list grows or pyx12 and the guides keep disagreeing.
+- **No TR3 at hand.** The situational rules ("required when…") are in the TR3, which X12 sells. It isn't being bought for now: we rely on the pyx12 map and, per sender profile, the companion guides. Whatever we had to guess from the TR3 is listed in the "Guessed from the TR3" section of [`reference/rules.md`](../x12-834-faker/reference/rules.md#guessed-from-the-tr3), generated from the code. RFC 00002 (decision 3) says when to buy it.
 - **Main profile's guide is a draft.** The `hcaPebb` profile follows the HCA PEBB/SEBB guide v4.12, a draft from May 2026 that contradicts itself in places (RFC 00002, decision 3). Its citations change when a final version is published.
 - **pyx12 can be wrong.** See [Outside validation](#outside-validation).
 
