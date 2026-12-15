@@ -45,6 +45,7 @@ export type IssueKind = (typeof issueKinds)[number];
  * JSON-safe, so issues can be logged or snapshotted as they are.
  */
 export interface X12Issue {
+  /** What is wrong, as one of {@link issueKinds}. */
   readonly kind: IssueKind;
   /**
    * Always `error` in v1: every v1 check is a real fault in the file. The
@@ -94,7 +95,9 @@ export interface X12Issue {
  * when there are issues.
  */
 export interface ParseResult<T> {
+  /** What was read: the whole text, unless an issue stopped reading or skipped a part. */
   readonly value: T;
+  /** Every issue found, in file order; empty when the file has none. */
   readonly issues: readonly X12Issue[];
 }
 
@@ -103,9 +106,15 @@ export interface ParseResult<T> {
  * caller who catches it loses nothing that `tryParse` would have returned.
  */
 export class X12Error extends Error {
+  /** Always `X12Error`. */
   override readonly name = 'X12Error';
+  /** Every issue found in the file, in file order; never empty when `parse` throws. */
   readonly issues: readonly X12Issue[];
 
+  /**
+   * Takes a copy of `issues`. The message is the first issue's, with the count
+   * in front when there are more.
+   */
   constructor(issues: readonly X12Issue[]) {
     const [first] = issues;
     super(

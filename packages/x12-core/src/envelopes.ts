@@ -42,7 +42,9 @@ export interface EnvelopeSpec {
 
 /** An envelope found in a stream of segments. */
 export interface Envelope {
+  /** The spec the opener matched, such as {@link interchangeEnvelope}. */
   readonly spec: EnvelopeSpec;
+  /** The segment that opens it, such as `ISA`. */
   readonly opener: PositionedSegment;
   /**
    * Absent for envelopes whose spec has no closer, and for one the text never

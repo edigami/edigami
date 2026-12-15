@@ -8,6 +8,7 @@ export type ElementType = 'ID' | 'AN' | 'DT' | 'TM' | 'N0' | 'R' | 'composite';
 export interface ElementSpec {
   /** Its position, from 1: the 3 in `DMG03`, or the 2 in `DMG05-2`. */
   readonly position: number;
+  /** Its X12 data type, which says how its value is checked. */
   readonly type: ElementType;
   /** The code list, for an `ID` element that has one. */
   readonly codes?: readonly string[];
@@ -32,6 +33,7 @@ export interface ElementSpec {
 export interface Qualifier {
   /** The element's position, from 1, as in NM1**01**. */
   readonly position: number;
+  /** The codes, any one of which the element must hold for the segment to match. */
   readonly values: readonly string[];
 }
 
@@ -73,6 +75,7 @@ export interface LoopSpec {
    * the loop, unchecked, until one opens a loop at the same level or higher.
    */
   readonly unsupported?: true;
+  /** The opener first, then the loop's other segments and child loops, in order. */
   readonly content: readonly [SegmentUse, ...(SegmentUse | LoopSpec)[]];
   /** Where the entry comes from, such as a row of a companion guide. The matcher doesn't read it. */
   readonly source?: string;
@@ -88,5 +91,6 @@ export interface TransactionSetSpec {
   readonly transactionSet: string;
   /** The guide, as ST03 and GS08 name it, such as `005010X220A1`. */
   readonly implementation: string;
+  /** The segments and loops between ST and SE, in order. */
   readonly content: readonly (SegmentUse | LoopSpec)[];
 }

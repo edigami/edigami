@@ -15,7 +15,9 @@
 
 /** An `RD8` period, `CCYYMMDD-CCYYMMDD`: its first and last day, as ISO strings. */
 export interface DateRange {
+  /** The first day, such as `2027-01-01`. */
   readonly start: string;
+  /** The last day, such as `2027-12-31`. */
   readonly end: string;
 }
 
@@ -27,6 +29,7 @@ export interface Enrollment834File {
 
 /** One 834 transaction set, from ST to SE. */
 export interface BenefitEnrollment {
+  /** BGN, and the REF*38 after it. */
   readonly header: Header;
   /** Loop 1000A, N1*P5. */
   readonly sponsor: Party;
@@ -151,6 +154,7 @@ export interface IncorrectMember {
   readonly demographics?: Demographics;
 }
 
+/** A person's name, from an NM1 segment. */
 export interface PersonName {
   /** NM103. */
   readonly last: string;
@@ -162,6 +166,7 @@ export interface PersonName {
   readonly suffix?: string;
 }
 
+/** A member's address, from the N3 and N4 segments. */
 export interface Address {
   /** N301 and, if sent, N302. */
   readonly lines: readonly string[];
@@ -173,6 +178,7 @@ export interface Address {
   readonly zip?: string;
 }
 
+/** A member's birth date and gender, from a DMG segment. */
 export interface Demographics {
   /** DMG02, with DMG01 `D8`. */
   readonly birthDate: string;

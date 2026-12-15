@@ -7,6 +7,7 @@ import type { LoopSpec, SegmentUse, TransactionSetSpec } from './spec.ts';
 export interface Loop {
   /** The loop ID, such as `2100A`. */
   readonly loop: string;
+  /** The spec the loop matched. */
   readonly spec: LoopSpec;
   /** Its opener first, then its segments and child loops, in order. */
   readonly content: readonly LoopContent[];
