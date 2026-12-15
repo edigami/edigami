@@ -1,4 +1,9 @@
 export {
+  checkElements,
+  type ElementContext,
+  toIsoDate,
+} from './elements.ts';
+export {
   type Envelope,
   type EnvelopeSpec,
   functionalGroupEnvelope,

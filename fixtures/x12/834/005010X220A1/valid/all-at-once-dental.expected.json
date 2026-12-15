@@ -1,0 +1,250 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-0021",
+          "date": "2026-12-15",
+          "time": "1230",
+          "action": "2",
+          "policyNumber": "EDIGAMI-UDP-POLICY"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-HCA"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-UDP"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "021",
+            "maintenanceReason": "28",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "922144398",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTPINE-CEDAR",
+              "first": "TESTGOLF",
+              "suffix": "II"
+            },
+            "ssn": "922144398",
+            "address": {
+              "lines": [
+                "1473 TESTPOPLAR PL"
+              ],
+              "city": "WENATCHEE",
+              "state": "WA",
+              "zip": "98801"
+            },
+            "demographics": {
+              "birthDate": "1978-07-22",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "DEN",
+                "plan": "EDIGAMI-UDP",
+                "coverageLevel": "FAM",
+                "start": "2027-01-01",
+                "clientReportingCategory": "     Y"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "01",
+            "maintenanceType": "021",
+            "maintenanceReason": "28",
+            "benefitStatus": "A",
+            "subscriberId": "922144398",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTPINE-CEDAR",
+              "first": "TESTFOXTROT",
+              "middle": "P"
+            },
+            "ssn": "913278607",
+            "address": {
+              "lines": [
+                "1473 TESTPOPLAR PL"
+              ],
+              "city": "WENATCHEE",
+              "state": "WA",
+              "zip": "98801"
+            },
+            "demographics": {
+              "birthDate": "1970-06-28",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "DEN",
+                "plan": "EDIGAMI-UDP",
+                "coverageLevel": "FAM",
+                "start": "2027-01-01"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "19",
+            "maintenanceType": "021",
+            "maintenanceReason": "28",
+            "benefitStatus": "A",
+            "subscriberId": "922144398",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTPINE-CEDAR",
+              "first": "TESTLIMA",
+              "middle": "N"
+            },
+            "ssn": "988493803",
+            "address": {
+              "lines": [
+                "1473 TESTPOPLAR PL"
+              ],
+              "city": "WENATCHEE",
+              "state": "WA",
+              "zip": "98801"
+            },
+            "demographics": {
+              "birthDate": "2024-06-27",
+              "gender": "F"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "DEN",
+                "plan": "EDIGAMI-UDP",
+                "coverageLevel": "FAM",
+                "start": "2027-01-01"
+              }
+            ]
+          },
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "001",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "929202907",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTBIRCH",
+              "first": "TESTTANGO",
+              "middle": "J"
+            },
+            "ssn": "929202907",
+            "address": {
+              "lines": [
+                "7012 TESTWILLOW RD"
+              ],
+              "city": "ABERDEEN",
+              "state": "WA",
+              "zip": "98520"
+            },
+            "demographics": {
+              "birthDate": "1990-11-24",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "001",
+                "insuranceLine": "DEN",
+                "plan": "EDIGAMI-UDP",
+                "coverageLevel": "EMP",
+                "start": "2026-01-01",
+                "clientReportingCategory": "     N"
+              }
+            ]
+          },
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "001",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "985488079",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "O'TESTHEMLOCK",
+              "first": "TESTJULIETT",
+              "middle": "U"
+            },
+            "ssn": "985488079",
+            "address": {
+              "lines": [
+                "6990 TESTPOPLAR WAY"
+              ],
+              "city": "OLYMPIA",
+              "state": "WA",
+              "zip": "98501"
+            },
+            "demographics": {
+              "birthDate": "1987-07-20",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "001",
+                "insuranceLine": "DEN",
+                "plan": "EDIGAMI-UDP",
+                "coverageLevel": "EMP",
+                "start": "2026-01-01"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "01",
+            "maintenanceType": "024",
+            "maintenanceReason": "01",
+            "benefitStatus": "A",
+            "subscriberId": "985488079",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "O'TESTHEMLOCK",
+              "first": "TESTYANKEE"
+            },
+            "ssn": "924318093",
+            "address": {
+              "lines": [
+                "6990 TESTPOPLAR WAY"
+              ],
+              "city": "OLYMPIA",
+              "state": "WA",
+              "zip": "98501"
+            },
+            "demographics": {
+              "birthDate": "1990-01-09",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "024",
+                "insuranceLine": "DEN",
+                "plan": "EDIGAMI-UDP",
+                "coverageLevel": "EMP",
+                "start": "2026-01-01",
+                "end": "2026-12-31"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": []
+}

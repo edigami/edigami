@@ -6,7 +6,7 @@
 // its first commit, and updated with `vitest -u` when a fixture's bytes
 // change. On CI (`CI` set, as GitHub Actions does), Vitest doesn't write a
 // missing snapshot: the test fails, so no fixture lands without one.
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import type { PlainDate, Truth834 } from '@edigami/x12-834-faker';
 import { describe, expect, it } from 'vitest';
@@ -17,32 +17,43 @@ const validFolder = fileURLToPath(
   new URL('../../../fixtures/x12/834/005010X220A1/valid/', import.meta.url),
 );
 
-/**
- * The valid fixtures the spec reads so far. Each later step of the plan
- * adds the fixtures its loops make readable, until it is every one.
- */
+/** Every valid 834 fixture: a test below checks none is missing. */
 const fixtureIds = [
   'add-dependent-to-subscriber',
   'add-subscriber-alone',
   'add-subscriber-alone-delta-care',
   'add-subscriber-alone-udp',
+  'add-subscriber-signature-date',
   'add-subscriber-with-dependents',
   'add-subscriber-with-partner-and-foster-child',
+  'all-at-once',
+  'all-at-once-dental',
   'cancel-subscriber',
   'change-dependent-disability',
   'change-subscriber-cobra',
   'change-subscriber-mailing-address',
   'change-subscriber-name',
   'change-subscriber-plan',
+  'change-subscriber-retire',
+  'change-subscriber-retire-part-d',
+  'change-subscriber-retire-uhc-medicare',
   'cross-check-add-family-dental',
   'cross-check-audit-two-households',
   'cross-check-correct-dependent-identity',
   'cross-check-terminate-vision-involuntary',
   'monthly-audit',
   'terminate-dependent',
+  'terminate-spouse-death',
   'terminate-spouse-divorce',
   'terminate-subscriber',
 ];
+
+it('lists every valid fixture on disk', async () => {
+  const onDisk = (await readdir(validFolder))
+    .filter((name) => name.endsWith('.x12'))
+    .map((name) => name.slice(0, -'.x12'.length));
+  expect(fixtureIds).toEqual(onDisk.sort());
+});
 
 /** The facts of one file that the truth and the parsed model must share. */
 interface KeyFacts {
@@ -62,8 +73,8 @@ interface KeyFacts {
       insuranceLine: string;
       plan: string | undefined;
       coverageLevel: string | undefined;
-      start: string | undefined;
-      end: string | undefined;
+      start: unknown;
+      end: unknown;
     }[];
   }[];
 }

@@ -11,6 +11,12 @@ export interface ElementSpec {
   readonly type: ElementType;
   /** The code list, for an `ID` element that has one. */
   readonly codes?: readonly string[];
+  /**
+   * For a date sent as text with its format beside it, such as DTP03: the
+   * position of the element naming the format. `D8` (`CCYYMMDD`) and `RD8`
+   * (`CCYYMMDD-CCYYMMDD`) are checked as dates; any other is left alone.
+   */
+  readonly formatQualifier?: number;
   /** How many times the element may repeat, when it may more than once. */
   readonly repeat?: number;
   /** For a `composite`: its components, described the same way. */
@@ -37,7 +43,10 @@ export interface SegmentUse {
   readonly max?: number;
   /** When set, a segment matches this use only if it holds one of these values. */
   readonly qualifier?: Qualifier;
-  /** The elements something reads or checks; an element not listed is kept as text, unchecked. */
+  /**
+   * The elements something reads or checks: an `ID` element's code list, and
+   * dates. An element not listed is kept as text, unchecked.
+   */
   readonly elements?: readonly ElementSpec[];
   /** Where the entry comes from, such as a row of a companion guide. The matcher doesn't read it. */
   readonly source?: string;

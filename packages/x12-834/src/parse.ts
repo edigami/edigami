@@ -7,6 +7,7 @@ import {
   type PositionedSegment,
   parseEnvelopes,
   readSegments,
+  toIsoDate,
   X12Error,
   type X12Issue,
 } from '@edigami/x12-core';
@@ -14,6 +15,7 @@ import type {
   Address,
   BenefitEnrollment,
   Coverage,
+  DateRange,
   Demographics,
   Disability,
   Enrollment834File,
@@ -38,9 +40,12 @@ export function tryParse(text: string): ParseResult<Enrollment834File> {
   }
   const issues: X12Issue[] = [];
   const segments: PositionedSegment[] = [];
+  // ISA16, which splits a composite element such as INS06.
+  let component = ':';
   for (const item of readSegments([text])) {
     if (item.type === 'issue') issues.push(item.issue);
     else if (item.type === 'segment') segments.push(item);
+    else if (item.type === 'delimiters') component = item.delimiters.component;
   }
   const envelopes = parseEnvelopes(segments);
   issues.push(...envelopes.issues);
@@ -52,7 +57,7 @@ export function tryParse(text: string): ParseResult<Enrollment834File> {
     );
     const tree = matchLoops(body, benefitEnrollmentSpec, set.opener);
     issues.push(...tree.issues);
-    transactionSets.push(enrollmentOf(tree.value));
+    transactionSets.push(enrollmentOf(tree.value, component));
   }
   // Issues in the order of the text, whichever step found them.
   issues.sort((a, b) => a.offset - b.offset);
@@ -109,29 +114,59 @@ const element = (segment: PositionedSegment | undefined, position: number) =>
   segment?.elements[position - 1] ?? '';
 
 /** `{ [key]: value }`, or `{}` when the file leaves the value out. */
-function optional<K extends string>(
+function optional<K extends string, V extends string | DateRange>(
   key: K,
-  value: string,
-): { readonly [P in K]?: string } {
-  return value === '' ? {} : ({ [key]: value } as { [P in K]: string });
+  value: V,
+): { readonly [P in K]?: V } {
+  return value === '' ? {} : ({ [key]: value } as { [P in K]: V });
 }
 
-/** A `D8` date (`CCYYMMDD`) as an ISO string; any other text as sent. */
-const isoDate = (text: string) =>
-  /^\d{8}$/.test(text)
-    ? `${text.slice(0, 4)}-${text.slice(4, 6)}-${text.slice(6)}`
+/**
+ * A date in `format`: `D8` as an ISO string. Text in another format, or
+ * that isn't a real date (an `invalid-date` issue), stays as sent.
+ */
+const dateOf = (format: string, text: string) =>
+  (format === 'D8' && toIsoDate(text)) || text;
+
+/**
+ * A date or period in `format`: an `RD8` period as a {@link DateRange},
+ * anything else as {@link dateOf} reads it.
+ */
+function periodOf(format: string, text: string): string | DateRange {
+  if (format !== 'RD8') return dateOf(format, text);
+  const [first = '', last = '', ...rest] = text.split('-');
+  const start = toIsoDate(first);
+  const end = toIsoDate(last);
+  return rest.length === 0 && start !== undefined && end !== undefined
+    ? { start, end }
     : text;
+}
 
-/** The DTP date with qualifier `qualifier` directly in `content`. */
-const dateIn = (content: readonly LoopContent[], qualifier: string) =>
-  isoDate(element(segmentIn(content, 'DTP', qualifier), 3));
+/** The DTP with qualifier `qualifier` directly in `content`. */
+const dtpIn = (content: readonly LoopContent[], qualifier: string) =>
+  segmentIn(content, 'DTP', qualifier);
 
-function enrollmentOf(content: readonly LoopContent[]): BenefitEnrollment {
+/** The date of that DTP, where the guide allows only `D8`. */
+const dateIn = (content: readonly LoopContent[], qualifier: string) => {
+  const dtp = dtpIn(content, qualifier);
+  return dateOf(element(dtp, 2), element(dtp, 3));
+};
+
+/** The date or period of that DTP, where the guide allows `D8` or `RD8`. */
+const periodIn = (content: readonly LoopContent[], qualifier: string) => {
+  const dtp = dtpIn(content, qualifier);
+  return periodOf(element(dtp, 2), element(dtp, 3));
+};
+
+function enrollmentOf(
+  content: readonly LoopContent[],
+  component: string,
+): BenefitEnrollment {
   return {
     header: headerOf(content),
     sponsor: partyOf(loopsIn(content, '1000A')[0]),
     payer: partyOf(loopsIn(content, '1000B')[0]),
-    members: loopsIn(content, '2000').map(memberOf),
+    members: loopsIn(content, '2000').map((loop) => memberOf(loop, component)),
   };
 }
 
@@ -140,7 +175,7 @@ function headerOf(content: readonly LoopContent[]): Header {
   return {
     purpose: element(bgn, 1),
     reference: element(bgn, 2),
-    date: isoDate(element(bgn, 3)),
+    date: dateOf('D8', element(bgn, 3)),
     time: element(bgn, 4),
     action: element(bgn, 8),
     ...optional('policyNumber', element(segmentIn(content, 'REF', '38'), 2)),
@@ -156,7 +191,7 @@ function partyOf(loop: Loop | undefined): Party {
   };
 }
 
-function memberOf({ content }: Loop): Member {
+function memberOf({ content }: Loop, component: string): Member {
   const ins = segmentIn(content, 'INS');
   const name = loopsIn(content, '2100A')[0]?.content ?? [];
   const nm1 = segmentIn(name, 'NM1');
@@ -174,10 +209,18 @@ function memberOf({ content }: Loop): Member {
     maintenanceType: element(ins, 3),
     maintenanceReason: element(ins, 4),
     benefitStatus: element(ins, 5),
+    ...optional('medicarePlan', element(ins, 6).split(component)[0] ?? ''),
     ...optional('employmentStatus', element(ins, 8)),
     ...(disabled === '' ? {} : { disabled: disabled === 'Y' }),
+    ...optional('deathDate', dateOf(element(ins, 11), element(ins, 12))),
     subscriberId: element(segmentIn(content, 'REF', '0F'), 2),
     ...optional('groupNumber', element(segmentIn(content, 'REF', '1L'), 2)),
+    ...optional(
+      'medicareClaimNumber',
+      element(segmentIn(content, 'REF', 'F6'), 2),
+    ),
+    ...optional('retirementDate', dateIn(content, '286')),
+    ...optional('medicareStart', dateIn(content, '338')),
     name: personNameOf(nm1),
     ...ssnOf(nm1),
     ...(address === undefined ? {} : { address }),
@@ -212,7 +255,10 @@ function demographicsOf(
 ): Demographics | undefined {
   const dmg = segmentIn(content, 'DMG');
   if (dmg === undefined) return undefined;
-  return { birthDate: isoDate(element(dmg, 2)), gender: element(dmg, 3) };
+  return {
+    birthDate: dateOf(element(dmg, 1), element(dmg, 2)),
+    gender: element(dmg, 3),
+  };
 }
 
 /** Loop 2100B: NM1*70 and its DMG. */
@@ -254,7 +300,7 @@ function reportingCategoryOf({ content }: Loop): ReportingCategory {
     name: element(segmentIn(category, 'N1'), 2),
     ...optional('referenceQualifier', element(ref, 1)),
     ...optional('reference', element(ref, 2)),
-    ...optional('date', dateIn(category, '007')),
+    ...optional('date', periodIn(category, '007')),
   };
 }
 
@@ -265,7 +311,12 @@ function coverageOf({ content }: Loop): Coverage {
     insuranceLine: element(hd, 3),
     ...optional('plan', element(hd, 4)),
     ...optional('coverageLevel', element(hd, 5)),
-    ...optional('start', dateIn(content, '348')),
-    ...optional('end', dateIn(content, '349')),
+    ...optional('start', periodIn(content, '348')),
+    ...optional('end', periodIn(content, '349')),
+    ...optional('signatureDate', periodIn(content, '300')),
+    ...optional(
+      'clientReportingCategory',
+      element(segmentIn(content, 'REF', '17'), 2),
+    ),
   };
 }

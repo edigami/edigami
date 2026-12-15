@@ -41,7 +41,24 @@ const spec: TransactionSetSpec = {
         },
         {
           loop: 'D',
-          content: [{ segment: 'COV' }, { segment: 'DTE', max: 2 }],
+          content: [
+            {
+              segment: 'COV',
+              elements: [
+                {
+                  position: 1,
+                  type: 'ID',
+                  codes: ['1', '2'],
+                  description: 'coverage code',
+                },
+              ],
+            },
+            {
+              segment: 'DTE',
+              max: 2,
+              elements: [{ position: 1, type: 'DT', description: 'date' }],
+            },
+          ],
         },
         { segment: 'BEG', max: 1 },
         { loop: 'E', content: [{ segment: 'ITM' }] },
@@ -212,6 +229,38 @@ describe('matchLoops', () => {
     ]);
   });
 
+  it("checks each segment's elements where it is placed, opener included", () => {
+    const [st] = segmentsOf('ST*T01*0001*TEST~', 3);
+    const { value, issues } = matchLoops(
+      segmentsOf('MEM~COV*9~DTE*20271332~DTE*20270101~'),
+      spec,
+      st,
+    );
+    expect(issues).toMatchObject([
+      {
+        kind: 'invalid-code',
+        segment: 'COV',
+        element: 'COV01',
+        loop: 'D',
+        allowed: ['1', '2'],
+        actual: '9',
+        transactionSetSegmentNumber: 3,
+      },
+      {
+        kind: 'invalid-date',
+        segment: 'DTE',
+        element: 'DTE01',
+        loop: 'D',
+        actual: '20271332',
+        transactionSetSegmentNumber: 4,
+      },
+    ]);
+    // A bad value is still placed, and kept as sent.
+    expect(shapeOf(value)).toEqual([
+      { B: ['MEM', { D: ['COV*9', 'DTE*20271332', 'DTE*20270101'] }] },
+    ]);
+  });
+
   it('numbers issues inside the transaction set when given its ST', () => {
     const [st] = segmentsOf('ST*T01*0001*TEST~', 3);
     const { issues } = matchLoops(segmentsOf('HDR~ZZZ~'), spec, st);
@@ -226,13 +275,13 @@ describe('LoopMatcher', () => {
     const matcher = new LoopMatcher(spec);
     const results = segmentsOf('MEM~ZZZ~COV~YYY~').map((segment) => [
       segment.id,
-      matcher.push(segment)?.actual,
+      matcher.push(segment).map((issue) => issue.actual),
     ]);
     expect(results).toEqual([
-      ['MEM', undefined],
-      ['ZZZ', 'ZZZ'],
-      ['COV', undefined],
-      ['YYY', 'YYY'],
+      ['MEM', []],
+      ['ZZZ', ['ZZZ']],
+      ['COV', []],
+      ['YYY', ['YYY']],
     ]);
     expect(shapeOf(matcher.content)).toEqual([
       { B: ['MEM', 'ZZZ', { D: ['COV', 'YYY'] }] },

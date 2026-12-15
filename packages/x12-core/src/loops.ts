@@ -1,3 +1,4 @@
+import { checkElements } from './elements.ts';
 import type { ParseResult, X12Issue } from './issues.ts';
 import type { PositionedSegment } from './reader.ts';
 import type { LoopSpec, SegmentUse, TransactionSetSpec } from './spec.ts';
@@ -50,6 +51,10 @@ const matches = (use: SegmentUse, segment: PositionedSegment): boolean =>
  * fits nowhere is an `unknown-segment` issue: it is kept where it sits, and
  * the matcher stays in its loop, so the next segment is judged as if it
  * weren't there.
+ *
+ * A segment placed is then checked against the elements its use lists, with
+ * {@link checkElements}: its code lists and dates. A bad value is kept as
+ * sent.
  */
 export class LoopMatcher {
   readonly #stack: Frame[];
@@ -71,8 +76,11 @@ export class LoopMatcher {
     return (this.#stack[0] as Frame).content;
   }
 
-  /** Places one segment; returns its issue when the spec doesn't allow it there. */
-  push(segment: PositionedSegment): X12Issue | undefined {
+  /**
+   * Places one segment; returns its issues: `unknown-segment` when the spec
+   * doesn't allow it there, otherwise those its elements have.
+   */
+  push(segment: PositionedSegment): readonly X12Issue[] {
     const allowed = new Set<string>();
     for (let depth = this.#stack.length - 1; depth >= 0; depth--) {
       const frame = this.#stack[depth] as Frame;
@@ -86,9 +94,11 @@ export class LoopMatcher {
         this.#stack.length = depth + 1;
         frame.position = index;
         frame.counts[index] = count + 1;
+        let loop = frame.loop;
         if ('segment' in entry) {
           frame.content.push(segment);
         } else {
+          loop = entry.loop;
           const content: LoopContent[] = [segment];
           frame.content.push({ loop: entry.loop, spec: entry, content });
           this.#stack.push({
@@ -99,12 +109,15 @@ export class LoopMatcher {
             counts: [1],
           });
         }
-        return undefined;
+        return checkElements(segment, use, {
+          ...(loop === undefined ? {} : { loop }),
+          ...this.#numberInSet(segment),
+        });
       }
     }
     const frame = this.#stack[this.#stack.length - 1] as Frame;
     frame.content.push(segment);
-    return {
+    const issue: X12Issue = {
       kind: 'unknown-segment',
       severity: 'error',
       segment: segment.id,
@@ -114,13 +127,18 @@ export class LoopMatcher {
       message: `${segment.id} isn't allowed ${frame.loop === undefined ? 'at the top of the transaction set' : `in loop ${frame.loop}`} here; allowed: ${[...allowed].join(', ')}`,
       offset: segment.offset,
       segmentNumber: segment.segmentNumber,
-      ...(this.#first === undefined
-        ? {}
-        : {
-            transactionSetSegmentNumber:
-              segment.segmentNumber - this.#first + 1,
-          }),
+      ...this.#numberInSet(segment),
     };
+    return [issue];
+  }
+
+  /** The segment's number inside the transaction set, when its ST is known. */
+  #numberInSet(segment: PositionedSegment) {
+    return this.#first === undefined
+      ? {}
+      : {
+          transactionSetSegmentNumber: segment.segmentNumber - this.#first + 1,
+        };
   }
 }
 
@@ -136,8 +154,7 @@ export function matchLoops(
   const matcher = new LoopMatcher(spec, opener);
   const issues: X12Issue[] = [];
   for (const segment of segments) {
-    const issue = matcher.push(segment);
-    if (issue !== undefined) issues.push(issue);
+    issues.push(...matcher.push(segment));
   }
   return { value: matcher.content, issues };
 }

@@ -1,0 +1,70 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-0018",
+          "date": "2026-12-14",
+          "time": "1100",
+          "action": "2",
+          "policyNumber": "EDIGAMI-UHC-CHG"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-HCA"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-UHC"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "001",
+            "maintenanceReason": "04",
+            "benefitStatus": "A",
+            "medicarePlan": "C",
+            "employmentStatus": "AC",
+            "subscriberId": "900150015",
+            "groupNumber": "RZZZZZZ M",
+            "medicareClaimNumber": "900150015A",
+            "retirementDate": "2026-12-31",
+            "medicareStart": "2026-11-01",
+            "name": {
+              "last": "TESTPINE-CEDAR",
+              "first": "TESTGOLF",
+              "suffix": "II"
+            },
+            "ssn": "900150015",
+            "address": {
+              "lines": [
+                "1473 TESTPOPLAR PL"
+              ],
+              "city": "WENATCHEE",
+              "state": "WA",
+              "zip": "98801"
+            },
+            "demographics": {
+              "birthDate": "1961-11-02",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "001",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UHC-MAPD-BALANCE",
+                "coverageLevel": "EMP",
+                "start": "2026-01-01"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": []
+}

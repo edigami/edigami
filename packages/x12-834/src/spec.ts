@@ -10,11 +10,54 @@
 // The spec grows with the plan's steps: for now it holds the header, 1000A,
 // 1000B, and in loop 2000 the loops 2100A, 2100B, 2100C, 2200, 2300, 2700
 // and 2750.
+//
+// Elements are listed only where something checks them (decision 6): the
+// code lists of BGN08, INS03, DMG03 and HD03, and the dates.
 import type {
+  ElementSpec,
   LoopSpec,
   SegmentUse,
   TransactionSetSpec,
 } from '@edigami/x12-core';
+import {
+  actionCodes,
+  genderCodes,
+  insuranceLineCodes,
+  maintenanceTypeCodes,
+} from './codes.ts';
+
+/** An `ID` element checked against one of the tables in `codes.ts`. */
+const coded = (
+  position: number,
+  table: Readonly<Record<string, string>>,
+  description: string,
+): ElementSpec => ({
+  position,
+  type: 'ID',
+  codes: Object.keys(table),
+  description,
+});
+
+/** A date sent as text, with the element at `format` naming its format. */
+const dated = (
+  position: number,
+  format: number,
+  description: string,
+): ElementSpec => ({
+  position,
+  type: 'AN',
+  formatQualifier: format,
+  description,
+});
+
+/** DTP03, the date or period, in the format DTP02 names (`D8`, `RD8`). */
+const dtpElements: readonly ElementSpec[] = [dated(3, 2, 'date')];
+
+/** DMG02, the birth date, with DMG01 `D8`, and DMG03, the gender code. */
+const dmgElements: readonly ElementSpec[] = [
+  dated(2, 1, 'birth date'),
+  coded(3, genderCodes, 'gender code'),
+];
 
 /** Loop 1000A: the sponsor, the employer or agency offering the coverage. */
 const sponsor1000A: LoopSpec = {
@@ -60,7 +103,12 @@ const memberName2100A: LoopSpec = {
     },
     { segment: 'N3', max: 1, source: 'HCA-4.12 #132–142' },
     { segment: 'N4', max: 1, source: 'HCA-4.12 #132–142' },
-    { segment: 'DMG', max: 1, source: 'pyx12 2100A DMG' },
+    {
+      segment: 'DMG',
+      max: 1,
+      elements: dmgElements,
+      source: 'pyx12 2100A DMG',
+    },
   ],
 };
 
@@ -79,7 +127,12 @@ const incorrectMember2100B: LoopSpec = {
       qualifier: { position: 1, values: ['70'] },
       source: 'HCA-4.12 #150–165',
     },
-    { segment: 'DMG', max: 1, source: 'HCA-4.12 #150–165' },
+    {
+      segment: 'DMG',
+      max: 1,
+      elements: dmgElements,
+      source: 'HCA-4.12 #150–165',
+    },
   ],
 };
 
@@ -111,18 +164,36 @@ const disability2200: LoopSpec = {
   source: 'HCA-4.12 #180–187; pyx12 2200',
   content: [
     { segment: 'DSB', source: 'HCA-4.12 #181–182' },
-    { segment: 'DTP', max: 2, source: 'HCA-4.12 #185; pyx12 2200 DTP' },
+    {
+      segment: 'DTP',
+      max: 2,
+      elements: dtpElements,
+      source: 'HCA-4.12 #185; pyx12 2200 DTP',
+    },
   ],
 };
 
-/** Loop 2300: one coverage, its HD and its dates. */
+/**
+ * Loop 2300: one coverage, its HD, its dates and its references, such as
+ * REF*17, which HCA sends on a subscriber's dental coverage.
+ */
 const healthCoverage2300: LoopSpec = {
   loop: '2300',
   max: 99,
-  source: 'HCA-4.12 #190–202; pyx12 2300',
+  source: 'HCA-4.12 #190–210; pyx12 2300',
   content: [
-    { segment: 'HD', source: 'HCA-4.12 #190–194' },
-    { segment: 'DTP', max: 6, source: 'HCA-4.12 #197–202; pyx12 2300 DTP' },
+    {
+      segment: 'HD',
+      elements: [coded(3, insuranceLineCodes, 'insurance line code')],
+      source: 'HCA-4.12 #190–194',
+    },
+    {
+      segment: 'DTP',
+      max: 6,
+      elements: dtpElements,
+      source: 'HCA-4.12 #197–202; pyx12 2300 DTP',
+    },
+    { segment: 'REF', max: 14, source: 'HCA-4.12 #207–210; pyx12 2300 REF' },
   ],
 };
 
@@ -145,6 +216,7 @@ const reportingCategory2750: LoopSpec = {
       segment: 'DTP',
       max: 1,
       qualifier: { position: 1, values: ['007'] },
+      elements: dtpElements,
       source: 'HCA-4.12 #212–239',
     },
   ],
@@ -165,7 +237,14 @@ const member2000: LoopSpec = {
   loop: '2000',
   source: 'HCA-4.12 #68–78; pyx12 2000',
   content: [
-    { segment: 'INS', source: 'HCA-4.12 #68–78' },
+    {
+      segment: 'INS',
+      elements: [
+        coded(3, maintenanceTypeCodes, 'maintenance type code'),
+        dated(12, 11, 'death date'),
+      ],
+      source: 'HCA-4.12 #68–78',
+    },
     {
       segment: 'REF',
       max: 1,
@@ -177,6 +256,15 @@ const member2000: LoopSpec = {
       max: 1,
       qualifier: { position: 1, values: ['1L'] },
       source: 'HCA-4.12 #85–91',
+    },
+    // Other member identifiers, such as REF*F6, the Medicare claim number.
+    { segment: 'REF', max: 13, source: 'HCA-4.12 #94–95; pyx12 2000 REF' },
+    // Member dates, such as DTP*286 (retirement) and DTP*338 (Medicare).
+    {
+      segment: 'DTP',
+      max: 24,
+      elements: dtpElements,
+      source: 'HCA-4.12 #110; pyx12 2000 DTP',
     },
     memberName2100A,
     incorrectMember2100B,
@@ -203,7 +291,15 @@ const member2000: LoopSpec = {
 };
 
 const header: readonly (SegmentUse | LoopSpec)[] = [
-  { segment: 'BGN', max: 1, source: 'HCA-4.12 #41; pyx12 HEADER BGN' },
+  {
+    segment: 'BGN',
+    max: 1,
+    elements: [
+      { position: 3, type: 'DT', description: 'transaction set creation date' },
+      coded(8, actionCodes, 'action code'),
+    ],
+    source: 'HCA-4.12 #41; pyx12 HEADER BGN',
+  },
   {
     segment: 'REF',
     max: 1,

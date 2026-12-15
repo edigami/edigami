@@ -3,12 +3,21 @@
 // (docs/x12-834-faker/concepts/glossary.md), so the faker's truth and this
 // model read alike; the parser imports nothing from the faker.
 //
-// - Codes stay as sent (`'021'`, not `'addition'`).
-// - A `D8` date is an ISO string, `'2027-01-01'`. A date in any other form
-//   is kept as sent.
+// - Codes stay as sent (`'021'`, not `'addition'`); `codes.ts` exports the
+//   names of the codes the parser checks.
+// - A `D8` date is an ISO string, `'2027-01-01'`, and an `RD8` period a
+//   `DateRange`, where the guide allows one. A date that isn't a real
+//   calendar date (an `invalid-date` issue), or in any other format, is kept
+//   as sent.
 // - A value the guide marks situational is left out when the file doesn't
 //   send it. One the guide requires is always there, `''` if the file
 //   leaves it empty.
+
+/** An `RD8` period, `CCYYMMDD-CCYYMMDD`: its first and last day, as ISO strings. */
+export interface DateRange {
+  readonly start: string;
+  readonly end: string;
+}
 
 /** What `tryParse` reads from a file. */
 export interface Enrollment834File {
@@ -65,14 +74,24 @@ export interface Member {
   readonly maintenanceReason: string;
   /** INS05, for example `A` active. */
   readonly benefitStatus: string;
+  /** INS06-1: the Medicare plan, for example `C` Parts A and B. */
+  readonly medicarePlan?: string;
   /** INS08, for example `FT` full-time. */
   readonly employmentStatus?: string;
   /** INS10: `true` for `Y`, the member is disabled; `false` otherwise. */
   readonly disabled?: boolean;
+  /** INS12, with INS11 `D8`: the date the member died. */
+  readonly deathDate?: string;
   /** REF*0F: the subscriber's identifier, repeated on every member. */
   readonly subscriberId: string;
   /** REF*1L: the group or policy number. */
   readonly groupNumber?: string;
+  /** REF*F6: the member's Medicare health insurance claim number. */
+  readonly medicareClaimNumber?: string;
+  /** DTP*286: the date the subscriber retires. */
+  readonly retirementDate?: string;
+  /** DTP*338: the date Medicare Part A or Part B starts. */
+  readonly medicareStart?: string;
   /** Loop 2100A, NM103–NM107: the current name. */
   readonly name: PersonName;
   /** NM109, when NM108 is `34`. */
@@ -108,8 +127,8 @@ export interface ReportingCategory {
   readonly referenceQualifier?: string;
   /** REF02: the category's value, such as `Y`. */
   readonly reference?: string;
-  /** DTP*007: the category's date. */
-  readonly date?: string;
+  /** DTP*007: the category's date, or its period. */
+  readonly date?: string | DateRange;
 }
 
 /** Loop 2200: one DSB segment and its dates. */
@@ -171,8 +190,18 @@ export interface Coverage {
   readonly plan?: string;
   /** HD05, for example `EMP` employee only. */
   readonly coverageLevel?: string;
-  /** DTP*348: the first day of coverage. */
-  readonly start?: string;
-  /** DTP*349: the last day of coverage. */
-  readonly end?: string;
+  /** DTP*348: the first day of coverage, or a period. */
+  readonly start?: string | DateRange;
+  /** DTP*349: the last day of coverage, or a period. */
+  readonly end?: string | DateRange;
+  /**
+   * DTP*300: the signature date. On HD01 `001`, `021` or `030`, the date the
+   * signature takes effect; on `024`, the date it ends.
+   */
+  readonly signatureDate?: string | DateRange;
+  /**
+   * REF*17, as sent. HCA sends five blanks then `Y` or `N`: whether the
+   * subscriber's family is in an HSA/CDHP health plan.
+   */
+  readonly clientReportingCategory?: string;
 }

@@ -304,6 +304,146 @@ describe('tryParse', () => {
     ]);
   });
 
+  it('reads Medicare, retirement and the coverage signature date and REF*17', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        'INS*Y*18*001*04*A*C:1**FT',
+        'REF*0F*900010001',
+        'REF*F6*900010001A',
+        'DTP*286*D8*20261231',
+        'DTP*338*D8*20261101',
+        ...subscriber.slice(2),
+        'DTP*300*D8*20261120',
+        'REF*17*     Y',
+      ]),
+    );
+    expect(issues).toEqual([]);
+    const member = value.transactionSets[0]?.members[0];
+    expect(member).toMatchObject({
+      medicarePlan: 'C',
+      medicareClaimNumber: '900010001A',
+      retirementDate: '2026-12-31',
+      medicareStart: '2026-11-01',
+    });
+    expect(member?.coverages[0]).toMatchObject({
+      start: '2027-01-01',
+      signatureDate: '2026-11-20',
+      clientReportingCategory: '     Y',
+    });
+  });
+
+  it('reads INS12, the death date, and leaves the new values out when not sent', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber,
+        'INS*N*01*024*03*A******D8*20261203',
+        'REF*0F*900010001',
+        'NM1*IL*1*LAST*SPOUSE',
+        'DMG*D8*19810220*M',
+      ]),
+    );
+    expect(issues).toEqual([]);
+    const [first, second] = value.transactionSets[0]?.members ?? [];
+    expect(second?.deathDate).toBe('2026-12-03');
+    for (const key of [
+      'medicarePlan',
+      'deathDate',
+      'medicareClaimNumber',
+      'retirementDate',
+      'medicareStart',
+    ]) {
+      expect(first).not.toHaveProperty(key);
+    }
+    expect(first?.coverages[0]).not.toHaveProperty('signatureDate');
+    expect(first?.coverages[0]).not.toHaveProperty('clientReportingCategory');
+  });
+
+  it('reads an RD8 period as its start and end', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber.slice(0, 5),
+        'DTP*348*RD8*20270101-20271231',
+        'LS*2700',
+        'LX*1',
+        'N1*75*CATEGORY',
+        'DTP*007*RD8*20270101-20270630',
+        'LE*2700',
+      ]),
+    );
+    expect(issues).toEqual([]);
+    const member = value.transactionSets[0]?.members[0];
+    expect(member?.coverages[0]?.start).toEqual({
+      start: '2027-01-01',
+      end: '2027-12-31',
+    });
+    expect(member?.reportingCategories?.[0]?.date).toEqual({
+      start: '2027-01-01',
+      end: '2027-06-30',
+    });
+  });
+
+  it('reports a date that is not a real calendar date, and keeps it as sent', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber.slice(0, 3),
+        'DMG*D8*19800230*F',
+        'HD*021**HLT*PLAN-A*EMP',
+        'DTP*348*RD8*20270101-20271332',
+      ]),
+    );
+    expect(issues).toEqual([
+      expect.objectContaining({
+        kind: 'invalid-date',
+        segment: 'DMG',
+        element: 'DMG02',
+        loop: '2100A',
+        actual: '19800230',
+      }),
+      expect.objectContaining({
+        kind: 'invalid-date',
+        segment: 'DTP',
+        element: 'DTP03',
+        loop: '2300',
+        actual: '20270101-20271332',
+      }),
+    ]);
+    const member = value.transactionSets[0]?.members[0];
+    expect(member?.demographics?.birthDate).toBe('19800230');
+    expect(member?.coverages[0]?.start).toBe('20270101-20271332');
+  });
+
+  it.each([
+    [
+      'BGN08',
+      'BGN*00*REF-1*20261210*0930****2',
+      'BGN*00*REF-1*20261210*0930****9',
+      '9',
+    ],
+    ['INS03', 'INS*Y*18*021*28*A***FT', 'INS*Y*18*999*28*A***FT', '999'],
+    ['DMG03', 'DMG*D8*19800115*F', 'DMG*D8*19800115*X', 'X'],
+    ['HD03', 'HD*021**HLT*PLAN-A*EMP', 'HD*021**XYZ*PLAN-A*EMP', 'XYZ'],
+  ])(
+    'reports a code not in the list of %s, and keeps it as sent',
+    (element, good, bad, actual) => {
+      const text = file834([...parties, ...subscriber]).replace(good, bad);
+      const { value, issues } = tryParse(text);
+      expect(issues).toEqual([
+        expect.objectContaining({
+          kind: 'invalid-code',
+          element,
+          actual,
+          allowed: expect.any(Array),
+          offset: text.indexOf(bad) + bad.indexOf(`*${actual}`) + 1,
+        }),
+      ]);
+      expect(JSON.stringify(value)).toContain(`"${actual}"`);
+    },
+  );
+
   it('gives one member per INS and one coverage per HD, in file order', () => {
     const { value } = tryParse(
       file834([
@@ -326,12 +466,13 @@ describe('tryParse', () => {
     expect(members[1]?.coverages).toEqual([]);
   });
 
-  it('keeps a date that is not D8 as sent', () => {
-    const { value } = tryParse(
-      file834([...parties, ...subscriber.slice(0, 3), 'DMG*D8*1980-01*F']),
+  it('keeps a date in a format other than D8 or RD8 as sent, unchecked', () => {
+    const { value, issues } = tryParse(
+      file834([...parties, ...subscriber.slice(0, 3), 'DMG*D6*800115*F']),
     );
+    expect(issues).toEqual([]);
     expect(value.transactionSets[0]?.members[0]?.demographics).toEqual({
-      birthDate: '1980-01',
+      birthDate: '800115',
       gender: 'F',
     });
   });

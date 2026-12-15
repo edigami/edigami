@@ -1,0 +1,81 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-0019",
+          "date": "2026-12-15",
+          "time": "1000",
+          "action": "2",
+          "policyNumber": "EDIGAMI-UMP-POLICY"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-HCA"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-UMP"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "001",
+            "maintenanceReason": "04",
+            "benefitStatus": "A",
+            "medicarePlan": "C",
+            "employmentStatus": "AC",
+            "subscriberId": "900180018",
+            "groupNumber": "RZZZZZZ F",
+            "medicareClaimNumber": "900180018A",
+            "retirementDate": "2026-12-31",
+            "medicareStart": "2026-10-01",
+            "name": {
+              "last": "TESTPINE-CEDAR",
+              "first": "TESTGOLF",
+              "suffix": "II"
+            },
+            "ssn": "900180018",
+            "address": {
+              "lines": [
+                "1473 TESTPOPLAR PL"
+              ],
+              "city": "WENATCHEE",
+              "state": "WA",
+              "zip": "98801"
+            },
+            "demographics": {
+              "birthDate": "1961-10-09",
+              "gender": "F"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "001",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "EMP",
+                "start": "2026-01-01"
+              }
+            ],
+            "reportingCategories": [
+              {
+                "name": "MCARE PRTD IND",
+                "referenceQualifier": "ZZ",
+                "reference": "Y"
+              },
+              {
+                "name": "MCARE PRTD DT",
+                "date": "2027-01-01"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": []
+}
