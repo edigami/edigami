@@ -39,6 +39,8 @@ export interface SegmentUse {
   readonly qualifier?: Qualifier;
   /** The elements something reads or checks; an element not listed is kept as text, unchecked. */
   readonly elements?: readonly ElementSpec[];
+  /** Where the entry comes from, such as a row of a companion guide. The matcher doesn't read it. */
+  readonly source?: string;
 }
 
 /**
@@ -56,6 +58,8 @@ export interface LoopSpec {
    */
   readonly max?: number;
   readonly content: readonly [SegmentUse, ...(SegmentUse | LoopSpec)[]];
+  /** Where the entry comes from, such as a row of a companion guide. The matcher doesn't read it. */
+  readonly source?: string;
 }
 
 /**

@@ -89,7 +89,7 @@ export function sourcesFixture(
     '',
     'Where every file in this folder came from. A file that isn’t listed here doesn’t belong here ([fixtures/README.md](../../../README.md)).',
     '',
-    'Every file below is synthetic, written for edigami; no part of it comes from an outside source. Each `.x12` file has a `.truth.json` next to it: the model the faker built, with the scenario id, seed and profiles.',
+    'Every file below is synthetic, written for edigami; no part of it comes from an outside source. Each `.x12` file has a `.truth.json` next to it: the model the faker built, with the scenario id, seed and profiles. A valid file may also have a `.expected.json`: what `@edigami/x12-834` reads from it, written by that package’s tests rather than the faker, and reviewed by hand before its first commit ([RFC 00003](../../../../docs/rfc/00003-x12-834-parser.md), decision 8).',
     '',
     'Most files are written by `@edigami/x12-834-faker`. The `cross-check-*` files were written by hand from the HCA companion guide, without the faker ([RFC 00002](../../../../docs/rfc/00002-x12-834-faker.md), decision 10C). For each, a test builds the same case with every field pinned and checks that the faker writes the same bytes. Fix a mismatch in the faker, or in the file and its scenario together; never regenerate the file.',
     '',

@@ -1,0 +1,129 @@
+// The typed 834 model (RFC 00003, decision 2): what most callers want from
+// a file. Field names follow the faker's glossary
+// (docs/x12-834-faker/concepts/glossary.md), so the faker's truth and this
+// model read alike; the parser imports nothing from the faker.
+//
+// - Codes stay as sent (`'021'`, not `'addition'`).
+// - A `D8` date is an ISO string, `'2027-01-01'`. A date in any other form
+//   is kept as sent.
+// - A value the guide marks situational is left out when the file doesn't
+//   send it. One the guide requires is always there, `''` if the file
+//   leaves it empty.
+
+/** What `tryParse` reads from a file. */
+export interface Enrollment834File {
+  /** Every 834 transaction set in the file, in file order. */
+  readonly transactionSets: readonly BenefitEnrollment[];
+}
+
+/** One 834 transaction set, from ST to SE. */
+export interface BenefitEnrollment {
+  readonly header: Header;
+  /** Loop 1000A, N1*P5. */
+  readonly sponsor: Party;
+  /** Loop 1000B, N1*IN. */
+  readonly payer: Party;
+  /** Loop 2000, in file order. */
+  readonly members: readonly Member[];
+}
+
+/** The BGN segment, and the REF*38 after it. */
+export interface Header {
+  /** BGN01, for example `00` original. */
+  readonly purpose: string;
+  /** BGN02: the sender's reference for this file. */
+  readonly reference: string;
+  /** BGN03. */
+  readonly date: string;
+  /** BGN04, `HHMM` or longer, as sent. */
+  readonly time: string;
+  /** BGN08: `2` changes only, `4` full file (audit). */
+  readonly action: string;
+  /** REF*38: the master policy number. */
+  readonly policyNumber?: string;
+}
+
+/** An N1 party: the sponsor (1000A) or the payer (1000B). */
+export interface Party {
+  /** N102. */
+  readonly name: string;
+  /** N103, for example `FI` (federal tax ID). */
+  readonly idQualifier: string;
+  /** N104. */
+  readonly id: string;
+}
+
+/** One member: loop 2000 and the loops in it. */
+export interface Member {
+  /** INS01: `true` for `Y`, the subscriber. */
+  readonly subscriber: boolean;
+  /** INS02, for example `18` self. */
+  readonly relationship: string;
+  /** INS03, for example `021` addition. */
+  readonly maintenanceType: string;
+  /** INS04, for example `28` initial enrollment. */
+  readonly maintenanceReason: string;
+  /** INS05, for example `A` active. */
+  readonly benefitStatus: string;
+  /** INS08, for example `FT` full-time. */
+  readonly employmentStatus?: string;
+  /** REF*0F: the subscriber's identifier, repeated on every member. */
+  readonly subscriberId: string;
+  /** REF*1L: the group or policy number. */
+  readonly groupNumber?: string;
+  /** Loop 2100A, NM103–NM107. */
+  readonly name: PersonName;
+  /** NM109, when NM108 is `34`. */
+  readonly ssn?: string;
+  /** Loop 2100A, N3 and N4. */
+  readonly address?: Address;
+  /** Loop 2100A, DMG. */
+  readonly demographics?: Demographics;
+  /** Loop 2300, one per HD, in file order. */
+  readonly coverages: readonly Coverage[];
+}
+
+export interface PersonName {
+  /** NM103. */
+  readonly last: string;
+  /** NM104. */
+  readonly first?: string;
+  /** NM105. */
+  readonly middle?: string;
+  /** NM107: a generational suffix, such as `JR`. */
+  readonly suffix?: string;
+}
+
+export interface Address {
+  /** N301 and, if sent, N302. */
+  readonly lines: readonly string[];
+  /** N401. */
+  readonly city: string;
+  /** N402. */
+  readonly state?: string;
+  /** N403. */
+  readonly zip?: string;
+}
+
+export interface Demographics {
+  /** DMG02, with DMG01 `D8`. */
+  readonly birthDate: string;
+  /** DMG03, for example `F`. */
+  readonly gender: string;
+}
+
+/** Loop 2300: one HD segment and its dates. */
+export interface Coverage {
+  /** HD01, for example `021` addition. */
+  readonly maintenanceType: string;
+  /** HD03, for example `HLT` health. */
+  readonly insuranceLine: string;
+  /** HD04: the plan code. */
+  readonly plan?: string;
+  /** HD05, for example `EMP` employee only. */
+  readonly coverageLevel?: string;
+  /** DTP*348: the first day of coverage. */
+  readonly start?: string;
+  /** DTP*349: the last day of coverage. */
+  readonly end?: string;
+}

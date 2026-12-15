@@ -1,0 +1,218 @@
+import { X12Error } from '@edigami/x12-core';
+import { describe, expect, it } from 'vitest';
+import { parse, tryParse } from './parse.ts';
+
+const isa =
+  'ISA*00*          *00*          *ZZ*SENDER         *ZZ*RECEIVER       *261210*0930*^*00501*000000001*0*T*:~';
+
+/** An 834 with `body` between BGN and SE, one segment per line. */
+const file834 = (body: readonly string[]) =>
+  [
+    isa,
+    'GS*BE*SENDER*RECEIVER*20261210*0930*1*X*005010X220A1~',
+    'ST*834*0001*005010X220A1~',
+    'BGN*00*REF-1*20261210*0930****2~',
+    ...body.map((segment) => `${segment}~`),
+    `SE*${body.length + 3}*0001~`,
+    'GE*1*1~',
+    'IEA*1*000000001~',
+    '',
+  ].join('\n');
+
+const parties = ['N1*P5*SPONSOR*FI*S-1', 'N1*IN*PAYER*FI*P-1'];
+
+const subscriber = [
+  'INS*Y*18*021*28*A***FT',
+  'REF*0F*900010001',
+  'NM1*IL*1*LAST*FIRST****34*900010001',
+  'DMG*D8*19800115*F',
+  'HD*021**HLT*PLAN-A*EMP',
+  'DTP*348*D8*20270101',
+];
+
+describe('tryParse', () => {
+  it('reads the header, the parties and a member into the model', () => {
+    const { value, issues } = tryParse(file834([...parties, ...subscriber]));
+    expect(issues).toEqual([]);
+    expect(value).toEqual({
+      transactionSets: [
+        {
+          header: {
+            purpose: '00',
+            reference: 'REF-1',
+            date: '2026-12-10',
+            time: '0930',
+            action: '2',
+          },
+          sponsor: { name: 'SPONSOR', idQualifier: 'FI', id: 'S-1' },
+          payer: { name: 'PAYER', idQualifier: 'FI', id: 'P-1' },
+          members: [
+            {
+              subscriber: true,
+              relationship: '18',
+              maintenanceType: '021',
+              maintenanceReason: '28',
+              benefitStatus: 'A',
+              employmentStatus: 'FT',
+              subscriberId: '900010001',
+              name: { last: 'LAST', first: 'FIRST' },
+              ssn: '900010001',
+              demographics: { birthDate: '1980-01-15', gender: 'F' },
+              coverages: [
+                {
+                  maintenanceType: '021',
+                  insuranceLine: 'HLT',
+                  plan: 'PLAN-A',
+                  coverageLevel: 'EMP',
+                  start: '2027-01-01',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('reads the situational values the guide allows when they are sent', () => {
+    const { value, issues } = tryParse(
+      file834([
+        'REF*38*POLICY-1',
+        ...parties,
+        'INS*N*19*021*28*A',
+        'REF*0F*900010001',
+        'REF*1L*GROUP-1',
+        'NM1*IL*1*LAST*FIRST*M**JR',
+        'N3*1 MAIN ST*APT 2',
+        'N4*OLYMPIA*WA*98501',
+        'DMG*D8*20100301*M',
+        'HD*024**DEN*PLAN-D*FAM',
+        'DTP*348*D8*20260101',
+        'DTP*349*D8*20261231',
+      ]),
+    );
+    expect(issues).toEqual([]);
+    const [set] = value.transactionSets;
+    expect(set?.header.policyNumber).toBe('POLICY-1');
+    expect(set?.members).toEqual([
+      {
+        subscriber: false,
+        relationship: '19',
+        maintenanceType: '021',
+        maintenanceReason: '28',
+        benefitStatus: 'A',
+        subscriberId: '900010001',
+        groupNumber: 'GROUP-1',
+        name: { last: 'LAST', first: 'FIRST', middle: 'M', suffix: 'JR' },
+        address: {
+          lines: ['1 MAIN ST', 'APT 2'],
+          city: 'OLYMPIA',
+          state: 'WA',
+          zip: '98501',
+        },
+        demographics: { birthDate: '2010-03-01', gender: 'M' },
+        coverages: [
+          {
+            maintenanceType: '024',
+            insuranceLine: 'DEN',
+            plan: 'PLAN-D',
+            coverageLevel: 'FAM',
+            start: '2026-01-01',
+            end: '2026-12-31',
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('gives one member per INS and one coverage per HD, in file order', () => {
+    const { value } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber,
+        'HD*021**DEN*PLAN-D*EMP',
+        'DTP*348*D8*20270101',
+        'INS*N*01*021*28*A',
+        'REF*0F*900010001',
+        'NM1*IL*1*LAST*SPOUSE',
+        'DMG*D8*19810220*M',
+      ]),
+    );
+    const members = value.transactionSets[0]?.members ?? [];
+    expect(members.map((m) => m.name.first)).toEqual(['FIRST', 'SPOUSE']);
+    expect(members[0]?.coverages.map((c) => c.insuranceLine)).toEqual([
+      'HLT',
+      'DEN',
+    ]);
+    expect(members[1]?.coverages).toEqual([]);
+  });
+
+  it('keeps a date that is not D8 as sent', () => {
+    const { value } = tryParse(
+      file834([...parties, ...subscriber.slice(0, 3), 'DMG*D8*1980-01*F']),
+    );
+    expect(value.transactionSets[0]?.members[0]?.demographics).toEqual({
+      birthDate: '1980-01',
+      gender: 'F',
+    });
+  });
+
+  it('reports a segment the spec does not allow, and reads the rest', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber.slice(0, 2),
+        'ZZZ*1',
+        ...subscriber.slice(2),
+      ]),
+    );
+    expect(issues).toEqual([
+      expect.objectContaining({
+        kind: 'unknown-segment',
+        segment: 'ZZZ',
+        loop: '2000',
+        actual: 'ZZZ',
+        segmentNumber: 9,
+        transactionSetSegmentNumber: 7,
+      }),
+    ]);
+    expect(value.transactionSets[0]?.members[0]?.coverages).toHaveLength(1);
+  });
+
+  it('reports the envelope and reader issues too', () => {
+    const text = file834([...parties, ...subscriber]);
+    const { issues } = tryParse(text.slice(0, text.indexOf('GE*')));
+    expect(issues.map((i) => i.kind)).toEqual(['truncated']);
+  });
+
+  it('reads every transaction set in the file', () => {
+    const text = file834([...parties, ...subscriber]);
+    const set = text.slice(text.indexOf('ST*'), text.indexOf('GE*'));
+    const twice = text.replace(set, `${set}${set.replace(/0001/g, '0002')}`);
+    const { value } = tryParse(twice.replace('GE*1*1', 'GE*2*1'));
+    expect(value.transactionSets).toHaveLength(2);
+  });
+
+  it('throws only on a programmer error', () => {
+    expect(() => tryParse(42 as unknown as string)).toThrow(TypeError);
+  });
+});
+
+describe('parse', () => {
+  it('returns the value when there is no issue', () => {
+    const text = file834([...parties, ...subscriber]);
+    expect(parse(text)).toEqual({ value: tryParse(text).value });
+  });
+
+  it('throws an X12Error holding every issue', () => {
+    const text = file834([...parties, 'ZZZ*1', 'YYY*2', ...subscriber]);
+    const { issues } = tryParse(text);
+    expect(issues).toHaveLength(2);
+    expect(() => parse(text)).toThrow(X12Error);
+    try {
+      parse(text);
+    } catch (error) {
+      expect((error as X12Error).issues).toEqual(issues);
+    }
+  });
+});
