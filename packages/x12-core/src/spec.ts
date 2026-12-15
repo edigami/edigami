@@ -66,6 +66,13 @@ export interface LoopSpec {
    * the loop's next repeat.
    */
   readonly max?: number;
+  /**
+   * Set for a loop the spec recognizes but doesn't read (RFC 00003, decision
+   * 6): its content need hold only its opener. When it opens, the matcher
+   * reports an `unsupported-loop` issue, and keeps every segment after it in
+   * the loop, unchecked, until one opens a loop at the same level or higher.
+   */
+  readonly unsupported?: true;
   readonly content: readonly [SegmentUse, ...(SegmentUse | LoopSpec)[]];
   /** Where the entry comes from, such as a row of a companion guide. The matcher doesn't read it. */
   readonly source?: string;

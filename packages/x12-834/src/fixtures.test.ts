@@ -55,6 +55,95 @@ it('lists every valid fixture on disk', async () => {
   expect(fixtureIds).toEqual(onDisk.sort());
 });
 
+/**
+ * A fixture's text with the segments `added` put in, before the first
+ * segment whose ID is in `before` that follows the first segment starting
+ * `after`, and SE01 raised to count them. The faker writes one segment a
+ * line, so a line is a segment.
+ */
+const withAdded = (
+  x12: string,
+  after: string,
+  before: readonly string[],
+  added: readonly string[],
+) => {
+  const lines = x12.split('\n');
+  const start = lines.findIndex((line) => line.startsWith(after));
+  const at = lines.findIndex(
+    (line, index) =>
+      index > start && before.some((id) => line.startsWith(`${id}*`)),
+  );
+  if (start === -1 || at === -1) throw new Error(`no place after ${after}`);
+  lines.splice(at, 0, ...added.map((segment) => `${segment}~`));
+  return lines
+    .map((line) =>
+      line.replace(/^SE\*(\d+)/, (_, count: string) => {
+        return `SE*${Number(count) + added.length}`;
+      }),
+    )
+    .join('\n');
+};
+
+// Decision 6: no fixture has a loop v1 recognizes but doesn't read, so these
+// add some, in memory, to the first member of a valid fixture. Each is one
+// unsupported-loop issue, and the model is the same as without it.
+describe('a valid fixture with loops it does not read, added in memory', () => {
+  const id = 'add-subscriber-with-dependents';
+
+  it.each([
+    {
+      loops: ['1000C'],
+      after: 'N1*IN*',
+      before: ['INS'],
+      added: [
+        'N1*BO*EDIGAMI TEST BROKER*FI*EDIGAMI-BROKER',
+        'ACT*EDIGAMI-ACCOUNT-1',
+      ],
+    },
+    {
+      loops: ['2100D', '2100E', '2100F', '2100G', '2100H'],
+      after: 'INS*',
+      before: ['DSB', 'HD'],
+      added: [
+        'NM1*36*2*EDIGAMI TEST EMPLOYER',
+        'PER*EP**TE*3605550100',
+        'N3*200 TEST ST',
+        'N4*OLYMPIA*WA*98501',
+        'NM1*M8*2*EDIGAMI TEST SCHOOL',
+        'NM1*S3*1*TESTNAME*TESTBETA',
+        'NM1*QD*1*TESTNAME*TESTGAMMA',
+        'NM1*45*1*TESTNAME*TESTDELTA',
+      ],
+    },
+    {
+      loops: ['2310', '2320'],
+      after: 'HD*',
+      before: ['HD', 'LS', 'INS', 'SE'],
+      added: [
+        'LX*1',
+        'NM1*P3*1*TESTNAME*TESTEPSILON',
+        'COB*P*EDIGAMI-OTHER-POLICY*1',
+        'REF*6P*EDIGAMI-OTHER-GROUP',
+        // Loop 2330, inside 2320: skipped with it, so no issue of its own.
+        'NM1*IN*2*EDIGAMI OTHER PAYER',
+        'N3*300 TEST ST',
+      ],
+    },
+  ])(
+    'skips loops $loops with one issue each',
+    async ({ loops, after, before, added }) => {
+      const x12 = await readFile(`${validFolder}${id}.x12`, 'utf8');
+      const { value, issues } = tryParse(withAdded(x12, after, before, added));
+      expect(issues).toEqual(
+        loops.map((loop) =>
+          expect.objectContaining({ kind: 'unsupported-loop', loop }),
+        ),
+      );
+      expect(value).toEqual(tryParse(x12).value);
+    },
+  );
+});
+
 /** The facts of one file that the truth and the parsed model must share. */
 interface KeyFacts {
   reference: string;

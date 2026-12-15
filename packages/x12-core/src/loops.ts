@@ -19,6 +19,8 @@ type Entry = SegmentUse | LoopSpec;
 
 /** A loop open now, or the transaction set's top level. */
 interface Frame {
+  /** Set for a loop the spec recognizes but doesn't read. */
+  readonly skipped?: true;
   readonly entries: readonly Entry[];
   /** Absent at the top level. */
   readonly loop?: string;
@@ -55,6 +57,11 @@ const matches = (use: SegmentUse, segment: PositionedSegment): boolean =>
  * A segment placed is then checked against the elements its use lists, with
  * {@link checkElements}: its code lists and dates. A bad value is kept as
  * sent.
+ *
+ * A loop the spec marks `unsupported` is recognized but not read (decision
+ * 6): its opener is one `unsupported-loop` issue, and every segment after it
+ * is kept in the loop, unchecked and with no issue, until one opens a loop
+ * at the same level or higher.
  */
 export class LoopMatcher {
   readonly #stack: Frame[];
@@ -78,14 +85,21 @@ export class LoopMatcher {
 
   /**
    * Places one segment; returns its issues: `unknown-segment` when the spec
-   * doesn't allow it there, otherwise those its elements have.
+   * doesn't allow it there, `unsupported-loop` when it opens a loop the spec
+   * doesn't read, none when it sits in such a loop, otherwise those its
+   * elements have.
    */
   push(segment: PositionedSegment): readonly X12Issue[] {
     const allowed = new Set<string>();
-    for (let depth = this.#stack.length - 1; depth >= 0; depth--) {
+    // In a skipped loop, only the opener of a loop around it, or beside it,
+    // ends the skipping.
+    const skipped = this.#stack.findIndex((frame) => frame.skipped);
+    const innermost = skipped === -1 ? this.#stack.length - 1 : skipped - 1;
+    for (let depth = innermost; depth >= 0; depth--) {
       const frame = this.#stack[depth] as Frame;
       for (let index = frame.position; index < frame.entries.length; index++) {
         const entry = frame.entries[index] as Entry;
+        if (skipped !== -1 && 'segment' in entry) continue;
         const count = frame.counts[index] ?? 0;
         if (count >= (entry.max ?? Number.POSITIVE_INFINITY)) continue;
         const use = opener(entry);
@@ -102,12 +116,14 @@ export class LoopMatcher {
           const content: LoopContent[] = [segment];
           frame.content.push({ loop: entry.loop, spec: entry, content });
           this.#stack.push({
+            ...(entry.unsupported ? { skipped: true } : {}),
             entries: entry.content,
             loop: entry.loop,
             content,
             position: 1,
             counts: [1],
           });
+          if (entry.unsupported) return [this.#unsupported(segment, entry)];
         }
         return checkElements(segment, use, {
           ...(loop === undefined ? {} : { loop }),
@@ -117,6 +133,7 @@ export class LoopMatcher {
     }
     const frame = this.#stack[this.#stack.length - 1] as Frame;
     frame.content.push(segment);
+    if (skipped !== -1) return [];
     const issue: X12Issue = {
       kind: 'unknown-segment',
       severity: 'error',
@@ -130,6 +147,21 @@ export class LoopMatcher {
       ...this.#numberInSet(segment),
     };
     return [issue];
+  }
+
+  /** The issue for the opener of a loop the spec doesn't read. */
+  #unsupported(segment: PositionedSegment, spec: LoopSpec): X12Issue {
+    return {
+      kind: 'unsupported-loop',
+      severity: 'error',
+      segment: segment.id,
+      loop: spec.loop,
+      actual: spec.loop,
+      message: `Loop ${spec.loop}, opened by ${segment.id}, isn't read; its segments are skipped`,
+      offset: segment.offset,
+      segmentNumber: segment.segmentNumber,
+      ...this.#numberInSet(segment),
+    };
   }
 
   /** The segment's number inside the transaction set, when its ST is known. */

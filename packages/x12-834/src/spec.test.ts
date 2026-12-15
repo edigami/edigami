@@ -40,21 +40,56 @@ describe('the 005010X220A1 spec', () => {
     }
   });
 
-  it('has the loops the fixtures read, each in its place', () => {
+  it('has the loops it reads or recognizes, each in its place', () => {
     const loops = entries(benefitEnrollmentSpec.content)
       .map(({ name }) => name)
       .filter((name) => name.startsWith('loop '));
     expect(loops).toEqual([
       'loop 1000A',
       'loop 1000B',
+      'loop 1000C',
       'loop 2000',
       'loop 2100A',
       'loop 2100B',
       'loop 2100C',
+      'loop 2100D',
+      'loop 2100E',
+      'loop 2100F',
+      'loop 2100G',
+      'loop 2100H',
       'loop 2200',
       'loop 2300',
+      'loop 2310',
+      'loop 2320',
+      'loop 2330',
       'loop 2700',
       'loop 2750',
     ]);
+  });
+
+  // Decision 6: the loops v1 recognizes but doesn't read hold only their
+  // opener, and 2320 its child 2330, unread as well.
+  it('holds only the opener of each loop it recognizes but does not read', () => {
+    const unsupported = entries(benefitEnrollmentSpec.content).flatMap(
+      ({ entry }) => ('loop' in entry && entry.unsupported ? [entry] : []),
+    );
+    expect(unsupported.map(({ loop }) => loop)).toEqual([
+      '1000C',
+      '2100D',
+      '2100E',
+      '2100F',
+      '2100G',
+      '2100H',
+      '2310',
+      '2320',
+      '2330',
+    ]);
+    for (const { loop, content } of unsupported) {
+      const [, ...rest] = content;
+      expect(
+        rest.every((entry) => 'loop' in entry && entry.unsupported),
+        loop,
+      ).toBe(true);
+    }
   });
 });

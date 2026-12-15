@@ -7,9 +7,13 @@
 // reference only, for structure the companion guide doesn't show: which loop
 // a segment sits in and how often it may repeat.
 //
-// The spec grows with the plan's steps: for now it holds the header, 1000A,
-// 1000B, and in loop 2000 the loops 2100A, 2100B, 2100C, 2200, 2300, 2700
-// and 2750.
+// It reads the loops the fixtures use: the header, 1000A, 1000B, and in
+// loop 2000 the loops 2100A, 2100B, 2100C, 2200, 2300, 2700 and 2750.
+//
+// It recognizes, but doesn't read, the loops no fixture uses (decision 6):
+// 1000C, 2100D–H, 2310, 2320 and 2330. Each holds only its opener, from the
+// pyx12 map, as the HCA guide has no rows for them; the parser reports each
+// as `unsupported-loop` and skips it.
 //
 // Elements are listed only where something checks them (decision 6): the
 // code lists of BGN08, INS03, DMG03 and HD03, and the dates.
@@ -58,6 +62,65 @@ const dmgElements: readonly ElementSpec[] = [
   dated(2, 1, 'birth date'),
   coded(3, genderCodes, 'gender code'),
 ];
+
+/** A loop recognized but not read: only its opener, from the pyx12 map. */
+const unread = (
+  loop: string,
+  segment: string,
+  values: readonly string[] | undefined,
+  ...children: readonly LoopSpec[]
+): LoopSpec => ({
+  loop,
+  unsupported: true,
+  source: `pyx12 ${loop}`,
+  content: [
+    {
+      segment,
+      ...(values === undefined ? {} : { qualifier: { position: 1, values } }),
+      source: `pyx12 ${loop} ${segment}`,
+    },
+    ...children,
+  ],
+});
+
+/** Loop 1000C: a TPA or broker (N1*BO, N1*TV), with its 1100C, ACT. */
+const broker1000C = unread('1000C', 'N1', ['BO', 'TV']);
+
+/** Loops 2100D–H: the member's employer, school, custodial parent, responsible person and drop-off location. */
+const memberParties2100: readonly LoopSpec[] = [
+  unread('2100D', 'NM1', ['36']),
+  unread('2100E', 'NM1', ['M8']),
+  unread('2100F', 'NM1', ['S3']),
+  unread('2100G', 'NM1', [
+    '6Y',
+    '9K',
+    'E1',
+    'EI',
+    'EXS',
+    'GB',
+    'GD',
+    'J6',
+    'LR',
+    'QD',
+    'S1',
+    'TZ',
+    'X4',
+  ]),
+  unread('2100H', 'NM1', ['45']),
+];
+
+/**
+ * Loops 2310, a provider, opened by LX, and 2320, a coordination of
+ * benefits, opened by COB, with its 2330, a related entity (NM1*36, *GW,
+ * *IN).
+ */
+const provider2310 = unread('2310', 'LX', undefined);
+const coordination2320 = unread(
+  '2320',
+  'COB',
+  undefined,
+  unread('2330', 'NM1', ['36', 'GW', 'IN']),
+);
 
 /** Loop 1000A: the sponsor, the employer or agency offering the coverage. */
 const sponsor1000A: LoopSpec = {
@@ -194,6 +257,8 @@ const healthCoverage2300: LoopSpec = {
       source: 'HCA-4.12 #197–202; pyx12 2300 DTP',
     },
     { segment: 'REF', max: 14, source: 'HCA-4.12 #207–210; pyx12 2300 REF' },
+    provider2310,
+    coordination2320,
   ],
 };
 
@@ -269,6 +334,7 @@ const member2000: LoopSpec = {
     memberName2100A,
     incorrectMember2100B,
     mailingAddress2100C,
+    ...memberParties2100,
     disability2200,
     healthCoverage2300,
     // LS*2700 and LE*2700 wrap the reporting categories. pyx12 puts them in
@@ -308,6 +374,7 @@ const header: readonly (SegmentUse | LoopSpec)[] = [
   },
   sponsor1000A,
   payer1000B,
+  broker1000C,
 ];
 
 /**

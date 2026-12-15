@@ -288,3 +288,151 @@ describe('LoopMatcher', () => {
     ]);
   });
 });
+
+/**
+ * Another made-up transaction set, with loops it recognizes but doesn't
+ * read: K at the top, S in loop B, and T in loop D, inside B.
+ */
+const skipping: TransactionSetSpec = {
+  transactionSet: 'T02',
+  implementation: 'TEST',
+  content: [
+    { segment: 'HDR', max: 1 },
+    {
+      loop: 'K',
+      max: 2,
+      unsupported: true,
+      content: [{ segment: 'NM1', qualifier: { position: 1, values: ['KK'] } }],
+    },
+    {
+      loop: 'B',
+      content: [
+        { segment: 'MEM' },
+        {
+          loop: 'C',
+          max: 1,
+          content: [
+            { segment: 'NM1', qualifier: { position: 1, values: ['CC'] } },
+          ],
+        },
+        {
+          loop: 'S',
+          unsupported: true,
+          content: [
+            { segment: 'NM1', qualifier: { position: 1, values: ['SS'] } },
+          ],
+        },
+        {
+          loop: 'D',
+          content: [
+            {
+              segment: 'COV',
+              elements: [
+                {
+                  position: 1,
+                  type: 'ID',
+                  codes: ['1', '2'],
+                  description: 'coverage code',
+                },
+              ],
+            },
+            {
+              loop: 'T',
+              unsupported: true,
+              content: [
+                {
+                  segment: 'SUB',
+                  elements: [
+                    {
+                      position: 1,
+                      type: 'ID',
+                      codes: ['1'],
+                      description: 'subcode',
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        { segment: 'END', max: 1 },
+      ],
+    },
+  ],
+};
+
+const matchSkipping = (text: string) =>
+  matchLoops(segmentsOf(text), skipping, segmentsOf('ST*T02*0001*TEST~', 3)[0]);
+
+describe('matchLoops, with loops it recognizes but does not read', () => {
+  it('reports one unsupported-loop per loop skipped, and keeps its segments in it', () => {
+    const { value, issues } = matchSkipping(
+      'HDR~NM1*KK~ACT~ADR~MEM~NM1*SS~PER~N3~COV~SUB*9~ZZZ~COV~MEM~',
+    );
+    expect(issues).toEqual([
+      {
+        kind: 'unsupported-loop',
+        severity: 'error',
+        segment: 'NM1',
+        loop: 'K',
+        actual: 'K',
+        message: expect.any(String),
+        offset: 104,
+        segmentNumber: 5,
+        transactionSetSegmentNumber: 3,
+      },
+      expect.objectContaining({ kind: 'unsupported-loop', loop: 'S' }),
+      expect.objectContaining({
+        kind: 'unsupported-loop',
+        segment: 'SUB',
+        loop: 'T',
+        transactionSetSegmentNumber: 11,
+      }),
+    ]);
+    // Unread, so nothing in a skipped loop is checked: not the SUB*9 whose
+    // code isn't in SUB's list, nor the ZZZ the spec has nowhere. The COV
+    // after it opens loop D again, around T, so the skipping ends there.
+    expect(shapeOf(value)).toEqual([
+      'HDR',
+      { K: ['NM1*KK', 'ACT', 'ADR'] },
+      {
+        B: [
+          'MEM',
+          { S: ['NM1*SS', 'PER', 'N3'] },
+          { D: ['COV', { T: ['SUB*9', 'ZZZ'] }] },
+          { D: ['COV'] },
+        ],
+      },
+      { B: ['MEM'] },
+    ]);
+  });
+
+  it('ends the skipping at an opener of a loop at the same level, the same loop included', () => {
+    const { value, issues } = matchSkipping('NM1*KK~NM1*KK~MEM~NM1*SS~COV~');
+    expect(issues.map((issue) => issue.loop)).toEqual(['K', 'K', 'S']);
+    expect(shapeOf(value)).toEqual([
+      { K: ['NM1*KK'] },
+      { K: ['NM1*KK'] },
+      { B: ['MEM', { S: ['NM1*SS'] }, { D: ['COV'] }] },
+    ]);
+  });
+
+  it('ends the skipping only at a loop opener: any other segment is skipped', () => {
+    // END sits in loop B, around S, but opens no loop. NM1*CC opens loop C,
+    // which the guide puts before S, so it opens nothing there either.
+    const { value, issues } = matchSkipping('MEM~NM1*SS~END~NM1*CC~MEM~');
+    expect(issues.map((issue) => issue.kind)).toEqual(['unsupported-loop']);
+    expect(shapeOf(value)).toEqual([
+      { B: ['MEM', { S: ['NM1*SS', 'END', 'NM1*CC'] }] },
+      { B: ['MEM'] },
+    ]);
+  });
+
+  it('returns no issue for a segment it skips, as each comes', () => {
+    const matcher = new LoopMatcher(skipping);
+    const results = segmentsOf('MEM~NM1*SS~ZZZ~COV*9~').map((segment) =>
+      matcher.push(segment).map((issue) => issue.kind),
+    );
+    expect(results).toEqual([[], ['unsupported-loop'], [], ['invalid-code']]);
+  });
+});
