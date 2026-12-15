@@ -15,13 +15,13 @@ Written 2026-12-14. Turns [RFC 00003](../rfc/00003-x12-834-parser.md), decisions
 | #   | Gap                                                                                                                | Needed by | Status                                                                                                                                                                                                                                                                            |
 | --- | ------------------------------------------------------------------------------------------------------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | G1  | Final names for the spec types and the issue (RFC 00003 decisions 4 and 5 leave them to the plan)                  | Step 3    | **Decided:** `TransactionSetSpec`, `LoopSpec`, `SegmentUse`, `ElementSpec` for the spec; `X12Issue`, `IssueKind` and `X12Error` for issues. The issue fields keep the RFC's names, `offset`, `segmentNumber` and `transactionSetSegmentNumber` included                           |
-| G2  | The time budget for the 10,000-member file (decision 9)                                                            | Step 19   | **Open until step 19:** measure first, then set the budget at about three times the local median, so CI doesn't fail on a slow runner. Recorded in the step and in the test                                                                                                       |
+| G2  | The time budget for the 10,000-member file (decision 9)                                                            | Step 19   | **Decided in step 19:** 600 ms for the parse alone, about three times the local median of 193 ms (nine runs, 2.4 MB file), so CI doesn't fail on a slow runner. Recorded in the step and in the test                                                                              |
 | G3  | Which "key facts" the truth adapter compares (decision 9)                                                          | Step 8    | **Decided:** BGN02 and BGN08; per member INS01–05, REF\*0F, name and birth date; per coverage HD01, HD03, HD04, HD05 and its start and end dates. The adapter maps the faker's `PlainDate` to the ISO string, and nothing else                                                    |
 | G4  | Changesets opens a "Version Packages" pull request as soon as a changeset reaches `main`, and merging it publishes | Step 2    | **Decided:** keep that pull request unmerged until step 22, so the rename and the parser ship in one release (decision 10). Each step still adds its own changeset, so the changelog says what each change did                                                                    |
 | G5  | The faker becomes a `devDependency` of a published package (decision 9)                                            | Step 1    | **Decided:** `"@edigami/x12-834-faker": "workspace:*"`. Step 1 checks `pnpm pack` and `jsr publish --dry-run`: neither ships a test file, and nothing outside `*.test.ts` imports the faker (a Biome `noRestrictedImports` override on `packages/x12-834/src/**`, tests excepted) |
 | G6  | What happens to `splitSegments` and `parseSegment`, both exported by `x12-core` 0.2.0                              | Step 5    | **Decided:** `parseSegment` stays, as the element splitter the reader uses. `splitSegments` is removed: it trims whitespace, which decision 3 forbids, and the new reader replaces it. Its removal goes in the same breaking changeset as the rename                              |
 
-G1 and G3–G6 were decided with this plan on 2026-12-14; G2 waits for the measurement in step 19.
+G1 and G3–G6 were decided with this plan on 2026-12-14; G2 was set by the measurement in step 19, the same day.
 
 ## Steps
 
@@ -78,7 +78,7 @@ One area per step. Each adds its spec entries with citations, its model fields, 
 ### E. Quality gates
 
 18. **Many seeds (decision 9).** Every scenario built from seeds 1 to 500 parses with no issue and matches its truth. Measure the time; it runs in `pnpm test` unless it is too slow, in which case it moves next to the faker's nightly run.
-19. **Large file (decision 9).** A 10,000-member file built at test time and never written to disk; measure, then set the budget (G2).
+19. **Large file (decision 9).** A 10,000-member file built at test time and never written to disk; measure, then set the budget (G2). Measured: a 2.4 MB file, parsed in a median of 193 ms over nine runs; the budget is 600 ms, building and rendering left out.
 20. **TR3 trigger (decision 4).** A test counts the spec entries cited to `pyx12` alone and fails above 10, saying to buy the TR3.
 
 ### F. Docs and release
