@@ -1,11 +1,11 @@
 export {
-  batchSpec,
-  documentSpec,
   type Envelope,
   type EnvelopeSpec,
-  exchangeReceiptSpec,
-  exchangeSpec,
+  functionalGroupEnvelope,
+  interchangeAcknowledgmentEnvelope,
+  interchangeEnvelope,
   parseEnvelopes,
   standardEnvelopeSpecs,
+  transactionSetEnvelope,
 } from './envelopes.ts';
 export { parseSegment, type Segment, splitSegments } from './segments.ts';

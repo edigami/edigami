@@ -6,7 +6,7 @@ import type { Segment } from './segments.ts';
  * another spec and passing it to {@link parseEnvelopes}.
  */
 export interface EnvelopeSpec {
-  /** Our own name for this kind of envelope. */
+  /** The envelope's name, used in messages; the standard envelopes use X12's terms, such as `functional-group`. */
   readonly name: string;
   /** ID of the segment that opens the envelope. */
   readonly opener: string;
@@ -26,42 +26,45 @@ export interface Envelope {
   readonly content: readonly (Envelope | Segment)[];
 }
 
-/** `ISA` … `IEA`: the outermost envelope, holding batches and exchange receipts. */
-export const exchangeSpec: EnvelopeSpec = {
-  name: 'exchange',
+/** `ISA` … `IEA`: the outermost envelope, holding functional groups and interchange acknowledgments. */
+export const interchangeEnvelope: EnvelopeSpec = {
+  name: 'interchange',
   opener: 'ISA',
   closer: 'IEA',
 };
 
-/** `GS` … `GE`: documents that share the same function. */
-export const batchSpec: EnvelopeSpec = {
-  name: 'batch',
+/** `GS` … `GE`: transaction sets of the same functional kind. */
+export const functionalGroupEnvelope: EnvelopeSpec = {
+  name: 'functional-group',
   opener: 'GS',
   closer: 'GE',
-  within: 'exchange',
+  within: 'interchange',
 };
 
-/** `ST` … `SE`: the body of one document. */
-export const documentSpec: EnvelopeSpec = {
-  name: 'document',
+/** `ST` … `SE`: the body of one transaction set. */
+export const transactionSetEnvelope: EnvelopeSpec = {
+  name: 'transaction-set',
   opener: 'ST',
   closer: 'SE',
-  within: 'batch',
+  within: 'functional-group',
 };
 
-/** `TA1`: confirms receipt of an exchange; stands alone with no batch or document around it. */
-export const exchangeReceiptSpec: EnvelopeSpec = {
-  name: 'exchange-receipt',
+/**
+ * `TA1`: acknowledges an interchange; stands alone with no functional group
+ * or transaction set around it.
+ */
+export const interchangeAcknowledgmentEnvelope: EnvelopeSpec = {
+  name: 'interchange-acknowledgment',
   opener: 'TA1',
-  within: 'exchange',
+  within: 'interchange',
 };
 
-/** The envelopes every X12 exchange uses. */
+/** The envelopes every X12 interchange uses. */
 export const standardEnvelopeSpecs: readonly EnvelopeSpec[] = [
-  exchangeSpec,
-  batchSpec,
-  documentSpec,
-  exchangeReceiptSpec,
+  interchangeEnvelope,
+  functionalGroupEnvelope,
+  transactionSetEnvelope,
+  interchangeAcknowledgmentEnvelope,
 ];
 
 interface DraftEnvelope {

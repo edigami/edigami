@@ -36,20 +36,22 @@ describe('envelope fixtures', () => {
     const { x12, truth } = await readFixture('one-set-one-line');
     const { element, segment } = truth.delimiters;
 
-    const exchanges = parseEnvelopes(
+    const interchanges = parseEnvelopes(
       splitSegments(x12, segment).map((s) => parseSegment(s, element)),
     );
 
-    expect(exchanges).toHaveLength(1);
-    const [exchange] = envelopesIn(exchanges);
+    expect(interchanges).toHaveLength(1);
+    const [interchange] = envelopesIn(interchanges);
     // ISA13, GS06, ST02 and SE01.
-    expect(exchange?.opener.elements[12]).toBe(truth.interchange.controlNumber);
+    expect(interchange?.opener.elements[12]).toBe(
+      truth.interchange.controlNumber,
+    );
     expect(
-      envelopesIn(exchange?.content).map((batch) => ({
-        controlNumber: batch.opener.elements[5],
-        transactionSets: envelopesIn(batch.content).map((document) => ({
-          controlNumber: document.opener.elements[1],
-          segmentCount: Number(document.closer?.elements[0]),
+      envelopesIn(interchange?.content).map((group) => ({
+        controlNumber: group.opener.elements[5],
+        transactionSets: envelopesIn(group.content).map((transactionSet) => ({
+          controlNumber: transactionSet.opener.elements[1],
+          segmentCount: Number(transactionSet.closer?.elements[0]),
         })),
       })),
     ).toEqual(
