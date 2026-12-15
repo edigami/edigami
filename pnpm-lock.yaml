@@ -28,6 +28,13 @@ importers:
       "@edigami/x12-core":
         specifier: workspace:^
         version: link:../x12-core
+    devDependencies:
+      "@edigami/x12-834-faker":
+        specifier: workspace:*
+        version: link:../x12-834-faker
+      "@types/node":
+        specifier: ^22.20.7
+        version: 22.20.7
 
   packages/x12-834-faker:
     devDependencies:
