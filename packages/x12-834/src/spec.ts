@@ -8,7 +8,7 @@
 // a segment sits in and how often it may repeat.
 //
 // The spec grows with the plan's steps: for now it holds the header, 1000A,
-// 1000B, and in loop 2000 the loops 2100A, 2100B, 2100C and 2300.
+// 1000B, and in loop 2000 the loops 2100A, 2100B, 2100C, 2200 and 2300.
 import type {
   LoopSpec,
   SegmentUse,
@@ -101,6 +101,19 @@ const mailingAddress2100C: LoopSpec = {
   ],
 };
 
+/**
+ * Loop 2200: one disability, sent on a member with INS10 `Y`. DSB02 stays
+ * blank; DTP*360 and DTP*361 give its first and last day.
+ */
+const disability2200: LoopSpec = {
+  loop: '2200',
+  source: 'HCA-4.12 #180–187; pyx12 2200',
+  content: [
+    { segment: 'DSB', source: 'HCA-4.12 #181–182' },
+    { segment: 'DTP', max: 2, source: 'HCA-4.12 #185; pyx12 2200 DTP' },
+  ],
+};
+
 /** Loop 2300: one coverage, its HD and its dates. */
 const healthCoverage2300: LoopSpec = {
   loop: '2300',
@@ -133,6 +146,7 @@ const member2000: LoopSpec = {
     memberName2100A,
     incorrectMember2100B,
     mailingAddress2100C,
+    disability2200,
     healthCoverage2300,
   ],
 };

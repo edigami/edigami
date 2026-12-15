@@ -29,6 +29,7 @@ const fixtureIds = [
   'add-subscriber-with-dependents',
   'add-subscriber-with-partner-and-foster-child',
   'cancel-subscriber',
+  'change-dependent-disability',
   'change-subscriber-cobra',
   'change-subscriber-mailing-address',
   'change-subscriber-name',

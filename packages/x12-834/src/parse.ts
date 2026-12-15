@@ -15,6 +15,7 @@ import type {
   BenefitEnrollment,
   Coverage,
   Demographics,
+  Disability,
   Enrollment834File,
   Header,
   IncorrectMember,
@@ -163,6 +164,8 @@ function memberOf({ content }: Loop): Member {
   const incorrect = loopsIn(content, '2100B')[0];
   const mailing = loopsIn(content, '2100C')[0];
   const mailingAddress = mailing && addressOf(mailing.content);
+  const disabled = element(ins, 10);
+  const disabilities = loopsIn(content, '2200').map(disabilityOf);
   return {
     subscriber: element(ins, 1) === 'Y',
     relationship: element(ins, 2),
@@ -170,6 +173,7 @@ function memberOf({ content }: Loop): Member {
     maintenanceReason: element(ins, 4),
     benefitStatus: element(ins, 5),
     ...optional('employmentStatus', element(ins, 8)),
+    ...(disabled === '' ? {} : { disabled: disabled === 'Y' }),
     subscriberId: element(segmentIn(content, 'REF', '0F'), 2),
     ...optional('groupNumber', element(segmentIn(content, 'REF', '1L'), 2)),
     name: personNameOf(nm1),
@@ -180,6 +184,7 @@ function memberOf({ content }: Loop): Member {
       ? {}
       : { incorrect: incorrectOf(incorrect.content) }),
     ...(mailingAddress === undefined ? {} : { mailingAddress }),
+    ...(disabilities.length === 0 ? {} : { disabilities }),
     coverages: loopsIn(content, '2300').map(coverageOf),
   };
 }
@@ -227,6 +232,14 @@ function addressOf(content: readonly LoopContent[]): Address | undefined {
     city: element(n4, 1),
     ...optional('state', element(n4, 2)),
     ...optional('zip', element(n4, 3)),
+  };
+}
+
+function disabilityOf({ content }: Loop): Disability {
+  return {
+    type: element(segmentIn(content, 'DSB'), 1),
+    ...optional('start', dateIn(content, '360')),
+    ...optional('end', dateIn(content, '361')),
   };
 }
 

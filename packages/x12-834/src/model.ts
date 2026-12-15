@@ -67,6 +67,8 @@ export interface Member {
   readonly benefitStatus: string;
   /** INS08, for example `FT` full-time. */
   readonly employmentStatus?: string;
+  /** INS10: `true` for `Y`, the member is disabled; `false` otherwise. */
+  readonly disabled?: boolean;
   /** REF*0F: the subscriber's identifier, repeated on every member. */
   readonly subscriberId: string;
   /** REF*1L: the group or policy number. */
@@ -87,8 +89,20 @@ export interface Member {
   readonly incorrect?: IncorrectMember;
   /** Loop 2100C, N3 and N4: where mail goes, when not to `address`. */
   readonly mailingAddress?: Address;
+  /** Loop 2200, one per DSB, in file order; left out when none is sent. */
+  readonly disabilities?: readonly Disability[];
   /** Loop 2300, one per HD, in file order. */
   readonly coverages: readonly Coverage[];
+}
+
+/** Loop 2200: one DSB segment and its dates. */
+export interface Disability {
+  /** DSB01, for example `1` short-term or `3` permanent. */
+  readonly type: string;
+  /** DTP*360: the first day of the disability. */
+  readonly start?: string;
+  /** DTP*361: the last day of the disability. */
+  readonly end?: string;
 }
 
 /** Loop 2100B: the previous name and, if they changed, other values. */

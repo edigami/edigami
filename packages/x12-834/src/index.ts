@@ -3,6 +3,7 @@ export type {
   BenefitEnrollment,
   Coverage,
   Demographics,
+  Disability,
   Enrollment834File,
   Header,
   IncorrectMember,

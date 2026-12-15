@@ -51,6 +51,7 @@ describe('the 005010X220A1 spec', () => {
       'loop 2100A',
       'loop 2100B',
       'loop 2100C',
+      'loop 2200',
       'loop 2300',
     ]);
   });

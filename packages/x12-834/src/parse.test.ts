@@ -201,6 +201,50 @@ describe('tryParse', () => {
     expect(member).not.toHaveProperty('incorrect');
   });
 
+  it('reads INS10 and loop 2200, a disabled member and their disabilities', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        'INS*N*19*001*21*A*****Y',
+        'REF*0F*900010001',
+        'NM1*IL*1*LAST*CHILD',
+        'DMG*D8*20100301*M',
+        'DSB*3',
+        'DTP*360*D8*20180301',
+        'DSB*1',
+        'DTP*360*D8*20260101',
+        'DTP*361*D8*20260331',
+        'HD*001**HLT*PLAN-A*ECH',
+        'DTP*348*D8*20270101',
+      ]),
+    );
+    expect(issues).toEqual([]);
+    const member = value.transactionSets[0]?.members[0];
+    expect(member?.disabled).toBe(true);
+    expect(member?.disabilities).toEqual([
+      { type: '3', start: '2018-03-01' },
+      { type: '1', start: '2026-01-01', end: '2026-03-31' },
+    ]);
+    expect(member?.coverages).toHaveLength(1);
+  });
+
+  it('reads INS10 N as not disabled, and leaves both out when not sent', () => {
+    const { value } = tryParse(
+      file834([
+        ...parties,
+        'INS*N*19*001*21*A*****N',
+        'REF*0F*900010001',
+        'NM1*IL*1*LAST*CHILD',
+        ...subscriber,
+      ]),
+    );
+    const [child, adult] = value.transactionSets[0]?.members ?? [];
+    expect(child?.disabled).toBe(false);
+    expect(child).not.toHaveProperty('disabilities');
+    expect(adult).not.toHaveProperty('disabled');
+    expect(adult).not.toHaveProperty('disabilities');
+  });
+
   it('gives one member per INS and one coverage per HD, in file order', () => {
     const { value } = tryParse(
       file834([
