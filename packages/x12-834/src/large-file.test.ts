@@ -7,6 +7,11 @@
 // the file is 2.4 MB, and the parse alone took a median of 193 ms over nine
 // runs (190-194 ms), so the budget is 600 ms. Building and rendering the file
 // are left out of the budget: they time the faker, not the parser.
+//
+// The budget holds for the fastest of three parses. One parse alone failed it
+// when the whole suite ran, because other test files run in parallel workers
+// and slow it down (805 and 737 ms, 2026-12-15); the fastest of three is the
+// one least slowed, and a slower parser still fails it.
 import {
   defaultDelimiters,
   hcaPebb,
@@ -22,6 +27,7 @@ import { tryParse } from './parse.ts';
 
 const memberCount = 10_000;
 const budgetMs = 600;
+const runs = 3;
 
 // Audit (030), notification only (XN), active: as the monthly full file
 // sends every member (the faker's `monthly-audit` scenario).
@@ -78,14 +84,17 @@ function largeFile(): string {
 }
 
 describe(`a ${memberCount.toLocaleString('en-US')}-member file`, () => {
-  it(`parses with no issue in under ${budgetMs} ms`, () => {
+  it(`parses with no issue in under ${budgetMs} ms, the fastest of ${runs} runs`, () => {
     const x12 = largeFile();
-    const started = performance.now();
-    const { value, issues } = tryParse(x12);
-    const elapsed = performance.now() - started;
-    expect(issues).toEqual([]);
-    expect(value.transactionSets).toHaveLength(1);
-    expect(value.transactionSets[0]?.members).toHaveLength(memberCount);
-    expect(elapsed).toBeLessThan(budgetMs);
+    const times: number[] = [];
+    for (let run = 0; run < runs; run++) {
+      const started = performance.now();
+      const { value, issues } = tryParse(x12);
+      times.push(performance.now() - started);
+      expect(issues).toEqual([]);
+      expect(value.transactionSets).toHaveLength(1);
+      expect(value.transactionSets[0]?.members).toHaveLength(memberCount);
+    }
+    expect(Math.min(...times)).toBeLessThan(budgetMs);
   });
 });
