@@ -1,5 +1,11 @@
 # @edigami/x12-core
 
+## 0.3.1
+
+### Patch Changes
+
+- 67f2020: Find the types under TypeScript's older `moduleResolution: "node"`. That setting ignores `exports`, so it found no types and reported "Cannot find module". The package.json now also names `types` and `main` at its top level.
+
 ## 0.3.0
 
 ### Minor Changes
