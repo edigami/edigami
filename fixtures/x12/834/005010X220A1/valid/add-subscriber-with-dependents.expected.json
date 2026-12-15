@@ -1,0 +1,173 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-0002",
+          "date": "2026-12-10",
+          "time": "0930",
+          "action": "2",
+          "policyNumber": "EDIGAMI-UMP-POLICY"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-HCA"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-UMP"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "021",
+            "maintenanceReason": "28",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "922144398",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTPINE-CEDAR",
+              "first": "TESTGOLF",
+              "suffix": "II"
+            },
+            "ssn": "922144398",
+            "address": {
+              "lines": [
+                "1473 TESTPOPLAR PL"
+              ],
+              "city": "WENATCHEE",
+              "state": "WA",
+              "zip": "98801"
+            },
+            "demographics": {
+              "birthDate": "1978-07-17",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "FAM",
+                "start": "2027-01-01"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "01",
+            "maintenanceType": "021",
+            "maintenanceReason": "28",
+            "benefitStatus": "A",
+            "subscriberId": "922144398",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTPINE-CEDAR",
+              "first": "TESTFOXTROT",
+              "middle": "P"
+            },
+            "ssn": "913278607",
+            "address": {
+              "lines": [
+                "1473 TESTPOPLAR PL"
+              ],
+              "city": "WENATCHEE",
+              "state": "WA",
+              "zip": "98801"
+            },
+            "demographics": {
+              "birthDate": "1970-06-23",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "FAM",
+                "start": "2027-01-01"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "19",
+            "maintenanceType": "021",
+            "maintenanceReason": "28",
+            "benefitStatus": "A",
+            "subscriberId": "922144398",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTPINE-CEDAR",
+              "first": "TESTLIMA",
+              "middle": "N"
+            },
+            "ssn": "988493803",
+            "address": {
+              "lines": [
+                "1473 TESTPOPLAR PL"
+              ],
+              "city": "WENATCHEE",
+              "state": "WA",
+              "zip": "98801"
+            },
+            "demographics": {
+              "birthDate": "2024-06-22",
+              "gender": "F"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "FAM",
+                "start": "2027-01-01"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "19",
+            "maintenanceType": "021",
+            "maintenanceReason": "28",
+            "benefitStatus": "A",
+            "subscriberId": "922144398",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTPINE-CEDAR",
+              "first": "TESTTANGO",
+              "middle": "J"
+            },
+            "address": {
+              "lines": [
+                "1473 TESTPOPLAR PL"
+              ],
+              "city": "WENATCHEE",
+              "state": "WA",
+              "zip": "98801"
+            },
+            "demographics": {
+              "birthDate": "2009-08-19",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "FAM",
+                "start": "2027-01-01"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": []
+}

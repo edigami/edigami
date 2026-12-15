@@ -7,8 +7,8 @@
 // reference only, for structure the companion guide doesn't show: which loop
 // a segment sits in and how often it may repeat.
 //
-// The spec grows with the plan's steps: for now it holds the loops the
-// `add-subscriber-alone` fixture uses.
+// The spec grows with the plan's steps: for now it holds the header, 1000A,
+// 1000B, and in loop 2000 the loops 2100A, 2100B, 2100C and 2300.
 import type {
   LoopSpec,
   SegmentUse,
@@ -63,6 +63,44 @@ const memberName2100A: LoopSpec = {
   ],
 };
 
+/**
+ * Loop 2100B: what the member was known as before a correction, sent after
+ * a 2100A whose NM101 is `74`. DMG only when the birth date or gender
+ * changed.
+ */
+const incorrectMember2100B: LoopSpec = {
+  loop: '2100B',
+  max: 1,
+  source: 'HCA-4.12 #150–165; pyx12 2100B',
+  content: [
+    {
+      segment: 'NM1',
+      qualifier: { position: 1, values: ['70'] },
+      source: 'HCA-4.12 #150–165',
+    },
+    { segment: 'DMG', max: 1, source: 'HCA-4.12 #150–165' },
+  ],
+};
+
+/**
+ * Loop 2100C: the mailing address, sent only when it differs from the
+ * residence address in 2100A. NM1*31 carries no name.
+ */
+const mailingAddress2100C: LoopSpec = {
+  loop: '2100C',
+  max: 1,
+  source: 'HCA-4.12 #167–178; pyx12 2100C',
+  content: [
+    {
+      segment: 'NM1',
+      qualifier: { position: 1, values: ['31'] },
+      source: 'HCA-4.12 #167–178',
+    },
+    { segment: 'N3', max: 1, source: 'HCA-4.12 #167–178' },
+    { segment: 'N4', max: 1, source: 'HCA-4.12 #167–178' },
+  ],
+};
+
 /** Loop 2300: one coverage, its HD and its dates. */
 const healthCoverage2300: LoopSpec = {
   loop: '2300',
@@ -93,6 +131,8 @@ const member2000: LoopSpec = {
       source: 'HCA-4.12 #85–91',
     },
     memberName2100A,
+    incorrectMember2100B,
+    mailingAddress2100C,
     healthCoverage2300,
   ],
 };

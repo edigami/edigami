@@ -14,10 +14,13 @@ import type {
   Address,
   BenefitEnrollment,
   Coverage,
+  Demographics,
   Enrollment834File,
   Header,
+  IncorrectMember,
   Member,
   Party,
+  PersonName,
 } from './model.ts';
 import { benefitEnrollmentSpec } from './spec.ts';
 
@@ -155,8 +158,11 @@ function memberOf({ content }: Loop): Member {
   const ins = segmentIn(content, 'INS');
   const name = loopsIn(content, '2100A')[0]?.content ?? [];
   const nm1 = segmentIn(name, 'NM1');
-  const dmg = segmentIn(name, 'DMG');
   const address = addressOf(name);
+  const demographics = demographicsOf(name);
+  const incorrect = loopsIn(content, '2100B')[0];
+  const mailing = loopsIn(content, '2100C')[0];
+  const mailingAddress = mailing && addressOf(mailing.content);
   return {
     subscriber: element(ins, 1) === 'Y',
     relationship: element(ins, 2),
@@ -166,23 +172,49 @@ function memberOf({ content }: Loop): Member {
     ...optional('employmentStatus', element(ins, 8)),
     subscriberId: element(segmentIn(content, 'REF', '0F'), 2),
     ...optional('groupNumber', element(segmentIn(content, 'REF', '1L'), 2)),
-    name: {
-      last: element(nm1, 3),
-      ...optional('first', element(nm1, 4)),
-      ...optional('middle', element(nm1, 5)),
-      ...optional('suffix', element(nm1, 7)),
-    },
-    ...(element(nm1, 8) === '34' ? optional('ssn', element(nm1, 9)) : {}),
+    name: personNameOf(nm1),
+    ...ssnOf(nm1),
     ...(address === undefined ? {} : { address }),
-    ...(dmg === undefined
+    ...(demographics === undefined ? {} : { demographics }),
+    ...(incorrect === undefined
       ? {}
-      : {
-          demographics: {
-            birthDate: isoDate(element(dmg, 2)),
-            gender: element(dmg, 3),
-          },
-        }),
+      : { incorrect: incorrectOf(incorrect.content) }),
+    ...(mailingAddress === undefined ? {} : { mailingAddress }),
     coverages: loopsIn(content, '2300').map(coverageOf),
+  };
+}
+
+/** NM103–NM107: a person's name. */
+function personNameOf(nm1: PositionedSegment | undefined): PersonName {
+  return {
+    last: element(nm1, 3),
+    ...optional('first', element(nm1, 4)),
+    ...optional('middle', element(nm1, 5)),
+    ...optional('suffix', element(nm1, 7)),
+  };
+}
+
+/** NM109 as `ssn`, when NM108 says it is one (`34`). */
+const ssnOf = (nm1: PositionedSegment | undefined) =>
+  element(nm1, 8) === '34' ? optional('ssn', element(nm1, 9)) : {};
+
+/** The DMG directly in `content`. */
+function demographicsOf(
+  content: readonly LoopContent[],
+): Demographics | undefined {
+  const dmg = segmentIn(content, 'DMG');
+  if (dmg === undefined) return undefined;
+  return { birthDate: isoDate(element(dmg, 2)), gender: element(dmg, 3) };
+}
+
+/** Loop 2100B: NM1*70 and its DMG. */
+function incorrectOf(content: readonly LoopContent[]): IncorrectMember {
+  const nm1 = segmentIn(content, 'NM1');
+  const demographics = demographicsOf(content);
+  return {
+    name: personNameOf(nm1),
+    ...ssnOf(nm1),
+    ...(demographics === undefined ? {} : { demographics }),
   };
 }
 

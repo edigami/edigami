@@ -125,6 +125,82 @@ describe('tryParse', () => {
     ]);
   });
 
+  it('reads loop 2100B, what a corrected member was known as before', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        'INS*Y*18*001*25*A',
+        'REF*0F*900010001',
+        'NM1*74*1*NEWLAST*FIRST****34*900010001',
+        'DMG*D8*19800115*F',
+        'NM1*70*1*OLDLAST*FIRST*Q***34*900010009',
+        'DMG*D8*19800116*F',
+        'HD*001**HLT*PLAN-A*EMP',
+        'DTP*348*D8*20270101',
+      ]),
+    );
+    expect(issues).toEqual([]);
+    const member = value.transactionSets[0]?.members[0];
+    expect(member?.name).toEqual({ last: 'NEWLAST', first: 'FIRST' });
+    expect(member?.incorrect).toEqual({
+      name: { last: 'OLDLAST', first: 'FIRST', middle: 'Q' },
+      ssn: '900010009',
+      demographics: { birthDate: '1980-01-16', gender: 'F' },
+    });
+    expect(member?.coverages).toHaveLength(1);
+  });
+
+  it('reads loop 2100B with only the previous name', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        'INS*Y*18*001*25*A',
+        'REF*0F*900010001',
+        'NM1*74*1*NEWLAST*FIRST',
+        'DMG*D8*19800115*F',
+        'NM1*70*1*OLDLAST*FIRST',
+      ]),
+    );
+    expect(issues).toEqual([]);
+    expect(value.transactionSets[0]?.members[0]?.incorrect).toEqual({
+      name: { last: 'OLDLAST', first: 'FIRST' },
+    });
+  });
+
+  it('reads loop 2100C, the mailing address, apart from the residence', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        'INS*Y*18*001*AI*A',
+        'REF*0F*900010001',
+        'NM1*IL*1*LAST*FIRST',
+        'N3*1 MAIN ST',
+        'N4*OLYMPIA*WA*98501',
+        'DMG*D8*19800115*F',
+        'NM1*31*1',
+        'N3*PO BOX 9',
+        'N4*TUMWATER*WA*98512',
+        'HD*001**HLT*PLAN-A*EMP',
+        'DTP*348*D8*20270101',
+      ]),
+    );
+    expect(issues).toEqual([]);
+    const member = value.transactionSets[0]?.members[0];
+    expect(member?.address).toEqual({
+      lines: ['1 MAIN ST'],
+      city: 'OLYMPIA',
+      state: 'WA',
+      zip: '98501',
+    });
+    expect(member?.mailingAddress).toEqual({
+      lines: ['PO BOX 9'],
+      city: 'TUMWATER',
+      state: 'WA',
+      zip: '98512',
+    });
+    expect(member).not.toHaveProperty('incorrect');
+  });
+
   it('gives one member per INS and one coverage per HD, in file order', () => {
     const { value } = tryParse(
       file834([

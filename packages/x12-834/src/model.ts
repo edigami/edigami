@@ -71,7 +71,7 @@ export interface Member {
   readonly subscriberId: string;
   /** REF*1L: the group or policy number. */
   readonly groupNumber?: string;
-  /** Loop 2100A, NM103–NM107. */
+  /** Loop 2100A, NM103–NM107: the current name. */
   readonly name: PersonName;
   /** NM109, when NM108 is `34`. */
   readonly ssn?: string;
@@ -79,8 +79,26 @@ export interface Member {
   readonly address?: Address;
   /** Loop 2100A, DMG. */
   readonly demographics?: Demographics;
+  /**
+   * Loop 2100B: what the member was known as before a correction, for
+   * example the last name before a marriage. When it is sent, 2100A's
+   * NM101 is `74` (corrected insured).
+   */
+  readonly incorrect?: IncorrectMember;
+  /** Loop 2100C, N3 and N4: where mail goes, when not to `address`. */
+  readonly mailingAddress?: Address;
   /** Loop 2300, one per HD, in file order. */
   readonly coverages: readonly Coverage[];
+}
+
+/** Loop 2100B: the previous name and, if they changed, other values. */
+export interface IncorrectMember {
+  /** NM103–NM107, with NM101 `70`. */
+  readonly name: PersonName;
+  /** NM109, when NM108 is `34`: the previous SSN. */
+  readonly ssn?: string;
+  /** DMG: the previous birth date and gender. */
+  readonly demographics?: Demographics;
 }
 
 export interface PersonName {

@@ -1,0 +1,58 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-CC-0002",
+          "date": "2027-01-20",
+          "time": "0815",
+          "action": "2"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-HCA"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-EYEMED"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "024",
+            "maintenanceReason": "03",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "987014322",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTMARSH",
+              "first": "TESTLEE",
+              "middle": "R"
+            },
+            "ssn": "987014322",
+            "demographics": {
+              "birthDate": "1972-05-11",
+              "gender": "F"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "024",
+                "insuranceLine": "VIS",
+                "plan": "EDIGAMI-EYEMED",
+                "coverageLevel": "EMP",
+                "start": "2025-01-01",
+                "end": "2027-01-31"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": []
+}

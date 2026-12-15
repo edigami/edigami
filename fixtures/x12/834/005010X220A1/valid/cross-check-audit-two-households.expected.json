@@ -1,0 +1,136 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-CC-0004",
+          "date": "2027-04-30",
+          "time": "2300",
+          "action": "4"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-HCA"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-UMP"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "030",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "987014326",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTSOUND",
+              "first": "TESTROBIN"
+            },
+            "ssn": "987014326",
+            "address": {
+              "lines": [
+                "7 TEST CT"
+              ],
+              "city": "BELLINGHAM",
+              "state": "WA",
+              "zip": "98225"
+            },
+            "demographics": {
+              "birthDate": "1966-11-30",
+              "gender": "F"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "030",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "EMP",
+                "start": "2024-01-01"
+              }
+            ]
+          },
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "030",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "987014327",
+            "groupNumber": "EDIGAMI-GROUP-2",
+            "name": {
+              "last": "TESTCOVE",
+              "first": "TESTMORGAN",
+              "middle": "E"
+            },
+            "ssn": "987014327",
+            "address": {
+              "lines": [
+                "4100 TEST BLVD"
+              ],
+              "city": "YAKIMA",
+              "state": "WA",
+              "zip": "98901"
+            },
+            "demographics": {
+              "birthDate": "1990-02-18",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "030",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "ECH",
+                "start": "2025-07-01"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "19",
+            "maintenanceType": "030",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "subscriberId": "987014327",
+            "groupNumber": "EDIGAMI-GROUP-2",
+            "name": {
+              "last": "TESTCOVE",
+              "first": "TESTRILEY"
+            },
+            "ssn": "987014328",
+            "address": {
+              "lines": [
+                "4100 TEST BLVD"
+              ],
+              "city": "YAKIMA",
+              "state": "WA",
+              "zip": "98901"
+            },
+            "demographics": {
+              "birthDate": "2020-06-05",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "030",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "ECH",
+                "start": "2025-07-01"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": []
+}

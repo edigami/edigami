@@ -1,0 +1,357 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-0008",
+          "date": "2026-12-01",
+          "time": "0600",
+          "action": "4",
+          "policyNumber": "EDIGAMI-UMP-POLICY"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-HCA"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-UMP"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "030",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "922144398",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTPINE-CEDAR",
+              "first": "TESTGOLF",
+              "suffix": "II"
+            },
+            "ssn": "922144398",
+            "address": {
+              "lines": [
+                "1473 TESTPOPLAR PL"
+              ],
+              "city": "WENATCHEE",
+              "state": "WA",
+              "zip": "98801"
+            },
+            "demographics": {
+              "birthDate": "1978-07-08",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "030",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "EMP",
+                "start": "2025-01-01"
+              }
+            ]
+          },
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "030",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "913278607",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "O'TESTPOPLAR",
+              "first": "TESTFOXTROT",
+              "middle": "P"
+            },
+            "ssn": "913278607",
+            "address": {
+              "lines": [
+                "1684 TESTFIR ST"
+              ],
+              "city": "BELLINGHAM",
+              "state": "WA",
+              "zip": "98225"
+            },
+            "demographics": {
+              "birthDate": "1981-05-22",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "030",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "FAM",
+                "start": "2024-07-01"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "01",
+            "maintenanceType": "030",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "subscriberId": "913278607",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "O'TESTPOPLAR",
+              "first": "TESTLIMA",
+              "middle": "N"
+            },
+            "ssn": "988493803",
+            "address": {
+              "lines": [
+                "1684 TESTFIR ST"
+              ],
+              "city": "BELLINGHAM",
+              "state": "WA",
+              "zip": "98225"
+            },
+            "demographics": {
+              "birthDate": "1966-05-07",
+              "gender": "F"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "030",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "FAM",
+                "start": "2024-07-01"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "19",
+            "maintenanceType": "030",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "subscriberId": "913278607",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "O'TESTPOPLAR",
+              "first": "TESTTANGO",
+              "middle": "J"
+            },
+            "ssn": "929202907",
+            "address": {
+              "lines": [
+                "1684 TESTFIR ST"
+              ],
+              "city": "BELLINGHAM",
+              "state": "WA",
+              "zip": "98225"
+            },
+            "demographics": {
+              "birthDate": "2012-03-09",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "030",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "FAM",
+                "start": "2024-07-01"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "19",
+            "maintenanceType": "030",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "subscriberId": "913278607",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "O'TESTPOPLAR",
+              "first": "TESTJULIETT",
+              "middle": "U"
+            },
+            "ssn": "985488079",
+            "address": {
+              "lines": [
+                "1684 TESTFIR ST"
+              ],
+              "city": "BELLINGHAM",
+              "state": "WA",
+              "zip": "98225"
+            },
+            "demographics": {
+              "birthDate": "2016-10-27",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "030",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "FAM",
+                "start": "2024-07-01"
+              }
+            ]
+          },
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "030",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "924318093",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTPINE-PINE",
+              "first": "TESTYANKEE"
+            },
+            "ssn": "924318093",
+            "address": {
+              "lines": [
+                "7022 TESTSPRUCE WAY",
+                "APT 296"
+              ],
+              "city": "BELLINGHAM",
+              "state": "WA",
+              "zip": "98225"
+            },
+            "demographics": {
+              "birthDate": "1989-12-26",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "030",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "ESP",
+                "start": "2026-01-01"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "01",
+            "maintenanceType": "030",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "subscriberId": "924318093",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTPINE-PINE",
+              "first": "TESTMIKE",
+              "middle": "D"
+            },
+            "ssn": "987285224",
+            "address": {
+              "lines": [
+                "7022 TESTSPRUCE WAY",
+                "APT 296"
+              ],
+              "city": "BELLINGHAM",
+              "state": "WA",
+              "zip": "98225"
+            },
+            "demographics": {
+              "birthDate": "1968-05-17",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "030",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "ESP",
+                "start": "2026-01-01"
+              }
+            ]
+          },
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "030",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "966384407",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTOAK",
+              "first": "TESTINDIA"
+            },
+            "ssn": "966384407",
+            "address": {
+              "lines": [
+                "8406 TESTLAUREL CT",
+                "APT 117"
+              ],
+              "city": "PULLMAN",
+              "state": "WA",
+              "zip": "99163"
+            },
+            "demographics": {
+              "birthDate": "2000-10-04",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "030",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "ECH",
+                "start": "2026-01-01"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "19",
+            "maintenanceType": "030",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "subscriberId": "966384407",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTOAK",
+              "first": "TESTTANGO"
+            },
+            "address": {
+              "lines": [
+                "8406 TESTLAUREL CT",
+                "APT 117"
+              ],
+              "city": "PULLMAN",
+              "state": "WA",
+              "zip": "99163"
+            },
+            "demographics": {
+              "birthDate": "2026-08-14",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "030",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "ECH",
+                "start": "2026-08-14"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": []
+}

@@ -1,0 +1,139 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-CC-0001",
+          "date": "2027-03-15",
+          "time": "1405",
+          "action": "2",
+          "policyNumber": "EDIGAMI-DELTA-POLICY"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-HCA"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-DELTA"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "021",
+            "maintenanceReason": "28",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "987014320",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTHOLLOW",
+              "first": "TESTPAT"
+            },
+            "ssn": "987014320",
+            "address": {
+              "lines": [
+                "200 TEST AVE",
+                "APT 3"
+              ],
+              "city": "SPOKANE",
+              "state": "WA",
+              "zip": "99201"
+            },
+            "demographics": {
+              "birthDate": "1985-07-04",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "DEN",
+                "plan": "EDIGAMI-DELTACARE",
+                "coverageLevel": "FAM",
+                "start": "2027-04-01"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "01",
+            "maintenanceType": "021",
+            "maintenanceReason": "28",
+            "benefitStatus": "A",
+            "subscriberId": "987014320",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTHOLLOW",
+              "first": "TESTSAM",
+              "middle": "J"
+            },
+            "ssn": "987014321",
+            "address": {
+              "lines": [
+                "200 TEST AVE",
+                "APT 3"
+              ],
+              "city": "SPOKANE",
+              "state": "WA",
+              "zip": "99201"
+            },
+            "demographics": {
+              "birthDate": "1987-02-12",
+              "gender": "F"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "DEN",
+                "plan": "EDIGAMI-DELTACARE",
+                "coverageLevel": "FAM",
+                "start": "2027-04-01"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "19",
+            "maintenanceType": "021",
+            "maintenanceReason": "28",
+            "benefitStatus": "A",
+            "subscriberId": "987014320",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTHOLLOW",
+              "first": "TESTKIM",
+              "middle": "Q"
+            },
+            "address": {
+              "lines": [
+                "200 TEST AVE",
+                "APT 3"
+              ],
+              "city": "SPOKANE",
+              "state": "WA",
+              "zip": "99201"
+            },
+            "demographics": {
+              "birthDate": "2015-09-30",
+              "gender": "F"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "DEN",
+                "plan": "EDIGAMI-DELTACARE",
+                "coverageLevel": "FAM",
+                "start": "2027-04-01"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": []
+}

@@ -5,6 +5,7 @@ export type {
   Demographics,
   Enrollment834File,
   Header,
+  IncorrectMember,
   Member,
   Party,
   PersonName,

@@ -1,0 +1,102 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-CC-0003",
+          "date": "2027-02-08",
+          "time": "1100",
+          "action": "2"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-HCA"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-UMP"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "001",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "987014323",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTBROOK",
+              "first": "TESTALEX"
+            },
+            "ssn": "987014323",
+            "address": {
+              "lines": [
+                "35 TEST LOOP"
+              ],
+              "city": "TACOMA",
+              "state": "WA",
+              "zip": "98402"
+            },
+            "demographics": {
+              "birthDate": "1979-08-22",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "001",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "ECH",
+                "start": "2026-01-01"
+              }
+            ]
+          },
+          {
+            "subscriber": false,
+            "relationship": "19",
+            "maintenanceType": "001",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "subscriberId": "987014323",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTBROOK",
+              "first": "TESTJO"
+            },
+            "ssn": "987014324",
+            "demographics": {
+              "birthDate": "2010-04-03",
+              "gender": "F"
+            },
+            "incorrect": {
+              "name": {
+                "last": "TESTBROOKE",
+                "first": "TESTJO"
+              },
+              "ssn": "987014325",
+              "demographics": {
+                "birthDate": "2010-03-04",
+                "gender": "F"
+              }
+            },
+            "coverages": [
+              {
+                "maintenanceType": "001",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-UMP-CLASSIC",
+                "coverageLevel": "ECH",
+                "start": "2026-01-01"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": []
+}

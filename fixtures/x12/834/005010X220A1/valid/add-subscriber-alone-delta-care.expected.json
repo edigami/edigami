@@ -1,0 +1,65 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-0001",
+          "date": "2026-12-10",
+          "time": "0930",
+          "action": "2",
+          "policyNumber": "EDIGAMI-DELTA-POLICY"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-HCA"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-DELTA"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "021",
+            "maintenanceReason": "28",
+            "benefitStatus": "A",
+            "employmentStatus": "FT",
+            "subscriberId": "900010001",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTNAME",
+              "first": "TESTALPHA"
+            },
+            "ssn": "900010001",
+            "address": {
+              "lines": [
+                "100 TEST ST"
+              ],
+              "city": "OLYMPIA",
+              "state": "WA",
+              "zip": "98501"
+            },
+            "demographics": {
+              "birthDate": "1980-01-15",
+              "gender": "F"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "DEN",
+                "plan": "EDIGAMI-DELTACARE",
+                "coverageLevel": "EMP",
+                "start": "2027-01-01"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": []
+}

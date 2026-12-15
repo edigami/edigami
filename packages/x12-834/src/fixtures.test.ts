@@ -21,7 +21,27 @@ const validFolder = fileURLToPath(
  * The valid fixtures the spec reads so far. Each later step of the plan
  * adds the fixtures its loops make readable, until it is every one.
  */
-const fixtureIds = ['add-subscriber-alone'];
+const fixtureIds = [
+  'add-dependent-to-subscriber',
+  'add-subscriber-alone',
+  'add-subscriber-alone-delta-care',
+  'add-subscriber-alone-udp',
+  'add-subscriber-with-dependents',
+  'add-subscriber-with-partner-and-foster-child',
+  'cancel-subscriber',
+  'change-subscriber-cobra',
+  'change-subscriber-mailing-address',
+  'change-subscriber-name',
+  'change-subscriber-plan',
+  'cross-check-add-family-dental',
+  'cross-check-audit-two-households',
+  'cross-check-correct-dependent-identity',
+  'cross-check-terminate-vision-involuntary',
+  'monthly-audit',
+  'terminate-dependent',
+  'terminate-spouse-divorce',
+  'terminate-subscriber',
+];
 
 /** The facts of one file that the truth and the parsed model must share. */
 interface KeyFacts {
