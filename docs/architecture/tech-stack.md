@@ -50,6 +50,14 @@ Both registries use trusted publishing (GitHub OIDC), so the repo holds no regis
 - **JSR:** each package is linked to `edigami/edigami` on jsr.io.
 - The `edigami` GitHub org and the repo both allow GitHub Actions to create pull requests; the org setting must be on before the repo setting can be.
 
+Both registries trust the repo itself, not only its name. If the repo is recreated or moved, even under the same name, publishing fails until each package trusts it again: npm stops with `ENEEDAUTH`, and JSR with `actorNotScopeMember`. To fix it:
+
+1. On npmjs.com, for each package: Settings → Trusted publishing, remove the GitHub Actions publisher and add it again (owner `edigami`, repository `edigami`, workflow `release.yml`, no environment).
+2. On jsr.io, for each package: Settings, remove the link to the GitHub repository and link `edigami/edigami` again.
+3. Run the Release workflow again (Actions → Release → Run workflow, or `gh workflow run release.yml`). It publishes only what is missing: versions already on npm and JSR, and tags already pushed, are skipped.
+
+A run started within minutes of a publish can fail with `409 Conflict … Cannot publish over previously staged version`, because npm doesn't list the new version yet, so the run tries to publish it again. Nothing is changed. Run the workflow again a few minutes later.
+
 ### Publishing by hand
 
 Only if CI can't. Never run `npm publish` in a package folder: npm ignores `publishConfig.exports` and doesn't rewrite `workspace:^`, so the result is broken. npm requires 2FA, and with a passkey, `--otp` codes don't exist, so pack with pnpm and upload with npm:
