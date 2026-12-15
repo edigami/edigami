@@ -8,7 +8,18 @@
 // missing snapshot: the test fails, so no fixture lands without one.
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import type { PlainDate, Truth834 } from '@edigami/x12-834-faker';
+import {
+  defaultDelimiters,
+  linePerSegment,
+  type PlainDate,
+  propertySeedCount,
+  render834,
+  scenarios,
+  seedsIn,
+  serialize,
+  type Truth834,
+  truthOf,
+} from '@edigami/x12-834-faker';
 import { describe, expect, it } from 'vitest';
 import type { BenefitEnrollment } from './model.ts';
 import { tryParse } from './parse.ts';
@@ -311,3 +322,32 @@ it.each(invalidFixtureIds)(
     expect(issue?.allowed).toContain(error.expected);
   },
 );
+
+// Decision 9, many seeds: every scenario the faker registers, built with
+// seeds 1 to `propertySeedCount` (the seeds its own many-seed test and pyx12
+// check on every pull request), parses with no issue and matches its truth.
+describe.each(scenarios)('scenario $id, built with many seeds', (scenario) => {
+  it(`parses seeds 1 to ${propertySeedCount} with no issue, each matching its truth`, () => {
+    for (const seed of seedsIn({ from: 1, count: propertySeedCount })) {
+      // One build for both: the file as `seededFixture` lays it out, and its
+      // truth.
+      const model = scenario.build(seed);
+      const truth = truthOf(scenario, model);
+      const x12 = serialize(
+        render834(model),
+        defaultDelimiters,
+        linePerSegment,
+      );
+      const { value, issues } = tryParse(x12);
+      expect({ seed, issues }).toEqual({ seed, issues: [] });
+      expect(value.transactionSets).toHaveLength(1);
+      const [set] = value.transactionSets;
+      if (set === undefined)
+        throw new Error(`seed ${seed}: no transaction set`);
+      expect({ seed, facts: factsOfModel(set) }).toEqual({
+        seed,
+        facts: factsOfTruth(truth),
+      });
+    }
+  });
+});
