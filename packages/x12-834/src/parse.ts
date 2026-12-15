@@ -56,7 +56,7 @@ export function tryParse(text: string): ParseResult<Enrollment834File> {
   issues.push(...envelopes.issues);
 
   const transactionSets: BenefitEnrollment[] = [];
-  for (const set of envelopesNamed(envelopes.value, 'transaction-set')) {
+  for (const set of supportedSets(envelopes.value, issues)) {
     const body = set.content.filter(
       (item): item is PositionedSegment => !('spec' in item),
     );
@@ -79,19 +79,69 @@ export function parse(text: string): { readonly value: Enrollment834File } {
   return { value };
 }
 
-/** Every envelope named `name`, at any depth, in file order. */
-function envelopesNamed(
+/**
+ * The transaction sets in `content`, at any depth and in file order, that
+ * name the guide the spec is written for. A functional group whose GS08
+ * names another guide is skipped whole, with one `unsupported-version`
+ * issue; a transaction set whose ST03 does is skipped with its own.
+ */
+function supportedSets(
   content: readonly (Envelope | PositionedSegment)[],
-  name: string,
+  issues: X12Issue[],
 ): Envelope[] {
-  return content.flatMap((item) =>
-    'spec' in item
-      ? item.spec.name === name
-        ? [item]
-        : envelopesNamed(item.content, name)
-      : [],
-  );
+  return content.flatMap((item) => {
+    if (!('spec' in item)) return [];
+    const position = versionPosition[item.spec.name];
+    if (position !== undefined) {
+      const issue = versionIssue(item.opener, position);
+      if (issue !== undefined) {
+        issues.push(issue);
+        return [];
+      }
+    }
+    return item.spec.name === 'transaction-set'
+      ? [item]
+      : supportedSets(item.content, issues);
+  });
 }
+
+/** Where each envelope's opener names the guide: GS08 and ST03. */
+const versionPosition: { readonly [name: string]: number } = {
+  'functional-group': 8,
+  'transaction-set': 3,
+};
+
+/** An `unsupported-version` issue when element `position` of `opener` isn't the spec's guide. */
+function versionIssue(
+  opener: PositionedSegment,
+  position: number,
+): X12Issue | undefined {
+  const expected = benefitEnrollmentSpec.implementation;
+  const actual = element(opener, position);
+  if (actual === expected) return undefined;
+  const name = `${opener.id}${String(position).padStart(2, '0')}`;
+  const skipped = opener.id === 'GS' ? 'functional group' : 'transaction set';
+  return {
+    kind: 'unsupported-version',
+    severity: 'error',
+    segment: opener.id,
+    element: name,
+    expected,
+    actual,
+    message: `Only guide ${expected} is read; ${name} is '${actual}', so this ${skipped} is skipped`,
+    offset: elementOffset(opener, position),
+    segmentNumber: opener.segmentNumber,
+  };
+}
+
+/** Where element `position` (from 1) of `segment` starts in the text. */
+const elementOffset = (segment: PositionedSegment, position: number) =>
+  segment.elements
+    .slice(0, position - 1)
+    .reduce(
+      (offset, value) => offset + value.length + 1,
+      segment.offset + segment.id.length + 1,
+    );
 
 const isLoop = (item: LoopContent): item is Loop => 'loop' in item;
 

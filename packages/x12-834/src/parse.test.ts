@@ -530,6 +530,102 @@ describe('tryParse', () => {
   });
 });
 
+describe('versions inside the interchange', () => {
+  const text = file834([...parties, ...subscriber]);
+  const set = text.slice(text.indexOf('ST*'), text.indexOf('GE*'));
+  const group = text.slice(text.indexOf('GS*'), text.indexOf('IEA*'));
+
+  /** The file with a second transaction set, `second`, in its group. */
+  const withSecondSet = (second: string) =>
+    text.replace(set, `${set}${second}`).replace('GE*1*1', 'GE*2*1');
+
+  /** The file with a second functional group, `second`, in its interchange. */
+  const withSecondGroup = (second: string) =>
+    text.replace(group, `${group}${second}`).replace('IEA*1', 'IEA*2');
+
+  const secondSet = set.replace(/\*0001/g, '*0002');
+  const secondGroup = group
+    .replace('*1*X*', '*2*X*')
+    .replace('GE*1*1', 'GE*1*2');
+
+  it.each([
+    ['another guide', 'ST*834*0002*005010X220~', '005010X220'],
+    ['no guide', 'ST*834*0002~', ''],
+  ])(
+    'skips a transaction set with %s in ST03, and reads the others',
+    (_, st, actual) => {
+      const file = withSecondSet(
+        secondSet.replace('ST*834*0002*005010X220A1~', st),
+      );
+      const { value, issues } = tryParse(file);
+      expect(value.transactionSets).toHaveLength(1);
+      expect(value.transactionSets[0]?.header.reference).toBe('REF-1');
+      const at = file.indexOf('ST*834*0002') + 'ST*834*0002*'.length;
+      expect(issues).toEqual([
+        {
+          kind: 'unsupported-version',
+          severity: 'error',
+          segment: 'ST',
+          element: 'ST03',
+          expected: '005010X220A1',
+          actual,
+          message: expect.stringContaining('005010X220A1'),
+          offset: at,
+          segmentNumber: 14,
+        },
+      ]);
+    },
+  );
+
+  it('skips every transaction set in a group with another guide in GS08', () => {
+    const file = withSecondGroup(
+      secondGroup
+        .replace('*2*X*005010X220A1~', '*2*X*005010X220~')
+        .replace(/\*0001/g, '*0002'),
+    );
+    const { value, issues } = tryParse(file);
+    expect(value.transactionSets).toHaveLength(1);
+    const gs = file.indexOf('GS*', file.indexOf('GE*'));
+    expect(issues).toEqual([
+      {
+        kind: 'unsupported-version',
+        severity: 'error',
+        segment: 'GS',
+        element: 'GS08',
+        expected: '005010X220A1',
+        actual: '005010X220',
+        message: expect.stringContaining('005010X220A1'),
+        offset: file.indexOf('005010X220~', gs),
+        segmentNumber: 15,
+      },
+    ]);
+  });
+
+  it('reports one issue for the group, not one per transaction set', () => {
+    const file = text
+      .replace(set, `${set}${secondSet}`)
+      .replace('GE*1*1', 'GE*2*1')
+      .replace('*1*X*005010X220A1~', '*1*X*005010X220~');
+    const { value, issues } = tryParse(file);
+    expect(value.transactionSets).toEqual([]);
+    expect(issues).toMatchObject([
+      { kind: 'unsupported-version', element: 'GS08' },
+    ]);
+  });
+
+  it('does not check the body of a skipped transaction set', () => {
+    const file = withSecondSet(
+      secondSet
+        .replace('ST*834*0002*005010X220A1~', 'ST*834*0002*005010X220~')
+        .replace('DMG*D8*19800115*F', 'DMG*D8*19801315*F'),
+    );
+    const { issues } = tryParse(file);
+    expect(issues).toMatchObject([
+      { kind: 'unsupported-version', element: 'ST03' },
+    ]);
+  });
+});
+
 describe('parse', () => {
   it('returns the value when there is no issue', () => {
     const text = file834([...parties, ...subscriber]);
