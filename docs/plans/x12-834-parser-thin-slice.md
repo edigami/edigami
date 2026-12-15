@@ -79,7 +79,7 @@ One area per step. Each adds its spec entries with citations, its model fields, 
 
 18. **Many seeds (decision 9).** Every scenario built from seeds 1 to 500 parses with no issue and matches its truth. Measure the time; it runs in `pnpm test` unless it is too slow, in which case it moves next to the faker's nightly run.
 19. **Large file (decision 9).** A 10,000-member file built at test time and never written to disk; measure, then set the budget (G2). Measured: a 2.4 MB file, parsed in a median of 193 ms over nine runs; the budget is 600 ms, building and rendering left out.
-20. **TR3 trigger (decision 4).** A test counts the spec entries cited to `pyx12` alone and fails above 10, saying to buy the TR3.
+20. **TR3 trigger (decision 4).** A test counts the spec entries cited to `pyx12` alone and fails above the limit, saying to buy the TR3. Counted: 21, 18 of them in the loops v1 recognizes but doesn't read; the limit was raised from 10 to 25 (RFC 00003, decision 4).
 
 ### F. Docs and release
 
