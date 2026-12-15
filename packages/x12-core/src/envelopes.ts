@@ -1,4 +1,5 @@
-import type { ParseResult, X12Issue } from './issues.ts';
+import { elementOffset } from './elements.ts';
+import type { IssueKind, ParseResult, X12Issue } from './issues.ts';
 import type { PositionedSegment } from './reader.ts';
 
 /**
@@ -15,6 +16,28 @@ export interface EnvelopeSpec {
   readonly closer?: string;
   /** Name of the envelope this one sits directly inside; absent for the outermost one. */
   readonly within?: string;
+  /**
+   * The closer's element that counts what the envelope holds: every segment
+   * from opener to closer, both included, or the envelopes of one name
+   * directly inside it. Absent when nothing is counted.
+   */
+  readonly count?: {
+    /** The element's position in the closer, from 1. */
+    readonly element: number;
+    readonly of: 'segments' | { readonly envelope: string };
+    readonly kind: IssueKind;
+  };
+  /**
+   * The control number the closer repeats from the opener. Absent when
+   * there is none.
+   */
+  readonly controlNumber?: {
+    /** The element's position in the opener, from 1. */
+    readonly opener: number;
+    /** The element's position in the closer, from 1. */
+    readonly closer: number;
+    readonly kind: IssueKind;
+  };
 }
 
 /** An envelope found in a stream of segments. */
@@ -35,6 +58,16 @@ export const interchangeEnvelope: EnvelopeSpec = {
   name: 'interchange',
   opener: 'ISA',
   closer: 'IEA',
+  count: {
+    element: 1,
+    of: { envelope: 'functional-group' },
+    kind: 'iea-count-mismatch',
+  },
+  controlNumber: {
+    opener: 13,
+    closer: 2,
+    kind: 'interchange-control-number-mismatch',
+  },
 };
 
 /** `GS` … `GE`: transaction sets of the same functional kind. */
@@ -43,6 +76,16 @@ export const functionalGroupEnvelope: EnvelopeSpec = {
   opener: 'GS',
   closer: 'GE',
   within: 'interchange',
+  count: {
+    element: 1,
+    of: { envelope: 'transaction-set' },
+    kind: 'ge-count-mismatch',
+  },
+  controlNumber: {
+    opener: 6,
+    closer: 2,
+    kind: 'group-control-number-mismatch',
+  },
 };
 
 /** `ST` … `SE`: the body of one transaction set. */
@@ -51,6 +94,12 @@ export const transactionSetEnvelope: EnvelopeSpec = {
   opener: 'ST',
   closer: 'SE',
   within: 'functional-group',
+  count: { element: 1, of: 'segments', kind: 'se-count-mismatch' },
+  controlNumber: {
+    opener: 2,
+    closer: 2,
+    kind: 'transaction-control-number-mismatch',
+  },
 };
 
 /**
@@ -80,8 +129,8 @@ interface DraftEnvelope {
 
 /**
  * Groups segments, as {@link readSegments} yields them, into nested
- * envelopes. It checks nesting only: the counts and control numbers are not
- * checked yet.
+ * envelopes, and checks each one's count and control number when its own
+ * closer closes it.
  *
  * Faults are issues, not exceptions (RFC 00003, decision 5), and each one
  * gives one issue:
@@ -91,14 +140,23 @@ interface DraftEnvelope {
  *   the envelope segments allowed there. Reading goes on: the envelope still
  *   opens where it is found, and a closer out of order closes the envelope it
  *   belongs to and every envelope open inside it.
+ * - the spec's count kind, such as `se-count-mismatch`, when the closer's
+ *   count isn't what the envelope holds, and its control-number kind, such
+ *   as `interchange-control-number-mismatch`, when the closer doesn't repeat
+ *   the opener's. `expected` is the right value, `actual` what the closer
+ *   has: a count as a number when it is one. Not checked for an envelope a
+ *   closer out of order closes, already reported once.
  * - `truncated` when the segments end with an envelope still open, given once
- *   for the outermost one, with where the last segment ends.
+ *   for the outermost one, at `textLength`: the text's length, which the
+ *   segments can't tell past a final line break. It defaults to where the
+ *   last segment ends.
  *
  * A segment outside every envelope is left out of `value`.
  */
 export function parseEnvelopes(
   segments: Iterable<PositionedSegment>,
   specs: readonly EnvelopeSpec[] = standardEnvelopeSpecs,
+  textLength?: number,
 ): ParseResult<Envelope[]> {
   const byOpener = new Map(specs.map((spec) => [spec.opener, spec]));
   const closers = new Set(specs.flatMap((spec) => spec.closer ?? []));
@@ -151,6 +209,7 @@ export function parseEnvelopes(
     } else if (current?.spec.closer === segment.id) {
       current.closer = segment;
       open.pop();
+      issues.push(...checkCounts(current, segment));
     } else if (closers.has(segment.id)) {
       misplaced(
         segment,
@@ -167,7 +226,7 @@ export function parseEnvelopes(
 
   const [outermost] = open;
   if (outermost?.spec.closer !== undefined && last !== undefined) {
-    const end = endOf(last);
+    const end = textLength ?? endOf(last);
     issues.push({
       kind: 'truncated',
       severity: 'error',
@@ -179,6 +238,78 @@ export function parseEnvelopes(
     });
   }
   return { value: roots, issues };
+}
+
+/** The issues of `envelope`'s count and control number, as its spec sets them. */
+function checkCounts(
+  envelope: DraftEnvelope,
+  closer: PositionedSegment,
+): X12Issue[] {
+  const { count, controlNumber, closer: closerId = '' } = envelope.spec;
+  const issues: X12Issue[] = [];
+  const issue = (
+    kind: IssueKind,
+    position: number,
+    expected: string | number,
+    actual: string | number,
+    message: string,
+  ) =>
+    issues.push({
+      kind,
+      severity: 'error',
+      segment: closerId,
+      element: `${closerId}${String(position).padStart(2, '0')}`,
+      expected,
+      actual,
+      message,
+      offset: elementOffset(closer, position),
+      segmentNumber: closer.segmentNumber,
+    });
+
+  if (count) {
+    const written = closer.elements[count.element - 1] ?? '';
+    const actual = /^\d+$/.test(written) ? Number(written) : written;
+    const expected =
+      count.of === 'segments'
+        ? segmentsIn(envelope)
+        : envelope.content.filter(
+            (item) =>
+              'spec' in item &&
+              typeof count.of === 'object' &&
+              item.spec.name === count.of.envelope,
+          ).length;
+    if (actual !== expected) {
+      issue(
+        count.kind,
+        count.element,
+        expected,
+        actual,
+        `${closerId} says ${envelope.spec.name} holds ${written || 'nothing'}, but it holds ${expected}`,
+      );
+    }
+  }
+  if (controlNumber) {
+    const expected = envelope.opener.elements[controlNumber.opener - 1] ?? '';
+    const actual = closer.elements[controlNumber.closer - 1] ?? '';
+    if (actual !== expected) {
+      issue(
+        controlNumber.kind,
+        controlNumber.closer,
+        expected,
+        actual,
+        `${closerId} repeats control number ${actual || 'nothing'}, but ${envelope.opener.id} has ${expected || 'nothing'}`,
+      );
+    }
+  }
+  return issues;
+}
+
+/** How many segments `envelope` holds, its opener and closer included. */
+function segmentsIn(envelope: DraftEnvelope): number {
+  return envelope.content.reduce(
+    (total, item) => total + ('spec' in item ? segmentsIn(item) : 1),
+    envelope.closer ? 2 : 1,
+  );
 }
 
 /**

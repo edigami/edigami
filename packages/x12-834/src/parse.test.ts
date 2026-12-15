@@ -501,8 +501,20 @@ describe('tryParse', () => {
 
   it('reports the envelope and reader issues too', () => {
     const text = file834([...parties, ...subscriber]);
-    const { issues } = tryParse(text.slice(0, text.indexOf('GE*')));
-    expect(issues.map((i) => i.kind)).toEqual(['truncated']);
+    const cut = text.slice(0, text.indexOf('GE*'));
+    const { issues } = tryParse(cut);
+    expect(issues).toMatchObject([{ kind: 'truncated', actual: cut.length }]);
+  });
+
+  it('reports a count the envelope checks get wrong', () => {
+    const text = file834([...parties, ...subscriber]).replace(
+      /SE\*(\d+)\*/,
+      (_, count: string) => `SE*${Number(count) + 1}*`,
+    );
+    const { issues } = tryParse(text);
+    expect(issues).toMatchObject([
+      { kind: 'se-count-mismatch', segment: 'SE', element: 'SE01' },
+    ]);
   });
 
   it('reads every transaction set in the file', () => {

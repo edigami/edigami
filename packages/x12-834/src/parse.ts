@@ -7,6 +7,7 @@ import {
   type PositionedSegment,
   parseEnvelopes,
   readSegments,
+  standardEnvelopeSpecs,
   toIsoDate,
   X12Error,
   type X12Issue,
@@ -47,7 +48,11 @@ export function tryParse(text: string): ParseResult<Enrollment834File> {
     else if (item.type === 'segment') segments.push(item);
     else if (item.type === 'delimiters') component = item.delimiters.component;
   }
-  const envelopes = parseEnvelopes(segments);
+  const envelopes = parseEnvelopes(
+    segments,
+    standardEnvelopeSpecs,
+    text.length,
+  );
   issues.push(...envelopes.issues);
 
   const transactionSets: BenefitEnrollment[] = [];

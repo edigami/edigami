@@ -109,7 +109,10 @@ function problemWith(
  * Where element `position` starts in the text: after the segment ID and one
  * separator per element, each a single character.
  */
-const elementOffset = (segment: PositionedSegment, position: number) =>
+export const elementOffset = (
+  segment: PositionedSegment,
+  position: number,
+): number =>
   segment.elements
     .slice(0, position - 1)
     .reduce(
