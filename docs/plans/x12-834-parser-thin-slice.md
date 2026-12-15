@@ -84,7 +84,7 @@ One area per step. Each adds its spec entries with citations, its model fields, 
 ### F. Docs and release
 
 21. **Docs.** `x12-834`'s README: what it reads, `parse` and `tryParse`, the issue list, the BOM note of decision 3 and what v1 doesn't read; its code example runs as a test, as the faker's quick start does. `x12-core`'s README names the envelopes, the reader and the spec types. Writing it showed that a caller couldn't import `X12Error`, which `parse` throws, from `x12-834`, so `x12-834` now re-exports it, `issueKinds` and the issue types from `x12-core`. Both `jsr.json` files now include `README.md`, which JSR left out, and each README's links are absolute, so they work on npm and JSR; a test checks them.
-22. **Release.** Read every pending changeset together, then merge the "Version Packages" pull request (G4). Update RFC 00003: its first Follow-ups row delivered, so the RFC can move toward DONE.
+22. **Release.** Read every pending changeset together, then merge the "Version Packages" pull request (G4). Before it, the published packages became one Changesets fixed group, so they always share a version: this release publishes both as 0.3.0. Update RFC 00003: its first Follow-ups row delivered, so the RFC can move toward DONE.
 
 ## Files
 

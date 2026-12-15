@@ -5,7 +5,7 @@
   "changelog": "@changesets/cli/changelog",
   "commit": false,
   "updateInternalDependencies": "patch",
-  "fixed": [],
+  "fixed": [["@edigami/x12-834", "@edigami/x12-core"]],
   "linked": [],
   "ignore": [],
   "___experimentalUnsafeOptions_WILL_CHANGE_IN_PATCH": {
