@@ -1,16 +1,24 @@
 // Reads committed fixtures from disk (RFC 00001, Repo changes item 2). Tests
 // run on Node.js only, so they may use node:fs/promises; tsconfig.test.json
 // gives them Node's types and keeps those types away from the published code.
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { type Envelope, parseEnvelopes } from './envelopes.ts';
-import { readSegments } from './reader.ts';
-import type { Segment } from './segments.ts';
+import { type PositionedSegment, readSegments } from './reader.ts';
 
-const validFolder = fileURLToPath(
-  new URL('../../../fixtures/x12/envelope/valid/', import.meta.url),
+const fixturesFolder = fileURLToPath(
+  new URL('../../../fixtures/x12/', import.meta.url),
 );
+const envelopeFolder = `${fixturesFolder}envelope/valid/`;
+const benefitEnrollmentFolder = `${fixturesFolder}834/005010X220A1/valid/`;
+
+/** The IDs of the valid fixtures in `folder`, from their `.x12` files. */
+const idsIn = async (folder: string) =>
+  (await readdir(folder))
+    .filter((name) => name.endsWith('.x12'))
+    .map((name) => name.slice(0, -'.x12'.length))
+    .sort();
 
 /** The parts of a `.truth.json` sidecar this test checks. */
 interface Truth {
@@ -21,46 +29,64 @@ interface Truth {
   }[];
 }
 
-const readFixture = async (id: string) => ({
-  x12: await readFile(`${validFolder}${id}.x12`, 'utf8'),
-  truth: JSON.parse(
-    await readFile(`${validFolder}${id}.truth.json`, 'utf8'),
-  ) as Truth,
-});
+const parseFixture = async (folder: string, id: string) => {
+  const x12 = await readFile(`${folder}${id}.x12`, 'utf8');
+  return parseEnvelopes(
+    [...readSegments([x12])].filter((item) => item.type === 'segment'),
+  );
+};
 
-const envelopesIn = (content: readonly (Envelope | Segment)[] = []) =>
+const envelopesIn = (content: readonly (Envelope | PositionedSegment)[] = []) =>
   content.filter((item): item is Envelope => 'opener' in item);
 
-describe('envelope fixtures', () => {
-  it('finds in one-set-one-line the envelopes its truth file lists', async () => {
-    const { x12, truth } = await readFixture('one-set-one-line');
+describe('envelope fixtures', async () => {
+  it.each(await idsIn(envelopeFolder))(
+    'finds in %s the envelopes its truth file lists',
+    async (id) => {
+      const truth = JSON.parse(
+        await readFile(`${envelopeFolder}${id}.truth.json`, 'utf8'),
+      ) as Truth;
 
-    const interchanges = parseEnvelopes(
-      [...readSegments([x12])].filter((item) => item.type === 'segment'),
-    );
+      const { value, issues } = await parseFixture(envelopeFolder, id);
 
-    expect(interchanges).toHaveLength(1);
-    const [interchange] = envelopesIn(interchanges);
-    // ISA13, GS06, ST02 and SE01.
-    expect(interchange?.opener.elements[12]).toBe(
-      truth.interchange.controlNumber,
-    );
-    expect(
-      envelopesIn(interchange?.content).map((group) => ({
-        controlNumber: group.opener.elements[5],
-        transactionSets: envelopesIn(group.content).map((transactionSet) => ({
-          controlNumber: transactionSet.opener.elements[1],
-          segmentCount: Number(transactionSet.closer?.elements[0]),
+      expect(issues).toEqual([]);
+      expect(value).toHaveLength(1);
+      const [interchange] = envelopesIn(value);
+      // ISA13, GS06, ST02 and SE01.
+      expect(interchange?.opener.elements[12]).toBe(
+        truth.interchange.controlNumber,
+      );
+      expect(
+        envelopesIn(interchange?.content).map((group) => ({
+          controlNumber: group.opener.elements[5],
+          transactionSets: envelopesIn(group.content).map((transactionSet) => ({
+            controlNumber: transactionSet.opener.elements[1],
+            segmentCount: Number(transactionSet.closer?.elements[0]),
+          })),
         })),
-      })),
-    ).toEqual(
-      truth.groups.map((group) => ({
-        controlNumber: group.controlNumber,
-        transactionSets: group.transactionSets.map((set) => ({
-          controlNumber: set.controlNumber,
-          segmentCount: set.segmentCount,
+      ).toEqual(
+        truth.groups.map((group) => ({
+          controlNumber: group.controlNumber,
+          transactionSets: group.transactionSets.map((set) => ({
+            controlNumber: set.controlNumber,
+            segmentCount: set.segmentCount,
+          })),
         })),
-      })),
-    );
-  });
+      );
+    },
+  );
+});
+
+describe('valid 834 fixtures', async () => {
+  it.each(await idsIn(benefitEnrollmentFolder))(
+    'nests %s with no issue',
+    async (id) => {
+      const { value, issues } = await parseFixture(benefitEnrollmentFolder, id);
+
+      expect(issues).toEqual([]);
+      expect(value.map((envelope) => envelope.spec.name)).toEqual([
+        'interchange',
+      ]);
+    },
+  );
 });

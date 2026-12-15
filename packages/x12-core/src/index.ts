@@ -12,6 +12,7 @@ export { type Delimiters, type IsaReading, readIsa } from './isa.ts';
 export {
   type IssueKind,
   issueKinds,
+  type ParseResult,
   X12Error,
   type X12Issue,
 } from './issues.ts';

@@ -89,6 +89,16 @@ export interface X12Issue {
 }
 
 /**
+ * What a parser that reports issues returns (RFC 00003, decision 5): what it
+ * read, and every issue it found on the way. `value` holds what was read even
+ * when there are issues.
+ */
+export interface ParseResult<T> {
+  readonly value: T;
+  readonly issues: readonly X12Issue[];
+}
+
+/**
  * Thrown by `parse` when a file has any issue. It holds the whole list, so a
  * caller who catches it loses nothing that `tryParse` would have returned.
  */
