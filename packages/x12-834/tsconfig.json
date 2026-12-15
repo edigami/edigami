@@ -1,4 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src"]
+  "include": ["src"],
+  // Tests run only on Node.js and read fixtures with node:fs/promises, so they
+  // are checked by tsconfig.test.json, with Node's types. The published code
+  // must not see those types (RFC 00001, Repo changes item 2).
+  "exclude": ["src/**/*.test.ts"]
 }

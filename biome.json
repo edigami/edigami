@@ -60,6 +60,26 @@
           }
         }
       }
+    },
+    {
+      "includes": [
+        "packages/x12-834/src/**",
+        "!packages/x12-834/src/**/*.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@edigami/x12-834-faker": "The faker is a devDependency for tests only (RFC 00003, decision 9). Import it from *.test.ts files alone."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "assist": {

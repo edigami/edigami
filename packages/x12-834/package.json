@@ -27,9 +27,13 @@
   },
   "scripts": {
     "build": "tsdown",
-    "typecheck": "tsc"
+    "typecheck": "tsc && tsc -p tsconfig.test.json"
   },
   "dependencies": {
     "@edigami/x12-core": "workspace:^"
+  },
+  "devDependencies": {
+    "@edigami/x12-834-faker": "workspace:*",
+    "@types/node": "^22.20.7"
   }
 }
