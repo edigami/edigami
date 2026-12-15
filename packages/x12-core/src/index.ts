@@ -8,4 +8,10 @@ export {
   standardEnvelopeSpecs,
   transactionSetEnvelope,
 } from './envelopes.ts';
+export {
+  type IssueKind,
+  issueKinds,
+  X12Error,
+  type X12Issue,
+} from './issues.ts';
 export { parseSegment, type Segment, splitSegments } from './segments.ts';
