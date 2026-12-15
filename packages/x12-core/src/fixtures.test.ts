@@ -5,7 +5,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { type Envelope, parseEnvelopes } from './envelopes.ts';
-import { parseSegment, type Segment, splitSegments } from './segments.ts';
+import { readSegments } from './reader.ts';
+import type { Segment } from './segments.ts';
 
 const validFolder = fileURLToPath(
   new URL('../../../fixtures/x12/envelope/valid/', import.meta.url),
@@ -13,7 +14,6 @@ const validFolder = fileURLToPath(
 
 /** The parts of a `.truth.json` sidecar this test checks. */
 interface Truth {
-  delimiters: { element: string; segment: string };
   interchange: { controlNumber: string };
   groups: {
     controlNumber: string;
@@ -34,10 +34,9 @@ const envelopesIn = (content: readonly (Envelope | Segment)[] = []) =>
 describe('envelope fixtures', () => {
   it('finds in one-set-one-line the envelopes its truth file lists', async () => {
     const { x12, truth } = await readFixture('one-set-one-line');
-    const { element, segment } = truth.delimiters;
 
     const interchanges = parseEnvelopes(
-      splitSegments(x12, segment).map((s) => parseSegment(s, element)),
+      [...readSegments([x12])].filter((item) => item.type === 'segment'),
     );
 
     expect(interchanges).toHaveLength(1);

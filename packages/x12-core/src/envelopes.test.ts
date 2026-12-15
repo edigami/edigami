@@ -8,10 +8,14 @@ import {
   standardEnvelopeSpecs,
   transactionSetEnvelope,
 } from './envelopes.ts';
-import { parseSegment, splitSegments } from './segments.ts';
+import { parseSegment } from './segments.ts';
 
+/** Splits inline test text, with no ISA delimiters to read, on `~`. */
 const segmentsOf = (text: string) =>
-  splitSegments(text).map((s) => parseSegment(s));
+  text
+    .split('~')
+    .filter((s) => s !== '')
+    .map((s) => parseSegment(s));
 
 describe('the standard envelopes', () => {
   it('use X12 names (RFC 00003, decision 10)', () => {

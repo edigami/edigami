@@ -12,3 +12,5 @@
 | `exchange-receipt` / `exchangeReceiptSpec` | `interchange-acknowledgment` / `interchangeAcknowledgmentEnvelope` |
 
 The `EnvelopeSpec` type and `standardEnvelopeSpecs` keep their names. `parseEnvelopes`'s messages use the new names, for example "GS must sit inside interchange". The old names aren't kept as aliases.
+
+**Breaking:** `splitSegments` is removed. It took the terminator as an argument instead of reading it from ISA, and trimmed all whitespace around each segment, which drops spaces and tabs that are data. Use `readSegments` instead. `parseSegment` stays.
