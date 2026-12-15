@@ -16,6 +16,9 @@ import { tryParse } from './parse.ts';
 const validFolder = fileURLToPath(
   new URL('../../../fixtures/x12/834/005010X220A1/valid/', import.meta.url),
 );
+const invalidFolder = fileURLToPath(
+  new URL('../../../fixtures/x12/834/005010X220A1/invalid/', import.meta.url),
+);
 
 /** Every valid 834 fixture: a test below checks none is missing. */
 const fixtureIds = [
@@ -249,3 +252,62 @@ describe.each(fixtureIds)('valid fixture %s', (id) => {
     );
   });
 });
+
+/** The part of an invalid fixture's `.error.json` sidecar this test checks. */
+interface Sidecar {
+  error: {
+    kind: string;
+    segment: string;
+    element?: string;
+    expected: string;
+    actual: string;
+  };
+}
+
+/** Every invalid 834 fixture: a test below checks none is missing. */
+const invalidFixtureIds = [
+  'invalid-code-bgn08',
+  'invalid-code-dmg03-dependent',
+  'invalid-code-hd03-second-coverage',
+  'invalid-code-ins03',
+  'unknown-segment-clm-in-dependent',
+  'unknown-segment-in-header',
+  'unknown-segment-in-member',
+];
+
+it('lists every invalid fixture on disk', async () => {
+  const onDisk = (await readdir(invalidFolder))
+    .filter((name) => name.endsWith('.x12'))
+    .map((name) => name.slice(0, -'.x12'.length));
+  expect(invalidFixtureIds).toEqual(onDisk.sort());
+});
+
+// RFC 00003, decision 5: the sidecar names one value the guide allows, as
+// `expected`; the parser lists them all, as `allowed`, so `expected` must be
+// one of them.
+it.each(invalidFixtureIds)(
+  'gives invalid fixture %s exactly the one issue its sidecar names',
+  async (id) => {
+    const x12 = await readFile(`${invalidFolder}${id}.x12`, 'utf8');
+    const { error } = JSON.parse(
+      await readFile(`${invalidFolder}${id}.error.json`, 'utf8'),
+    ) as Sidecar;
+
+    const { issues } = tryParse(x12);
+
+    expect(issues).toHaveLength(1);
+    const [issue] = issues;
+    expect({
+      kind: issue?.kind,
+      segment: issue?.segment,
+      element: issue?.element,
+      actual: issue?.actual,
+    }).toEqual({
+      kind: error.kind,
+      segment: error.segment,
+      element: error.element,
+      actual: error.actual,
+    });
+    expect(issue?.allowed).toContain(error.expected);
+  },
+);
