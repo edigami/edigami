@@ -1,3 +1,13 @@
+// What a caller of `parse` and `tryParse` needs from `x12-core`, so one
+// import from this package is enough: a caller's package manager may not let
+// it import `x12-core`, a dependency of this package, directly.
+export {
+  type IssueKind,
+  issueKinds,
+  type ParseResult,
+  X12Error,
+  type X12Issue,
+} from '@edigami/x12-core';
 export {
   actionCodes,
   genderCodes,

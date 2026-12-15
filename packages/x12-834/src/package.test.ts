@@ -67,6 +67,15 @@ describe('@edigami/x12-834 and the faker', () => {
     expect(jsr.publish.exclude).toContain('src/**/*.test.ts');
   });
 
+  it('publishes the README to JSR, as npm always does', () => {
+    expect(jsr.publish.include).toContain('README.md');
+  });
+
+  it('publishes the README examples nowhere', () => {
+    // npm gets only dist/, which tsdown builds from src/index.ts alone.
+    expect(jsr.publish.exclude).toContain('src/examples/**');
+  });
+
   it('refuses the faker in non-test source, and allows it in a test', async () => {
     const probe =
       "import { scenarios } from '@edigami/x12-834-faker';\n\nexport const s = scenarios;\n";
