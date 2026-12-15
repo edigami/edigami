@@ -32,6 +32,7 @@ The tools and platforms chosen for the `@edigami` packages.
 
 - In the repo, `exports` in `package.json` points at `src/index.ts`, so packages and tests use each other's source without building first.
 - When published to npm, `publishConfig.exports` replaces it with the built `dist/` files.
+- `publishConfig` also adds top-level `types` and `main` for the same files, because TypeScript's older `moduleResolution: "node"` ignores `exports`. A test checks every published package has them.
 - JSR publishes the TypeScript source in `src/` as described by `jsr.json`, without test files.
 - Relative imports use the `.ts` extension, which Deno and JSR require.
 - `tsconfig.base.json` includes only the `ES2022` library, with no DOM or Node.js types. A package that relies on runtime-specific APIs fails type-checking, which keeps packages portable across the target environments.
