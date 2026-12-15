@@ -93,6 +93,23 @@ export interface Member {
   readonly disabilities?: readonly Disability[];
   /** Loop 2300, one per HD, in file order. */
   readonly coverages: readonly Coverage[];
+  /**
+   * Loop 2700, one per LX between LS*2700 and LE*2700, in file order; left
+   * out when none is sent. HCA sends Medicare Part D this way.
+   */
+  readonly reportingCategories?: readonly ReportingCategory[];
+}
+
+/** Loop 2700, and the loop 2750 in it: one reporting category. */
+export interface ReportingCategory {
+  /** N102, with N101 `75`: what the category is, such as `MCARE PRTD IND`. */
+  readonly name: string;
+  /** REF01, for example `ZZ` mutually defined. */
+  readonly referenceQualifier?: string;
+  /** REF02: the category's value, such as `Y`. */
+  readonly reference?: string;
+  /** DTP*007: the category's date. */
+  readonly date?: string;
 }
 
 /** Loop 2200: one DSB segment and its dates. */

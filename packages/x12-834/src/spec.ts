@@ -8,7 +8,8 @@
 // a segment sits in and how often it may repeat.
 //
 // The spec grows with the plan's steps: for now it holds the header, 1000A,
-// 1000B, and in loop 2000 the loops 2100A, 2100B, 2100C, 2200 and 2300.
+// 1000B, and in loop 2000 the loops 2100A, 2100B, 2100C, 2200, 2300, 2700
+// and 2750.
 import type {
   LoopSpec,
   SegmentUse,
@@ -125,6 +126,40 @@ const healthCoverage2300: LoopSpec = {
   ],
 };
 
+/**
+ * Loop 2750: one reporting category, named by N1*75, with its value in REF
+ * or DTP*007.
+ */
+const reportingCategory2750: LoopSpec = {
+  loop: '2750',
+  max: 1,
+  source: 'HCA-4.12 #212–239; pyx12 2750',
+  content: [
+    {
+      segment: 'N1',
+      qualifier: { position: 1, values: ['75'] },
+      source: 'HCA-4.12 #212–239',
+    },
+    { segment: 'REF', max: 1, source: 'HCA-4.12 #212–239' },
+    {
+      segment: 'DTP',
+      max: 1,
+      qualifier: { position: 1, values: ['007'] },
+      source: 'HCA-4.12 #212–239',
+    },
+  ],
+};
+
+/** Loop 2700: one LX, opening one reporting category. */
+const reportingCategories2700: LoopSpec = {
+  loop: '2700',
+  source: 'HCA-4.12 #212–239; pyx12 2700',
+  content: [
+    { segment: 'LX', source: 'HCA-4.12 #212–239' },
+    reportingCategory2750,
+  ],
+};
+
 /** Loop 2000: one member, what happened to them and their loops. */
 const member2000: LoopSpec = {
   loop: '2000',
@@ -148,6 +183,22 @@ const member2000: LoopSpec = {
     mailingAddress2100C,
     disability2200,
     healthCoverage2300,
+    // LS*2700 and LE*2700 wrap the reporting categories. pyx12 puts them in
+    // a loop of their own, LS_LOOP, which the guide doesn't name; here they
+    // sit in loop 2000, so LE closes 2700 and nothing in it may follow.
+    {
+      segment: 'LS',
+      max: 1,
+      qualifier: { position: 1, values: ['2700'] },
+      source: 'HCA-4.12 #212–239; pyx12 LS_LOOP LS',
+    },
+    reportingCategories2700,
+    {
+      segment: 'LE',
+      max: 1,
+      qualifier: { position: 1, values: ['2700'] },
+      source: 'HCA-4.12 #212–239; pyx12 LS_LOOP LE',
+    },
   ],
 };
 

@@ -245,6 +245,65 @@ describe('tryParse', () => {
     expect(adult).not.toHaveProperty('disabilities');
   });
 
+  it('reads loops 2700 and 2750, the reporting categories, after the coverages', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber,
+        'LS*2700',
+        'LX*1',
+        'N1*75*MCARE PRTD IND',
+        'REF*ZZ*Y',
+        'LX*2',
+        'N1*75*MCARE PRTD DT',
+        'DTP*007*D8*20270101',
+        'LE*2700',
+      ]),
+    );
+    expect(issues).toEqual([]);
+    const member = value.transactionSets[0]?.members[0];
+    expect(member?.coverages).toHaveLength(1);
+    expect(member?.reportingCategories).toEqual([
+      { name: 'MCARE PRTD IND', referenceQualifier: 'ZZ', reference: 'Y' },
+      { name: 'MCARE PRTD DT', date: '2027-01-01' },
+    ]);
+  });
+
+  it('ends the reporting categories at LE, and leaves them out when not sent', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber,
+        'LS*2700',
+        'LX*1',
+        'N1*75*CATEGORY',
+        'LE*2700',
+        ...subscriber,
+      ]),
+    );
+    expect(issues).toEqual([]);
+    const [first, second] = value.transactionSets[0]?.members ?? [];
+    expect(first?.reportingCategories).toEqual([{ name: 'CATEGORY' }]);
+    expect(second).not.toHaveProperty('reportingCategories');
+  });
+
+  it('reports an LX after LE: the categories have ended', () => {
+    const { issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber,
+        'LS*2700',
+        'LX*1',
+        'N1*75*CATEGORY',
+        'LE*2700',
+        'LX*2',
+      ]),
+    );
+    expect(issues.map((issue) => [issue.kind, issue.segment])).toEqual([
+      ['unknown-segment', 'LX'],
+    ]);
+  });
+
   it('gives one member per INS and one coverage per HD, in file order', () => {
     const { value } = tryParse(
       file834([

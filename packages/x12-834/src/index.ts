@@ -10,6 +10,7 @@ export type {
   Member,
   Party,
   PersonName,
+  ReportingCategory,
 } from './model.ts';
 export { parse, tryParse } from './parse.ts';
 export { benefitEnrollmentSpec } from './spec.ts';

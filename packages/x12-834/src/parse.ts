@@ -22,6 +22,7 @@ import type {
   Member,
   Party,
   PersonName,
+  ReportingCategory,
 } from './model.ts';
 import { benefitEnrollmentSpec } from './spec.ts';
 
@@ -166,6 +167,7 @@ function memberOf({ content }: Loop): Member {
   const mailingAddress = mailing && addressOf(mailing.content);
   const disabled = element(ins, 10);
   const disabilities = loopsIn(content, '2200').map(disabilityOf);
+  const categories = loopsIn(content, '2700').map(reportingCategoryOf);
   return {
     subscriber: element(ins, 1) === 'Y',
     relationship: element(ins, 2),
@@ -186,6 +188,7 @@ function memberOf({ content }: Loop): Member {
     ...(mailingAddress === undefined ? {} : { mailingAddress }),
     ...(disabilities.length === 0 ? {} : { disabilities }),
     coverages: loopsIn(content, '2300').map(coverageOf),
+    ...(categories.length === 0 ? {} : { reportingCategories: categories }),
   };
 }
 
@@ -240,6 +243,18 @@ function disabilityOf({ content }: Loop): Disability {
     type: element(segmentIn(content, 'DSB'), 1),
     ...optional('start', dateIn(content, '360')),
     ...optional('end', dateIn(content, '361')),
+  };
+}
+
+/** Loop 2700: its 2750's N1*75 name, REF and DTP*007. */
+function reportingCategoryOf({ content }: Loop): ReportingCategory {
+  const category = loopsIn(content, '2750')[0]?.content ?? [];
+  const ref = segmentIn(category, 'REF');
+  return {
+    name: element(segmentIn(category, 'N1'), 2),
+    ...optional('referenceQualifier', element(ref, 1)),
+    ...optional('reference', element(ref, 2)),
+    ...optional('date', dateIn(category, '007')),
   };
 }
 
