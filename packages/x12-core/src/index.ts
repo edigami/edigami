@@ -8,6 +8,7 @@ export {
   standardEnvelopeSpecs,
   transactionSetEnvelope,
 } from './envelopes.ts';
+export { type Delimiters, type IsaReading, readIsa } from './isa.ts';
 export {
   type IssueKind,
   issueKinds,
