@@ -33,6 +33,7 @@ import {
 } from './identity.ts';
 import type {
   Address,
+  Broker,
   Communication,
   Contact,
   Coverage,
@@ -355,6 +356,7 @@ export class Transaction834Builder<Sender extends string = string> {
   readonly #sender: string;
   readonly #seed: number;
   #file: FileInput | undefined;
+  readonly #brokers: Broker[] = [];
   readonly #members: MemberEntry[] = [];
 
   /**
@@ -386,6 +388,27 @@ export class Transaction834Builder<Sender extends string = string> {
    */
   file(input: FileInput): this {
     this.#file = input;
+    return this;
+  }
+
+  /**
+   * Adds a broker: a loop 1000C (N1*BO) after the payer, in the order added.
+   * Throws if the name or ID has a character with no ASCII form, or if a
+   * second broker has the same N103: WAHBE sends at most one agency (`FI`)
+   * and one person (`94`) (WAHBE-2025 pp.30–31).
+   */
+  addBroker(input: Broker): this {
+    const i = this.#brokers.length;
+    if (this.#brokers.some((b) => b.idQualifier === input.idQualifier)) {
+      throw new Error(
+        `brokers[${i}].idQualifier (N103) repeats "${input.idQualifier}": send at most one agency (FI) and one person (94)`,
+      );
+    }
+    this.#brokers.push({
+      name: cleanText(input.name, `brokers[${i}].name (N102)`),
+      idQualifier: input.idQualifier,
+      id: cleanText(input.id, `brokers[${i}].id (N104)`),
+    });
     return this;
   }
 
@@ -465,6 +488,9 @@ export class Transaction834Builder<Sender extends string = string> {
         idQualifier: v.payerIdQualifier,
         id: v.payerId,
       },
+      ...(this.#brokers.length === 0
+        ? {}
+        : { brokers: this.#brokers.map((b) => ({ ...b })) }),
       members: members(this.#members, v, this.#seed, file.asOf),
     };
     checkRules(model, this.#sender);

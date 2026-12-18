@@ -218,6 +218,38 @@ describe('Transaction834Builder', () => {
     ).toThrow("receiver 'ump' doesn't offer DEN (it offers HLT)");
   });
 
+  it('adds brokers in the order given, after cleaning their text', () => {
+    const model = builder()
+      .file(file)
+      .addBroker({ name: 'TÉST AGENCY', idQualifier: 'FI', id: 'EDIGAMI-A' })
+      .addBroker({ name: 'TEST PERSON', idQualifier: '94', id: 'EDIGAMI-P' })
+      .addSubscriber(person, (m) => m.addCoverage(health))
+      .build();
+    expect(model.brokers).toEqual([
+      { name: 'TEST AGENCY', idQualifier: 'FI', id: 'EDIGAMI-A' },
+      { name: 'TEST PERSON', idQualifier: '94', id: 'EDIGAMI-P' },
+    ]);
+    const plain = builder()
+      .file(file)
+      .addSubscriber(person, (m) => m.addCoverage(health))
+      .build();
+    expect(plain).not.toHaveProperty('brokers');
+  });
+
+  it('refuses a second broker with the same N103', () => {
+    const b = builder().addBroker({
+      name: 'TEST AGENCY',
+      idQualifier: 'FI',
+      id: 'EDIGAMI-A',
+    });
+    expect(() =>
+      b.addBroker({ name: 'TEST OTHER', idQualifier: 'FI', id: 'EDIGAMI-B' }),
+    ).toThrow('brokers[1].idQualifier (N103) repeats "FI"');
+    expect(() =>
+      builder().addBroker({ name: 'TEST ✓', idQualifier: '94', id: 'X' }),
+    ).toThrow('brokers[0].name (N102)');
+  });
+
   it('checks the AMT amounts on a coverage', () => {
     expect(() =>
       builder().addSubscriber(person, (m) =>

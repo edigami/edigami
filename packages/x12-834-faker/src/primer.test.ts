@@ -295,6 +295,15 @@ describe('annotate', () => {
     ]);
   });
 
+  it('reads N1*BO as a broker in loop 1000C', () => {
+    const rows = annotate(scenarioFixture(wahbeAddSubscriber).content);
+    const brokers = rows.filter((r) => r.name === 'N1*BO');
+    expect(brokers.map((r) => `${r.loop}: ${r.meaning}`)).toEqual([
+      '1000C: Broker: `EDIGAMI TEST BROKERAGE` (N102), with ID `EDIGAMI-BROKER-AGENCY` (N104), a federal taxpayer ID (N103 `FI`). A real file has a real ID here; fixtures use placeholders.',
+      '1000C: Broker: `TESTMAPLE TESTBROKER` (N102), with ID `EDIGAMI-BROKER-LICENSE` (N104), a code assigned by the receiving organization (N103 `94`). A real file has a real ID here; fixtures use placeholders.',
+    ]);
+  });
+
   it('reads DTP*300 as the signature date', () => {
     const rows = annotate(scenarioFixture(addSubscriberSignatureDate).content);
     const dtp = rows.find((r) => r.name === 'DTP*300');

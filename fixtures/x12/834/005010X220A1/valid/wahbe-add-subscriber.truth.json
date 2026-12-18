@@ -2,13 +2,14 @@
   "schemaVersion": 1,
   "scenario": {
     "id": "wahbe-add-subscriber",
-    "description": "One person enrolls in a health plan through the Exchange, with phone numbers and an email (PER), no tobacco use (HLH) and languages (LUI), in a changes-only file.",
+    "description": "One person enrolls in a health plan through the Exchange, with phone numbers and an email (PER), no tobacco use (HLH) and languages (LUI), through a broker agency and broker person (loop 1000C), in a changes-only file.",
     "tags": [
       "addition",
       "subscriber",
       "contact",
       "health",
       "language",
+      "broker",
       "changes-only"
     ]
   },
@@ -50,6 +51,18 @@
       "idQualifier": "FI",
       "id": "EDIGAMI-WA-HLTH"
     },
+    "brokers": [
+      {
+        "name": "EDIGAMI TEST BROKERAGE",
+        "idQualifier": "FI",
+        "id": "EDIGAMI-BROKER-AGENCY"
+      },
+      {
+        "name": "TESTMAPLE TESTBROKER",
+        "idQualifier": "94",
+        "id": "EDIGAMI-BROKER-LICENSE"
+      }
+    ],
     "members": [
       {
         "subscriber": true,

@@ -55,7 +55,7 @@ const actions: Codes = {
   '2': 'a changes-only file: only what changed since the last file',
   '4': 'an audit file: every enrolled member',
 };
-const entities: Codes = { P5: 'Sponsor', IN: 'Payer' };
+const entities: Codes = { P5: 'Sponsor', IN: 'Payer', BO: 'Broker' };
 const reportingLoops: Codes = { '2700': 'Medicare Part D' };
 const reportingCategories: Codes = {
   '1': 'the Medicare Part D indicator',
@@ -260,7 +260,14 @@ export function annotate(content: string): Annotation[] {
           meaning = `The reporting category: ${code(categoryNames, 2)} (N102 ${c(e(2))}), for a participant (N101 ${c('75')}).`;
           break;
         }
-        loop = e(1) === 'P5' ? '1000A' : e(1) === 'IN' ? '1000B' : '';
+        loop =
+          e(1) === 'P5'
+            ? '1000A'
+            : e(1) === 'IN'
+              ? '1000B'
+              : e(1) === 'BO'
+                ? '1000C'
+                : '';
         meaning = `${code(entities, 1)}: ${c(e(2))} (N102), with ID ${c(e(4))} (N104), a ${code(entityIdQualifiers, 3)} (${ref(3)}). A real file has a real ID here; fixtures use placeholders.`;
         break;
       }

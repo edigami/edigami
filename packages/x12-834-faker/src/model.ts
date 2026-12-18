@@ -20,6 +20,12 @@ export interface Enrollment834 {
   readonly sponsor: Party;
   /** Loop 1000B, N1*IN. */
   readonly payer: Party;
+  /**
+   * Loop 1000C, N1*BO, in file order: the brokers the members enrolled
+   * through. Only some senders send them, for example WAHBE: the broker
+   * agency and the broker person (WAHBE-2025 pp.30–31).
+   */
+  readonly brokers?: readonly Broker[];
   /** Loop 2000, in file order. */
   readonly members: readonly Member[];
 }
@@ -63,6 +69,19 @@ export interface Party {
   readonly name: string;
   /** N103, for example `FI` (federal tax ID). */
   readonly idQualifier: string;
+  /** N104. */
+  readonly id: string;
+}
+
+/** A broker: loop 1000C, N1*BO (WAHBE-2025 pp.30–31). */
+export interface Broker {
+  /** N102: the agency's name, or the person's. */
+  readonly name: string;
+  /**
+   * N103: `FI` (federal tax ID) for a broker agency, `94` for a broker
+   * person, whose N104 is their state license number.
+   */
+  readonly idQualifier: 'FI' | '94';
   /** N104. */
   readonly id: string;
 }

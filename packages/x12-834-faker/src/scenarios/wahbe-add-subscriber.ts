@@ -4,7 +4,8 @@
 // which WAHBE sends in PER (WAHBE-2025 pp.33–34), and says they don't use
 // tobacco, which WAHBE sends in HLH (WAHBE-2025 p.34). They write English
 // and speak Spanish, which WAHBE sends in two LUI, one per use (WAHBE-2025
-// pp.34–35).
+// pp.34–35). They enrolled through a broker, so the file names the broker
+// agency and the broker person, each in a loop 1000C (WAHBE-2025 pp.30–31).
 //
 // WAHBE's codes:
 // - INS03 `021` (add) with INS04 `EC`, member benefit selection
@@ -12,8 +13,8 @@
 // - HD05 `FAM`: in the individual market everyone in the household is
 //   covered, so a subscriber alone is `FAM` too (WAHBE-2025 p.22).
 //
-// Every value is synthetic: placeholder IDs from the profiles, a TEST-marked
-// name, an SSN from the 900-999 area, a fake street, phone numbers from
+// Every value is synthetic: placeholder IDs from the profiles and for the
+// brokers, TEST-marked names, an SSN from the 900-999 area, a fake street, phone numbers from
 // 555-0100 to 555-0199 and an example.com email (identity.ts).
 import { firstOfNextMonth, parseCcyymmdd, plainDate } from '../dates.ts';
 import { wahbe } from '../profiles/wahbe.ts';
@@ -23,18 +24,19 @@ import { type Scenario, scenario } from '../scenario.ts';
 const asOf = plainDate(2026, 12, 17);
 const ssn = '900010022';
 
-/** A subscriber with phones, email, tobacco use and languages, sent by `wahbe` to `wahbeHealth`. */
+/** A subscriber with phones, email, tobacco use, languages and brokers, sent by `wahbe` to `wahbeHealth`. */
 export const wahbeAddSubscriber: Scenario = scenario(
   {
     id: 'wahbe-add-subscriber',
     description:
-      'One person enrolls in a health plan through the Exchange, with phone numbers and an email (PER), no tobacco use (HLH) and languages (LUI), in a changes-only file.',
+      'One person enrolls in a health plan through the Exchange, with phone numbers and an email (PER), no tobacco use (HLH) and languages (LUI), through a broker agency and broker person (loop 1000C), in a changes-only file.',
     tags: [
       'addition',
       'subscriber',
       'contact',
       'health',
       'language',
+      'broker',
       'changes-only',
     ],
     profiles: { sender: wahbe, receiver: wahbeHealth },
@@ -42,6 +44,18 @@ export const wahbeAddSubscriber: Scenario = scenario(
   (b) =>
     b
       .file({ asOf, time: '1000', reference: 'EDIGAMI-0022', action: '2' })
+      // The agency by its federal tax ID, the person by their state license
+      // number.
+      .addBroker({
+        name: 'EDIGAMI TEST BROKERAGE',
+        idQualifier: 'FI',
+        id: 'EDIGAMI-BROKER-AGENCY',
+      })
+      .addBroker({
+        name: 'TESTMAPLE TESTBROKER',
+        idQualifier: '94',
+        id: 'EDIGAMI-BROKER-LICENSE',
+      })
       // Addition (021), member benefit selection (EC), active.
       .addSubscriber(
         {

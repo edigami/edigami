@@ -72,7 +72,7 @@ export function render834(
 
 /**
  * Returns the segments between ST and SE: BGN, REF*38 if there is a policy
- * number, 1000A, 1000B and every member.
+ * number, 1000A, 1000B, a 1000C for each broker and every member.
  */
 export function render834Body(model: Enrollment834): Segment[] {
   const { header, sponsor, payer } = model;
@@ -98,6 +98,12 @@ export function render834Body(model: Enrollment834): Segment[] {
       elements: ['P5', sponsor.name, sponsor.idQualifier, sponsor.id],
     },
     { id: 'N1', elements: ['IN', payer.name, payer.idQualifier, payer.id] },
+    ...(model.brokers ?? []).map(
+      (b): Segment => ({
+        id: 'N1',
+        elements: ['BO', b.name, b.idQualifier, b.id],
+      }),
+    ),
     ...model.members.flatMap(renderMember),
   ];
 }
