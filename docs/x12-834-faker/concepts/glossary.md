@@ -115,6 +115,10 @@ A family member covered through a subscriber: INS01 `N`, with INS02 saying how t
 
 `HLH` in loop 2100A, after `AMT`: the member's health. HLH01 is the code: WAHBE sends `T` tobacco use or `N` no tobacco use, for subscribers and dependents (WAHBE-2025 p.34). WAHBE also sends `1` in HLH02 and HLH03, height and weight, but says it will stop, so the faker leaves them out. HCA and Indiana don't send it.
 
+### Language
+
+`LUI` in loop 2100A, after `HLH`: a language the member writes or speaks, one LUI each. LUI01 is `LE`, the ISO 639 code list, and LUI02 the three-letter code, such as `eng`. LUI04 is the use: `6` writing, `7` speaking. WAHBE sends one LUI for each use (WAHBE-2025 pp.34–35). Indiana sends it too, with its own codes (IHCP-6.8 p.19, §4.1); the faker doesn't model those yet. HCA doesn't send it.
+
 ### Maintenance type
 
 What happened to a member (INS03) or a coverage (HD01): `021` addition, `001` change, `024` cancellation or termination, `030` audit. A cancel is a `024` whose end date equals its start date: the coverage never started.

@@ -48,6 +48,7 @@ import type {
   MedicarePlan,
   Member,
   MemberAmount,
+  MemberLanguage,
   PersonName,
 } from './model.ts';
 import { base } from './profiles/base.ts';
@@ -141,6 +142,11 @@ export interface SubscriberInput
   readonly amounts?: readonly MemberAmount[];
   /** HLH: tobacco use (WAHBE-2025 p.34). Default: left out. */
   readonly health?: HealthInformation;
+  /**
+   * LUI: the languages the subscriber writes and speaks, each use at most
+   * once per language (WAHBE-2025 pp.34–35). Default: none.
+   */
+  readonly languages?: readonly MemberLanguage[];
   /** Loop 2100B: what the subscriber was known as before a change. */
   readonly incorrect?: IncorrectInput;
   /**
@@ -582,6 +588,9 @@ function subscriber(
     ...(input.health === undefined
       ? {}
       : { health: { code: input.health.code } }),
+    ...(input.languages === undefined || input.languages.length === 0
+      ? {}
+      : { languages: checkLanguages(input.languages) }),
     ...(input.mailingAddress === undefined
       ? {}
       : {
@@ -832,6 +841,28 @@ function checkAmounts(
       );
     }
     return { qualifier: a.qualifier, amount: a.amount };
+  });
+}
+
+/** A copy of the LUI languages, each an ISO 639 code, each pair once. */
+function checkLanguages(
+  languages: readonly MemberLanguage[],
+): readonly MemberLanguage[] {
+  const seen = new Set<string>();
+  return languages.map((l, i) => {
+    if (!/^[a-z]{3}$/.test(l.code)) {
+      throw new Error(
+        `languages[${i}].code (LUI02) must be an ISO 639 code of three lowercase letters, such as eng, not "${l.code}"`,
+      );
+    }
+    const key = `${l.code}*${l.use}`;
+    if (seen.has(key)) {
+      throw new Error(
+        `languages[${i}] repeats "${l.code}" with LUI04 "${l.use}": send each at most once`,
+      );
+    }
+    seen.add(key);
+    return { code: l.code, use: l.use };
   });
 }
 

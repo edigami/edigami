@@ -177,6 +177,12 @@ export interface Member {
    */
   readonly health?: HealthInformation;
   /**
+   * LUI, after HLH: the languages the member reads or speaks, one LUI each.
+   * WAHBE sends one for writing and one for speaking (WAHBE-2025 pp.34–35);
+   * HCA doesn't send it. Default: none.
+   */
+  readonly languages?: readonly MemberLanguage[];
+  /**
    * Loop 2100B: what the member was known as before a correction or change,
    * for example the last name before a marriage. When present, 2100A's
    * NM101 is `74` (corrected insured) instead of `IL`.
@@ -258,6 +264,17 @@ export interface HealthInformation {
    * sends `1` in both for now, and says it will stop.
    */
   readonly code: 'T' | 'N';
+}
+
+/**
+ * LUI: one language of the member's. LUI01 is always `LE`, the ISO 639
+ * code list, as WAHBE sends it (WAHBE-2025 p.35); LUI03 is left out.
+ */
+export interface MemberLanguage {
+  /** LUI02: the ISO 639 code, three lowercase letters, such as `eng`. */
+  readonly code: string;
+  /** LUI04, the two WAHBE sends: `6` writing, `7` speaking. */
+  readonly use: '6' | '7';
 }
 
 export interface PersonName {

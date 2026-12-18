@@ -276,6 +276,16 @@ describe('annotate', () => {
     );
   });
 
+  it('reads LUI as a language of the member', () => {
+    const rows = annotate(scenarioFixture(wahbeAddSubscriber).content);
+    const lui = rows.filter((r) => r.name === 'LUI');
+    expect(lui.map((r) => r.loop)).toEqual(['2100A', '2100A']);
+    expect(lui.map((r) => r.meaning)).toEqual([
+      "A language of the member's: English (LUI02 `eng`), for writing (LUI04 `6`).",
+      "A language of the member's: Spanish (LUI02 `spa`), for speaking (LUI04 `7`).",
+    ]);
+  });
+
   it('reads DTP*300 as the signature date', () => {
     const rows = annotate(scenarioFixture(addSubscriberSignatureDate).content);
     const dtp = rows.find((r) => r.name === 'DTP*300');

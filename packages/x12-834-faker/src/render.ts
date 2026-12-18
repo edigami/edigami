@@ -150,6 +150,7 @@ function renderMember(member: Member): Segment[] {
     income,
     amounts,
     health,
+    languages,
     incorrect,
     mailingAddress,
   } = member;
@@ -193,6 +194,9 @@ function renderMember(member: Member): Segment[] {
   }
   if (health !== undefined) {
     out.push({ id: 'HLH', elements: [health.code] });
+  }
+  for (const l of languages ?? []) {
+    out.push({ id: 'LUI', elements: ['LE', l.code, '', l.use] });
   }
   if (incorrect !== undefined) {
     out.push(...renderIncorrect(incorrect));
