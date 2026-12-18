@@ -65,21 +65,6 @@ const fixtureIds = [
   'wahbe-add-subscriber',
 ];
 
-/**
- * Valid fixtures with loops the parser doesn't read yet, by fixture: each
- * parses with one unsupported-loop issue for each, and no other. The
- * cross-validation plan's step 10c reads loop 1100C and empties this.
- */
-const notYetRead: Readonly<Record<string, readonly string[]>> = {
-  'bci-add-subscriber': ['1100C'],
-};
-
-/** The issues a fixture or scenario `id` parses with: none, or the above. */
-const expectedIssues = (id: string) =>
-  (notYetRead[id] ?? []).map((loop) =>
-    expect.objectContaining({ kind: 'unsupported-loop', loop }),
-  );
-
 it('lists every valid fixture on disk', async () => {
   const onDisk = (await readdir(validFolder))
     .filter((name) => name.endsWith('.x12'))
@@ -123,16 +108,6 @@ describe('a valid fixture with loops it does not read, added in memory', () => {
   const id = 'add-subscriber-with-dependents';
 
   it.each([
-    {
-      // Loop 1000C is read; its 1100C isn't yet.
-      loops: ['1100C'],
-      after: 'N1*IN*',
-      before: ['INS'],
-      added: [
-        'N1*BO*EDIGAMI TEST BROKER*FI*EDIGAMI-BROKER',
-        'ACT*EDIGAMI-ACCOUNT-1',
-      ],
-    },
     {
       loops: ['2100D', '2100E', '2100F', '2100G', '2100H'],
       after: 'INS*',
@@ -268,7 +243,7 @@ describe.each(fixtureIds)('valid fixture %s', (id) => {
 
   it('parses with no issue, into one transaction set that matches its truth', async () => {
     const { result, truth } = await read();
-    expect(result.issues).toEqual(expectedIssues(id));
+    expect(result.issues).toEqual([]);
     expect(result.value.transactionSets).toHaveLength(1);
     const [set] = result.value.transactionSets;
     if (set === undefined) throw new Error('no transaction set');
@@ -358,10 +333,7 @@ describe.each(scenarios)('scenario $id, built with many seeds', (scenario) => {
         linePerSegment,
       );
       const { value, issues } = tryParse(x12);
-      expect({ seed, issues }).toEqual({
-        seed,
-        issues: expectedIssues(scenario.id),
-      });
+      expect({ seed, issues }).toEqual({ seed, issues: [] });
       expect(value.transactionSets).toHaveLength(1);
       const [set] = value.transactionSets;
       if (set === undefined)

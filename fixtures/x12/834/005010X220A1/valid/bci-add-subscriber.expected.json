@@ -60,17 +60,5 @@
       }
     ]
   },
-  "issues": [
-    {
-      "kind": "unsupported-loop",
-      "severity": "error",
-      "segment": "ACT",
-      "loop": "1100C",
-      "actual": "1100C",
-      "message": "Loop 1100C, opened by ACT, isn't read; its segments are skipped",
-      "offset": 382,
-      "segmentNumber": 8,
-      "transactionSetSegmentNumber": 6
-    }
-  ]
+  "issues": []
 }
