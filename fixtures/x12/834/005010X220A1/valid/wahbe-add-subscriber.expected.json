@@ -61,46 +61,5 @@
       }
     ]
   },
-  "issues": [
-    {
-      "kind": "unknown-segment",
-      "severity": "error",
-      "segment": "LUI",
-      "loop": "2100A",
-      "allowed": [
-        "NM1",
-        "DSB",
-        "HD",
-        "LS",
-        "LX",
-        "LE",
-        "INS"
-      ],
-      "actual": "LUI",
-      "message": "LUI isn't allowed in loop 2100A here; allowed: NM1, DSB, HD, LS, LX, LE, INS",
-      "offset": 615,
-      "segmentNumber": 17,
-      "transactionSetSegmentNumber": 15
-    },
-    {
-      "kind": "unknown-segment",
-      "severity": "error",
-      "segment": "LUI",
-      "loop": "2100A",
-      "allowed": [
-        "NM1",
-        "DSB",
-        "HD",
-        "LS",
-        "LX",
-        "LE",
-        "INS"
-      ],
-      "actual": "LUI",
-      "message": "LUI isn't allowed in loop 2100A here; allowed: NM1, DSB, HD, LS, LX, LE, INS",
-      "offset": 630,
-      "segmentNumber": 18,
-      "transactionSetSegmentNumber": 16
-    }
-  ]
+  "issues": []
 }

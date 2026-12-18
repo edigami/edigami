@@ -203,6 +203,12 @@ const memberName2100A: LoopSpec = {
       max: 1,
       source: 'pyx12 2100A HLH; WAHBE-2025 p.34',
     },
+    // HCA doesn't send LUI; WAHBE sends one for writing and one for speaking,
+    // and Indiana sends its own language codes. pyx12 sets no limit (>1).
+    {
+      segment: 'LUI',
+      source: 'pyx12 2100A LUI; WAHBE-2025 pp.34–35; IHCP-6.8 p.19',
+    },
   ],
 };
 
