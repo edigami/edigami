@@ -294,6 +294,13 @@ const healthCoverage2300: LoopSpec = {
       elements: dtpElements,
       source: 'HCA-4.12 #197–202; pyx12 2300 DTP',
     },
+    // HCA and WAHBE don't send AMT here; Indiana sends it for HIP Potential
+    // Plus, and Idaho lists it with its own codes.
+    {
+      segment: 'AMT',
+      max: 9,
+      source: 'pyx12 2300 AMT; IHCP-6.8 p.37; BCI-1.3 p.18',
+    },
     { segment: 'REF', max: 14, source: 'HCA-4.12 #207–210; pyx12 2300 REF' },
     provider2310,
     coordination2320,
