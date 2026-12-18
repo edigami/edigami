@@ -31,12 +31,26 @@ describe('the 005010X220A1 spec', () => {
   });
 
   // RFC 00003, decision 4: every entry rests on a companion guide row or,
-  // for structure the guide doesn't show, on the pyx12 map.
-  it('cites the HCA guide or pyx12 for every entry', () => {
+  // for structure the guide doesn't show, on the pyx12 map. The other guides
+  // the cross-validation plan checked are cited by page, as RFC 00002 does:
+  // Indiana's by the page in its footer, not its "Page #" column.
+  it('cites a companion guide or pyx12 for every entry, in a known form', () => {
+    const forms = [
+      /^HCA-4\.12 #\d+(–\d+)?$/,
+      /^pyx12 \w+( [A-Z0-9]+)?$/,
+      /^(WAHBE-2025|IHCP-6\.8|IEHP-2026|BCI-1\.3) (p\.\d+|pp\.\d+–\d+)$/,
+    ];
     const all = entries(benefitEnrollmentSpec.content);
     expect(all.length).toBeGreaterThan(10);
     for (const { name, entry } of all) {
-      expect(entry.source, name).toMatch(/HCA-4\.12 #\d|pyx12/);
+      const citations = (entry.source ?? '').split('; ');
+      expect(citations.join('; '), name).toMatch(/HCA-4\.12 #\d|pyx12/);
+      for (const citation of citations) {
+        expect(
+          forms.some((form) => form.test(citation)),
+          `${name}: ${citation}`,
+        ).toBe(true);
+      }
     }
   });
 
