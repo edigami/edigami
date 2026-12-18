@@ -115,9 +115,10 @@ export interface Member {
   readonly disabilities?: readonly Disability[];
   /** Loop 2300, one per HD, in file order. */
   readonly coverages: readonly Coverage[];
+  // HCA sends Medicare Part D this way.
   /**
    * Loop 2700, one per LX between LS*2700 and LE*2700, in file order; left
-   * out when none is sent. HCA sends Medicare Part D this way.
+   * out when none is sent.
    */
   readonly reportingCategories?: readonly ReportingCategory[];
 }
@@ -205,9 +206,8 @@ export interface Coverage {
    * signature takes effect; on `024`, the date it ends.
    */
   readonly signatureDate?: string | DateRange;
-  /**
-   * REF*17, as sent. HCA sends five blanks then `Y` or `N`: whether the
-   * subscriber's family is in an HSA/CDHP health plan.
-   */
+  // HCA sends five blanks then `Y` or `N`: whether the subscriber's family is
+  // in an HSA/CDHP health plan.
+  /** REF*17, as sent. */
   readonly clientReportingCategory?: string;
 }

@@ -7,15 +7,17 @@
 // The codes are those `005010X220A1` allows, as the pyx12 map lists them
 // (read as a reference only); HCA's companion guide sends a few of them.
 
-/** BGN08, the action code (HCA-4.12 #41; pyx12 HEADER BGN08). */
+// Source: HCA-4.12 #41.
+/** BGN08, the action code (pyx12 HEADER BGN08). */
 export const actionCodes: Readonly<Record<string, string>> = {
   '2': 'Change (Update)',
   '4': 'Verify',
   RX: 'Replace',
 };
 
+// Source: HCA-4.12 #68–78.
 /**
- * INS03, the maintenance type code (HCA-4.12 #68–78; pyx12 INS03). HD01 has
+ * INS03, the maintenance type code (pyx12 INS03). HD01 has
  * a longer list of the same element, which v1 doesn't check.
  */
 export const maintenanceTypeCodes: Readonly<Record<string, string>> = {
@@ -33,7 +35,8 @@ export const genderCodes: Readonly<Record<string, string>> = {
   U: 'Unknown',
 };
 
-/** HD03, the insurance line code (HCA-4.12 #190–194; pyx12 2300 HD03). */
+// Source: HCA-4.12 #190–194.
+/** HD03, the insurance line code (pyx12 2300 HD03). */
 export const insuranceLineCodes: Readonly<Record<string, string>> = {
   AG: 'Preventative Care/Wellness',
   AH: '24 Hour Care',
