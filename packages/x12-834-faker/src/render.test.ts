@@ -462,6 +462,22 @@ describe('render834Body', () => {
     ]);
   });
 
+  it('writes an N1*BO for each broker after the payer, in model order', () => {
+    const lines = body({
+      ...base,
+      brokers: [
+        { name: 'TEST PERSON', idQualifier: '94', id: 'EDIGAMI-P' },
+        { name: 'TEST AGENCY', idQualifier: 'FI', id: 'EDIGAMI-A' },
+      ],
+    });
+    expect(lines.slice(2, 5)).toEqual([
+      'N1*IN*EDIGAMI TEST PAYER*FI*EDIGAMI-UMP',
+      'N1*BO*TEST PERSON*94*EDIGAMI-P',
+      'N1*BO*TEST AGENCY*FI*EDIGAMI-A',
+    ]);
+    expect(lines[5]).toMatch(/^INS\*/);
+  });
+
   it('writes members and coverages in model order', () => {
     const dental = {
       ...(subscriber.coverages[0] as Member['coverages'][number]),
