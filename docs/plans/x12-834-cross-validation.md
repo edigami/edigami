@@ -67,7 +67,11 @@ Every step below is one segment, one loop or one rule change, and gets its own c
 
 In the pyx12 map's order: NM1, PER, N3, N4, DMG, (EC), ICM, AMT, HLH, LUI. Step 1 writes the scenario and fixture, and steps 2 to 5 each add one segment to them.
 
-1. **PER** (phone and email): WAHBE pp. 33–35, Indiana p. 17, Idaho p. 13.
+1. **PER** (phone and email): WAHBE pp. 33–35, Indiana p. 17, Idaho p. 13. The faker's only sender, `hcaPebb`, doesn't send PER, and RFC 00002, decision 3 takes each sender's rules from its own guide, so PER comes from a new `wahbe` sender:
+   - 1a. A thin `wahbe` sender profile, cited to WAHBE 2025, with no receivers yet.
+   - 1b. One `wahbe` receiver, with a line of business and a placeholder plan.
+   - 1c. PER in the faker's model and renderer, and a `wahbe` scenario and fixture, validated by pyx12. The expected output still shows `unknown-segment`.
+   - 1d. The 2100A PER spec entry. The fixture parses with no issues.
 2. **ICM:** Indiana p. 18.
 3. **AMT:** Indiana p. 18.
 4. **HLH:** WAHBE.

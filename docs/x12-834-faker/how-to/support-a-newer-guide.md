@@ -15,9 +15,8 @@ This lists every profile value, line of business, plan and business rule that ci
 // Every citation of one guide: what to re-check when a newer edition of the
 // guide comes out. Lists sender and receiver profile values, lines of
 // business, plans and business rules whose source starts with `prefix`.
-import { hcaPebb } from '../profiles/hca-pebb.ts';
-import { receivers } from '../profiles/index.ts';
-import type { CitedValues, SenderProfile } from '../profiles/profile.ts';
+import { receivers, senders } from '../profiles/index.ts';
+import type { CitedValues } from '../profiles/profile.ts';
 import { rules } from '../rules.ts';
 
 /** One citation: where it is and what it says. */
@@ -26,8 +25,6 @@ export interface Citation {
   readonly where: string;
   readonly source: string;
 }
-
-const senders: readonly SenderProfile[] = [hcaPebb];
 
 function valuesOf(profile: string, values: Partial<CitedValues>): Citation[] {
   return Object.entries(values).map(([key, cited]) => ({

@@ -14,6 +14,7 @@ import type { ReceiverProfile, SenderProfile } from './profile.ts';
 import { udp } from './udp.ts';
 import { uhcMedicare } from './uhc-medicare.ts';
 import { ump } from './ump.ts';
+import { wahbe } from './wahbe.ts';
 import { willamette } from './willamette.ts';
 
 /** Every receiver profile, the thin slice's one carrier per line first. */
@@ -32,4 +33,4 @@ export const receivers: readonly ReceiverProfile[] = [
 ];
 
 /** Every sender profile. */
-export const senders: readonly SenderProfile[] = [hcaPebb];
+export const senders: readonly SenderProfile[] = [hcaPebb, wahbe];

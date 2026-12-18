@@ -149,6 +149,12 @@ describe('how-to: support a newer guide', () => {
     );
   });
 
+  it('lists the values of every sender, not only HCA', () => {
+    expect(citations('WAHBE-2025').map((c) => c.where)).toContain(
+      'wahbe.sponsorIdQualifier',
+    );
+  });
+
   it('finds nothing for a guide no one cites', () => {
     expect(citations('HCA-9.99')).toEqual([]);
   });
