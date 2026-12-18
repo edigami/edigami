@@ -18,6 +18,7 @@ import { changeDependentDisability } from './scenarios/change-dependent-disabili
 import { changeSubscriberCobra } from './scenarios/change-subscriber-cobra.ts';
 import { changeSubscriberRetire } from './scenarios/change-subscriber-retire.ts';
 import { changeSubscriberRetirePartD } from './scenarios/change-subscriber-retire-part-d.ts';
+import { ihcpAddSubscriber } from './scenarios/ihcp-add-subscriber.ts';
 import { scenarios } from './scenarios/index.ts';
 import { wahbeAddSubscriber } from './scenarios/wahbe-add-subscriber.ts';
 
@@ -245,6 +246,15 @@ describe('annotate', () => {
     expect(per?.meaning).toContain('the insured party (PER01 `IP`)');
     expect(per?.meaning).toContain(
       'alternate telephone `2065550187` (PER05 `AP`, PER06)',
+    );
+  });
+
+  it('reads ICM as the member income', () => {
+    const rows = annotate(scenarioFixture(ihcpAddSubscriber).content);
+    const icm = rows.find((r) => r.name === 'ICM');
+    expect(icm?.loop).toBe('2100A');
+    expect(icm?.meaning).toBe(
+      "The member's income: $`1850` (ICM02), monthly (ICM01 `4`).",
     );
   });
 

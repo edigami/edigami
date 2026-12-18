@@ -147,6 +147,7 @@ function renderMember(member: Member): Segment[] {
     contact,
     address,
     demographics,
+    income,
     incorrect,
     mailingAddress,
   } = member;
@@ -182,6 +183,9 @@ function renderMember(member: Member): Segment[] {
       demographics.gender,
     ],
   });
+  if (income !== undefined) {
+    out.push({ id: 'ICM', elements: [income.frequency, income.amount] });
+  }
   if (incorrect !== undefined) {
     out.push(...renderIncorrect(incorrect));
   }

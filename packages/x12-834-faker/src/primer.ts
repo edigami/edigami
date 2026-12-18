@@ -123,6 +123,7 @@ const communicationTypes: Codes = {
   AP: 'alternate telephone',
   EM: 'email',
 };
+const incomeFrequencies: Codes = { '4': 'monthly' };
 const memberIdQualifiers: Codes = { '34': 'Social Security number' };
 const genders: Codes = { M: 'male', F: 'female', U: 'unknown' };
 const lines: Codes = { HLT: 'health', DEN: 'dental', VIS: 'vision' };
@@ -131,6 +132,7 @@ const levels: Codes = {
   ESP: 'employee and spouse',
   ECH: 'employee and children',
   FAM: 'the family',
+  IND: 'the individual',
 };
 const disabilityTypes: Codes = { '1': 'short-term', '3': 'permanent' };
 const dates: Codes = {
@@ -341,6 +343,9 @@ export function annotate(content: string): Annotation[] {
           code({}, 1);
         }
         meaning = `Demographics: born ${isoDate(e(2))} (DMG02, a ${c('D8')} date: \`CCYYMMDD\`), ${code(genders, 3)} (${ref(3)}).`;
+        break;
+      case 'ICM':
+        meaning = `The member's income: $${c(e(2))} (ICM02), ${code(incomeFrequencies, 1)} (${ref(1)}).`;
         break;
       case 'DSB':
         loop = '2200';

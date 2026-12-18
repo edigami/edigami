@@ -103,6 +103,10 @@ A family member covered through a subscriber: INS01 `N`, with INS02 saying how t
 
 `PER` in loop 2100A, right after the member's name: PER01 `IP` (insured party), then up to three pairs of a type and a number: `TE` telephone, `AP` alternate phone, `EM` email. WAHBE sends it on the subscriber and leaves out the ones it doesn't have (WAHBE-2025 pp.33–34); HCA doesn't send it.
 
+### Income
+
+`ICM` in loop 2100A, after `DMG`: how much the member earns. ICM01 is the period (`4` monthly) and ICM02 the amount, in dollars. Indiana sends it, monthly, for HIP, Hoosier Healthwise and PATH members when the eligibility system has it (IHCP-6.8 p.18); HCA and WAHBE don't send it.
+
 ### Maintenance type
 
 What happened to a member (INS03) or a coverage (HD01): `021` addition, `001` change, `024` cancellation or termination, `030` audit. A cancel is a `024` whose end date equals its start date: the coverage never started.

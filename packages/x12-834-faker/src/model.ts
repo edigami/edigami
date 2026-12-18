@@ -159,6 +159,12 @@ export interface Member {
   /** DMG. */
   readonly demographics: Demographics;
   /**
+   * ICM, after DMG: the member's income. Indiana sends it for HIP members
+   * when the eligibility system has it, monthly (IHCP-6.8 p.18); HCA and
+   * WAHBE don't send it. Default: left out.
+   */
+  readonly income?: Income;
+  /**
    * Loop 2100B: what the member was known as before a correction or change,
    * for example the last name before a marriage. When present, 2100A's
    * NM101 is `74` (corrected insured) instead of `IL`.
@@ -211,6 +217,14 @@ export interface Communication {
   readonly type: 'TE' | 'AP' | 'EM';
   /** The number or address. */
   readonly number: string;
+}
+
+/** ICM01–ICM02: how much the member earns, and per what period. */
+export interface Income {
+  /** ICM01: `4` monthly, the only one Indiana sends (IHCP-6.8 p.18). */
+  readonly frequency: '4';
+  /** ICM02: the wage amount, in dollars, such as `1850` or `1850.50`. */
+  readonly amount: string;
 }
 
 export interface PersonName {

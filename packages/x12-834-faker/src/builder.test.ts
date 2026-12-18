@@ -27,6 +27,7 @@ import { addSubscriberSignatureDate } from './scenarios/add-subscriber-signature
 import { changeDependentDisability } from './scenarios/change-dependent-disability.ts';
 import { changeSubscriberCobra } from './scenarios/change-subscriber-cobra.ts';
 import { changeSubscriberRetire } from './scenarios/change-subscriber-retire.ts';
+import { ihcpAddSubscriber } from './scenarios/ihcp-add-subscriber.ts';
 import { terminateSpouseDeath } from './scenarios/terminate-spouse-death.ts';
 import { wahbeAddSubscriber } from './scenarios/wahbe-add-subscriber.ts';
 
@@ -700,6 +701,12 @@ describe('seeded defaults', () => {
         ],
       }),
     ).toThrow("contact[1].number (PER06) has 'ł'");
+    expect(() =>
+      build(3, { ...minimal, income: { frequency: '4', amount: '1,850' } }),
+    ).toThrow('income.amount (ICM02) must be dollars');
+    expect(() =>
+      build(3, { ...minimal, income: { frequency: '4', amount: '18.505' } }),
+    ).toThrow('income.amount (ICM02) must be dollars');
   });
 
   it('leaves earlier members unchanged when one is added', () => {
@@ -818,6 +825,13 @@ describe('addDependent', () => {
     expect(m?.contact?.map((c) => c.type)).toEqual(['TE', 'AP', 'EM']);
     const [plain] = addSubscriberAlone.build().members;
     expect(plain).not.toHaveProperty('contact');
+  });
+
+  it('carries a given ICM income on the subscriber', () => {
+    const [m] = ihcpAddSubscriber.build().members;
+    expect(m?.income).toEqual({ frequency: '4', amount: '1850' });
+    const [plain] = addSubscriberAlone.build().members;
+    expect(plain).not.toHaveProperty('income');
   });
 
   it('carries a given signature date on the coverage', () => {

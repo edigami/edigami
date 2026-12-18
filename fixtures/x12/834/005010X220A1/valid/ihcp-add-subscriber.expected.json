@@ -1,0 +1,86 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-0023",
+          "date": "2026-12-18",
+          "time": "0600",
+          "action": "2",
+          "policyNumber": "EDIGAMI-IN-HIP-A"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-IHCP"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-RCVR"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "021",
+            "maintenanceReason": "28",
+            "benefitStatus": "A",
+            "employmentStatus": "FT",
+            "subscriberId": "900010023",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTMAPLE",
+              "first": "TESTJORDAN"
+            },
+            "ssn": "900010023",
+            "address": {
+              "lines": [
+                "418 TESTOAK ST"
+              ],
+              "city": "INDIANAPOLIS",
+              "state": "IN",
+              "zip": "46204"
+            },
+            "demographics": {
+              "birthDate": "1988-06-11",
+              "gender": "F"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-IN-HIP-PLUS",
+                "coverageLevel": "IND",
+                "start": "2027-01-01"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": [
+    {
+      "kind": "unknown-segment",
+      "severity": "error",
+      "segment": "ICM",
+      "loop": "2100A",
+      "allowed": [
+        "NM1",
+        "DSB",
+        "HD",
+        "LS",
+        "LX",
+        "LE",
+        "INS"
+      ],
+      "actual": "ICM",
+      "message": "ICM isn't allowed in loop 2100A here; allowed: NM1, DSB, HD, LS, LX, LE, INS",
+      "offset": 527,
+      "segmentNumber": 15,
+      "transactionSetSegmentNumber": 13
+    }
+  ]
+}
