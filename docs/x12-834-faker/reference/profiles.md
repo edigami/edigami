@@ -281,3 +281,33 @@ Lines of business: `HLT` (IHCP-6.8 p.21).
 | --- | --- | --- | --- | --- |
 | `EDIGAMI-IN-HIP-PLUS` | `HLT` | HIP Plus |  | IHCP-6.8 p.27 (placeholder) |
 | `EDIGAMI-IN-HIP-POTENTIAL-PLUS` | `HLT` | HIP Potential Plus |  | IHCP-6.8 p.31 (placeholder) |
+
+## `bciGroup`
+
+Sender. Authority: Blue Cross of Idaho 834 companion guide v1.3 (January 2016).
+
+| Value | Element | Sets | Source |
+| --- | --- | --- | --- |
+| `senderId` | `ISA06` | `EDIGAMI-BCI-GRP` | BCI-1.3 p.5 (placeholder) |
+| `groupSenderCode` | `GS02` | `EDIGAMI-BCI-GRP` | BCI-1.3 p.6 (placeholder) |
+| `sponsorIdQualifier` | `1000A N103` | `FI` | BCI-1.3 p.8 |
+| `sponsorId` | `1000A N104` | `EDIGAMI-BCI-GRP` | BCI-1.3 p.8 (placeholder) |
+| `employmentStatus` | `INS08` | `FT` | BCI-1.3 p.10 |
+| `groupNumber` | `2000 REF*1L` | `EDIGAMI-BCI-GROUP` | BCI-1.3 p.11 (placeholder) |
+
+Receivers: [`bci`](#bci).
+
+### `bci`
+
+Lines of business: `HLT` (BCI-1.3 p.16).
+
+| Value | Element | Sets | Source |
+| --- | --- | --- | --- |
+| `receiverId` | `ISA08` | `EDIGAMI-BCI` | BCI-1.3 p.5 (placeholder) |
+| `groupReceiverCode` | `GS03` | `EDIGAMI-BCI` | BCI-1.3 p.6 (placeholder) |
+| `payerIdQualifier` | `1000B N103` | `FI` | BCI-1.3 p.8 |
+| `payerId` | `1000B N104` | `EDIGAMI-BCI` | BCI-1.3 p.8 (placeholder) |
+
+| Plan (HD04) | Line (HD03) | Name | Medicare only | Source |
+| --- | --- | --- | --- | --- |
+| `EDIGAMI-BCI-HLT-PLAN` | `HLT` | Health plan |  | BCI-1.3 p.16 (placeholder) |
