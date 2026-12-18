@@ -853,6 +853,13 @@ describe('addDependent', () => {
     expect(plain).not.toHaveProperty('amounts');
   });
 
+  it('carries a given HLH health code on the subscriber', () => {
+    const [m] = wahbeAddSubscriber.build().members;
+    expect(m?.health).toEqual({ code: 'N' });
+    const [plain] = addSubscriberAlone.build().members;
+    expect(plain).not.toHaveProperty('health');
+  });
+
   it('carries a given signature date on the coverage', () => {
     const [m] = addSubscriberSignatureDate.build().members;
     expect(m?.coverages[0]?.signatureDate).toEqual(plainDate(2026, 11, 20));

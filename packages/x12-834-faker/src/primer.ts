@@ -128,6 +128,7 @@ const memberAmounts: Codes = {
   D2: 'the monthly POWER account contribution',
   B9: 'the outstanding debt',
 };
+const healthCodes: Codes = { T: 'tobacco use', N: 'no tobacco use' };
 const memberIdQualifiers: Codes = { '34': 'Social Security number' };
 const genders: Codes = { M: 'male', F: 'female', U: 'unknown' };
 const lines: Codes = { HLT: 'health', DEN: 'dental', VIS: 'vision' };
@@ -353,6 +354,9 @@ export function annotate(content: string): Annotation[] {
         break;
       case 'AMT':
         meaning = `An amount on the member's policy: ${code(memberAmounts, 1)} (${ref(1)}), $${c(e(2))} (AMT02).`;
+        break;
+      case 'HLH':
+        meaning = `The member's health information: ${code(healthCodes, 1)} (${ref(1)}).`;
         break;
       case 'DSB':
         loop = '2200';

@@ -149,6 +149,7 @@ function renderMember(member: Member): Segment[] {
     demographics,
     income,
     amounts,
+    health,
     incorrect,
     mailingAddress,
   } = member;
@@ -189,6 +190,9 @@ function renderMember(member: Member): Segment[] {
   }
   for (const a of amounts ?? []) {
     out.push({ id: 'AMT', elements: [a.qualifier, a.amount] });
+  }
+  if (health !== undefined) {
+    out.push({ id: 'HLH', elements: [health.code] });
   }
   if (incorrect !== undefined) {
     out.push(...renderIncorrect(incorrect));

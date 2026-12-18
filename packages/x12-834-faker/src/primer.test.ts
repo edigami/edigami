@@ -267,6 +267,15 @@ describe('annotate', () => {
     );
   });
 
+  it('reads HLH as the member health information', () => {
+    const rows = annotate(scenarioFixture(wahbeAddSubscriber).content);
+    const hlh = rows.find((r) => r.name === 'HLH');
+    expect(hlh?.loop).toBe('2100A');
+    expect(hlh?.meaning).toBe(
+      "The member's health information: no tobacco use (HLH01 `N`).",
+    );
+  });
+
   it('reads DTP*300 as the signature date', () => {
     const rows = annotate(scenarioFixture(addSubscriberSignatureDate).content);
     const dtp = rows.find((r) => r.name === 'DTP*300');

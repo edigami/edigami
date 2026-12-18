@@ -379,6 +379,24 @@ describe('render834Body', () => {
     ]);
   });
 
+  it('writes HLH after AMT and before loop 2100B', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        maintenanceType: '001',
+        amounts: [{ qualifier: 'D2', amount: '20' }],
+        health: { code: 'T' },
+        incorrect: { name: { last: 'TESTOLD', first: 'TESTALPHA' } },
+      }),
+    );
+    const at = lines.indexOf('AMT*D2*20');
+    expect(lines.slice(at, at + 3)).toEqual([
+      'AMT*D2*20',
+      'HLH*T',
+      'NM1*70*1*TESTOLD*TESTALPHA',
+    ]);
+  });
+
   it('writes DTP*300 after the coverage dates and before REF*17', () => {
     const lines = body(
       withMember({

@@ -1,7 +1,8 @@
 // WAHBE's first scenario (cross-validation plan, step 1c): one person enrolls
 // in a health plan through the Exchange, in a changes-only file (BGN08 = 2).
 // The subscriber gives a primary phone, an alternate phone and an email,
-// which WAHBE sends in PER (WAHBE-2025 pp.33–34). Later steps add HLH and LUI
+// which WAHBE sends in PER (WAHBE-2025 pp.33–34), and says they don't use
+// tobacco, which WAHBE sends in HLH (WAHBE-2025 p.34). A later step adds LUI
 // to this scenario.
 //
 // WAHBE's codes:
@@ -21,13 +22,13 @@ import { type Scenario, scenario } from '../scenario.ts';
 const asOf = plainDate(2026, 12, 17);
 const ssn = '900010022';
 
-/** A subscriber with phones and email, sent by `wahbe` to `wahbeHealth`. */
+/** A subscriber with phones, email and tobacco use, sent by `wahbe` to `wahbeHealth`. */
 export const wahbeAddSubscriber: Scenario = scenario(
   {
     id: 'wahbe-add-subscriber',
     description:
-      'One person enrolls in a health plan through the Exchange, with phone numbers and an email (PER), in a changes-only file.',
-    tags: ['addition', 'subscriber', 'contact', 'changes-only'],
+      'One person enrolls in a health plan through the Exchange, with phone numbers and an email (PER) and no tobacco use (HLH), in a changes-only file.',
+    tags: ['addition', 'subscriber', 'contact', 'health', 'changes-only'],
     profiles: { sender: wahbe, receiver: wahbeHealth },
   },
   (b) =>
@@ -54,6 +55,7 @@ export const wahbeAddSubscriber: Scenario = scenario(
             zip: '98501',
           },
           demographics: { birthDate: parseCcyymmdd('19910304'), gender: 'M' },
+          health: { code: 'N' },
         },
         // The household is the subscriber alone, from the first of next
         // month, in the receiver's only plan.

@@ -171,6 +171,12 @@ export interface Member {
    */
   readonly amounts?: readonly MemberAmount[];
   /**
+   * HLH, after AMT: the member's health information. WAHBE sends it for
+   * subscribers and dependents, as tobacco use (WAHBE-2025 p.34); HCA and
+   * Indiana don't send it. Default: left out.
+   */
+  readonly health?: HealthInformation;
+  /**
    * Loop 2100B: what the member was known as before a correction or change,
    * for example the last name before a marriage. When present, 2100A's
    * NM101 is `74` (corrected insured) instead of `IL`.
@@ -242,6 +248,16 @@ export interface MemberAmount {
   readonly qualifier: 'D2' | 'B9';
   /** AMT02: the amount, in dollars, such as `20` or `20.50`. */
   readonly amount: string;
+}
+
+/** HLH01: the member's health information. */
+export interface HealthInformation {
+  /**
+   * HLH01, the two WAHBE sends (WAHBE-2025 p.34): `T` tobacco use, `N` no
+   * tobacco use. HLH02 and HLH03, height and weight, are left out: WAHBE
+   * sends `1` in both for now, and says it will stop.
+   */
+  readonly code: 'T' | 'N';
 }
 
 export interface PersonName {
