@@ -7,6 +7,7 @@ import { deltaCare } from './delta-care.ts';
 import { eyeMed } from './eye-med.ts';
 import { hcaPebb } from './hca-pebb.ts';
 import { ihcp } from './ihcp.ts';
+import { ihcpHip } from './ihcp-hip.ts';
 import { receivers, senders } from './index.ts';
 import { kpNw } from './kp-nw.ts';
 import { kpWa } from './kp-wa.ts';
@@ -325,7 +326,6 @@ describe('the wahbe carriers', () => {
     expect(receivers.filter((r) => r.sender === 'wahbe')).toStrictEqual([
       wahbeHealth,
     ]);
-    expect(receivers.at(-1)).toBe(wahbeHealth);
   });
 
   it("resolves wahbeHealth's own IDs on top of wahbe", () => {
@@ -369,15 +369,47 @@ describe('the wahbe carriers', () => {
   });
 });
 
-describe('the ihcp sender', () => {
-  it('registers ihcp last, with no carriers yet', () => {
+describe('the ihcp carriers', () => {
+  it('registers ihcp last, and ihcpHip after the wahbe carriers', () => {
     expect(senders.at(-1)).toBe(ihcp);
-    expect(receivers.filter((r) => r.sender === 'ihcp')).toEqual([]);
+    expect(receivers.filter((r) => r.sender === 'ihcp')).toStrictEqual([
+      ihcpHip,
+    ]);
+    expect(receivers.at(-1)).toBe(ihcpHip);
   });
 
-  it('cites the IHCP guide for every value', () => {
-    for (const cited of Object.values(ihcp.values)) {
-      expect(cited.source).toMatch(/^IHCP-6\.8 p\.\d+/);
+  it("resolves ihcpHip's own IDs on top of ihcp", () => {
+    const resolved = resolveProfile({ base, sender: ihcp, receiver: ihcpHip });
+    expect(resolved.values).toMatchObject({
+      senderId: 'EDIGAMI-IHCP',
+      receiverId: 'EDIGAMI-IN-HIP',
+      groupReceiverCode: 'EDIGAMI-IN-HIP',
+      sponsorId: 'EDIGAMI-IHCP',
+      employmentStatus: 'FT',
+      masterPolicyNumber: 'EDIGAMI-IN-HIP-A',
+    });
+  });
+
+  it('refuses an ihcp carrier on top of wahbe', () => {
+    expect(() =>
+      resolveProfile({
+        base,
+        sender: wahbe as SenderProfile,
+        receiver: ihcpHip,
+      }),
+    ).toThrow();
+  });
+
+  it('cites the IHCP guide for every sender and receiver value', () => {
+    for (const profile of [ihcp, ihcpHip]) {
+      for (const cited of Object.values(profile.values)) {
+        expect(cited.source).toMatch(/^IHCP-6\.8 p\.\d+/);
+      }
+    }
+    expect(ihcpHip.lines.source).toMatch(/^IHCP-6\.8 p\.\d+/);
+    for (const plan of ihcpHip.plans) {
+      expect(plan.line).toBe('HLT');
+      expect(plan.source).toMatch(/^IHCP-6\.8 p\.\d+/);
     }
   });
 });
