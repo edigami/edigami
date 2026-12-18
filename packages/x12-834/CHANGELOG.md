@@ -1,5 +1,12 @@
 # @edigami/x12-834
 
+## 0.3.3
+
+### Patch Changes
+
+- 32e736f: Keep the companion guide citations out of the API docs.
+- @edigami/x12-core@0.3.3
+
 ## 0.3.2
 
 ### Patch Changes

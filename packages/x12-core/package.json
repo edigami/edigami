@@ -1,6 +1,6 @@
 {
   "name": "@edigami/x12-core",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Shared building blocks for working with ANSI X12 EDI.",
   "license": "MIT",
   "repository": {
