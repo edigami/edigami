@@ -326,6 +326,9 @@ describe('the wahbe carriers', () => {
     expect(receivers.filter((r) => r.sender === 'wahbe')).toStrictEqual([
       wahbeHealth,
     ]);
+    expect(receivers.indexOf(wahbeHealth)).toBe(
+      receivers.filter((r) => r.sender === 'hcaPebb').length,
+    );
   });
 
   it("resolves wahbeHealth's own IDs on top of wahbe", () => {
