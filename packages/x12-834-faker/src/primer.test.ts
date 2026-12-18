@@ -258,6 +258,15 @@ describe('annotate', () => {
     );
   });
 
+  it('reads AMT as an amount on the member policy', () => {
+    const rows = annotate(scenarioFixture(ihcpAddSubscriber).content);
+    const amt = rows.find((r) => r.name === 'AMT');
+    expect(amt?.loop).toBe('2100A');
+    expect(amt?.meaning).toBe(
+      "An amount on the member's policy: the monthly POWER account contribution (AMT01 `D2`), $`20` (AMT02).",
+    );
+  });
+
   it('reads DTP*300 as the signature date', () => {
     const rows = annotate(scenarioFixture(addSubscriberSignatureDate).content);
     const dtp = rows.find((r) => r.name === 'DTP*300');

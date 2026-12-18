@@ -148,6 +148,7 @@ function renderMember(member: Member): Segment[] {
     address,
     demographics,
     income,
+    amounts,
     incorrect,
     mailingAddress,
   } = member;
@@ -185,6 +186,9 @@ function renderMember(member: Member): Segment[] {
   });
   if (income !== undefined) {
     out.push({ id: 'ICM', elements: [income.frequency, income.amount] });
+  }
+  for (const a of amounts ?? []) {
+    out.push({ id: 'AMT', elements: [a.qualifier, a.amount] });
   }
   if (incorrect !== undefined) {
     out.push(...renderIncorrect(incorrect));

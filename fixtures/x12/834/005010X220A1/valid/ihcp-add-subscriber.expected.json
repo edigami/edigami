@@ -61,5 +61,26 @@
       }
     ]
   },
-  "issues": []
+  "issues": [
+    {
+      "kind": "unknown-segment",
+      "severity": "error",
+      "segment": "AMT",
+      "loop": "2100A",
+      "allowed": [
+        "NM1",
+        "DSB",
+        "HD",
+        "LS",
+        "LX",
+        "LE",
+        "INS"
+      ],
+      "actual": "AMT",
+      "message": "AMT isn't allowed in loop 2100A here; allowed: NM1, DSB, HD, LS, LX, LE, INS",
+      "offset": 539,
+      "segmentNumber": 16,
+      "transactionSetSegmentNumber": 14
+    }
+  ]
 }

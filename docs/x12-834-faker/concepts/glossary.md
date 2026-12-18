@@ -107,6 +107,10 @@ A family member covered through a subscriber: INS01 `N`, with INS02 saying how t
 
 `ICM` in loop 2100A, after `DMG`: how much the member earns. ICM01 is the period (`4` monthly) and ICM02 the amount, in dollars. Indiana sends it, monthly, for HIP, Hoosier Healthwise and PATH members when the eligibility system has it (IHCP-6.8 p.18); HCA and WAHBE don't send it.
 
+### Member amounts
+
+`AMT` in loop 2100A, after `ICM`: an amount tied to the member's policy. AMT01 says which, AMT02 is the amount, in dollars. Indiana sends two, for HIP members only: `D2`, the member's monthly POWER account contribution, and `B9`, the member's outstanding debt (IHCP-6.8 pp.18–19). HCA and WAHBE don't send it.
+
 ### Maintenance type
 
 What happened to a member (INS03) or a coverage (HD01): `021` addition, `001` change, `024` cancellation or termination, `030` audit. A cancel is a `024` whose end date equals its start date: the coverage never started.

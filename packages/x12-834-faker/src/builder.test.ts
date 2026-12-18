@@ -707,6 +707,18 @@ describe('seeded defaults', () => {
     expect(() =>
       build(3, { ...minimal, income: { frequency: '4', amount: '18.505' } }),
     ).toThrow('income.amount (ICM02) must be dollars');
+    expect(() =>
+      build(3, { ...minimal, amounts: [{ qualifier: 'D2', amount: '$20' }] }),
+    ).toThrow('amounts[0].amount (AMT02) must be dollars');
+    expect(() =>
+      build(3, {
+        ...minimal,
+        amounts: [
+          { qualifier: 'B9', amount: '40' },
+          { qualifier: 'B9', amount: '10' },
+        ],
+      }),
+    ).toThrow('amounts[1].qualifier (AMT01) repeats "B9"');
   });
 
   it('leaves earlier members unchanged when one is added', () => {
@@ -832,6 +844,13 @@ describe('addDependent', () => {
     expect(m?.income).toEqual({ frequency: '4', amount: '1850' });
     const [plain] = addSubscriberAlone.build().members;
     expect(plain).not.toHaveProperty('income');
+  });
+
+  it('carries given AMT amounts on the subscriber', () => {
+    const [m] = ihcpAddSubscriber.build().members;
+    expect(m?.amounts).toEqual([{ qualifier: 'D2', amount: '20' }]);
+    const [plain] = addSubscriberAlone.build().members;
+    expect(plain).not.toHaveProperty('amounts');
   });
 
   it('carries a given signature date on the coverage', () => {

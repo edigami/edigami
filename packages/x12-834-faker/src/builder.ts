@@ -46,6 +46,7 @@ import type {
   MedicarePartD,
   MedicarePlan,
   Member,
+  MemberAmount,
   PersonName,
 } from './model.ts';
 import { base } from './profiles/base.ts';
@@ -132,6 +133,11 @@ export interface SubscriberInput
   readonly demographics?: Partial<Demographics>;
   /** ICM: the monthly income (IHCP-6.8 p.18). Default: left out. */
   readonly income?: Income;
+  /**
+   * AMT: the POWER account contribution and outstanding debt, at most one
+   * of each (IHCP-6.8 pp.18–19). Default: none.
+   */
+  readonly amounts?: readonly MemberAmount[];
   /** Loop 2100B: what the subscriber was known as before a change. */
   readonly incorrect?: IncorrectInput;
   /**
@@ -567,6 +573,9 @@ function subscriber(
     ...(input.income === undefined
       ? {}
       : { income: checkIncome(input.income) }),
+    ...(input.amounts === undefined || input.amounts.length === 0
+      ? {}
+      : { amounts: checkAmounts(input.amounts) }),
     ...(input.mailingAddress === undefined
       ? {}
       : {
@@ -783,14 +792,41 @@ function cleanAddress(a: Address, field: string): Address {
   };
 }
 
+/** Dollars, as ICM02 and AMT02 carry them: `1850` or `1850.50`. */
+const dollars = /^\d{1,10}(\.\d{1,2})?$/;
+
 /** A copy of an ICM income; throws unless ICM02 is a dollar amount. */
 function checkIncome(income: Income): Income {
-  if (!/^\d{1,10}(\.\d{1,2})?$/.test(income.amount)) {
+  if (!dollars.test(income.amount)) {
     throw new Error(
       `income.amount (ICM02) must be dollars, such as 1850 or 1850.50, not "${income.amount}"`,
     );
   }
   return { frequency: income.frequency, amount: income.amount };
+}
+
+/**
+ * A copy of the AMT amounts; throws on a repeated qualifier or an AMT02
+ * that isn't a dollar amount.
+ */
+function checkAmounts(
+  amounts: readonly MemberAmount[],
+): readonly MemberAmount[] {
+  const seen = new Set<string>();
+  return amounts.map((a, i) => {
+    if (seen.has(a.qualifier)) {
+      throw new Error(
+        `amounts[${i}].qualifier (AMT01) repeats "${a.qualifier}": send each at most once`,
+      );
+    }
+    seen.add(a.qualifier);
+    if (!dollars.test(a.amount)) {
+      throw new Error(
+        `amounts[${i}].amount (AMT02) must be dollars, such as 20 or 20.50, not "${a.amount}"`,
+      );
+    }
+    return { qualifier: a.qualifier, amount: a.amount };
+  });
 }
 
 /** A copy of a PER contact, each number folded to ASCII. */
