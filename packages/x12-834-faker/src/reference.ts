@@ -245,10 +245,12 @@ export function profilesReference(list: Profiles = allProfiles): Fixture {
       `Sender. Authority: ${sender.authority}.`,
       '',
       ...valuesTable(sender.values),
-      `Receivers: ${list.receivers
-        .filter((r) => r.sender === sender.name)
-        .map((r) => `[\`${r.name}\`](#${r.name.toLowerCase()})`)
-        .join(', ')}.`,
+      `Receivers: ${
+        list.receivers
+          .filter((r) => r.sender === sender.name)
+          .map((r) => `[\`${r.name}\`](#${r.name.toLowerCase()})`)
+          .join(', ') || 'none yet'
+      }.`,
       '',
     );
     for (const r of list.receivers.filter((r) => r.sender === sender.name)) {
