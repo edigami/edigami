@@ -34,6 +34,7 @@ import {
 import type {
   Address,
   Broker,
+  BrokerAccount,
   Communication,
   Contact,
   Coverage,
@@ -350,6 +351,21 @@ export class MemberBuilder {
 }
 
 /** Builds one 834 transaction as an `Enrollment834`. */
+/** A broker's account with its numbers cleaned; `at` names it in errors. */
+function cleanAccount(input: BrokerAccount, at: string): BrokerAccount {
+  return {
+    number: cleanText(input.number, `${at}.number (ACT01)`),
+    ...(input.secondNumber === undefined
+      ? {}
+      : {
+          secondNumber: cleanText(
+            input.secondNumber,
+            `${at}.secondNumber (ACT06)`,
+          ),
+        }),
+  };
+}
+
 export class Transaction834Builder<Sender extends string = string> {
   readonly #profile: ResolvedProfile;
   readonly #receiver: ReceiverProfile;
@@ -392,8 +408,10 @@ export class Transaction834Builder<Sender extends string = string> {
   }
 
   /**
-   * Adds a broker: a loop 1000C (N1*BO) after the payer, in the order added.
-   * Throws if the name or ID has a character with no ASCII form, or if a
+   * Adds a broker: a loop 1000C (N1*BO) after the payer, in the order added,
+   * with its loop 1100C (ACT) if it has an account (BCI-1.3 p.9).
+   * Throws if the name, ID or an account number has a character with no
+   * ASCII form, or if a
    * second broker has the same N103: WAHBE sends at most one agency (`FI`)
    * and one person (`94`) (WAHBE-2025 pp.30–31).
    */
@@ -408,6 +426,9 @@ export class Transaction834Builder<Sender extends string = string> {
       name: cleanText(input.name, `brokers[${i}].name (N102)`),
       idQualifier: input.idQualifier,
       id: cleanText(input.id, `brokers[${i}].id (N104)`),
+      ...(input.account === undefined
+        ? {}
+        : { account: cleanAccount(input.account, `brokers[${i}].account`) }),
     });
     return this;
   }

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "bci-add-subscriber",
+    "description": "One employee enrolls in a health plan through a broker agency (loop 1000C), with the broker's two account numbers (ACT, loop 1100C), in a changes-only file.",
+    "tags": [
+      "addition",
+      "subscriber",
+      "health",
+      "broker",
+      "changes-only"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "bciGroup",
+    "receiver": "bci",
+    "overrides": {}
+  },
+  "model": {
+    "asOf": {
+      "year": 2026,
+      "month": 12,
+      "day": 18
+    },
+    "time": "0800",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-BCI-GRP",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-BCI",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-BCI-GRP",
+      "groupReceiverCode": "EDIGAMI-BCI"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-0024",
+      "action": "2"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-BCI-GRP"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-BCI"
+    },
+    "brokers": [
+      {
+        "name": "EDIGAMI TEST BROKERAGE",
+        "idQualifier": "FI",
+        "id": "EDIGAMI-BROKER-AGENCY",
+        "account": {
+          "number": "EDIGAMI-BROKER-ACCOUNT-1",
+          "secondNumber": "EDIGAMI-BROKER-ACCOUNT-2"
+        }
+      }
+    ],
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "021",
+        "maintenanceReason": "XN",
+        "benefitStatus": "A",
+        "employmentStatus": "FT",
+        "subscriberId": "900010024",
+        "groupNumber": "EDIGAMI-BCI-GROUP",
+        "name": {
+          "last": "TESTBIRCH",
+          "first": "TESTRILEY"
+        },
+        "ssn": "900010024",
+        "address": {
+          "lines": [
+            "520 TESTPINE ST"
+          ],
+          "city": "BOISE",
+          "state": "ID",
+          "zip": "83702"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1985,
+            "month": 3,
+            "day": 20
+          },
+          "gender": "M"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "021",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-BCI-HLT-PLAN",
+            "coverageLevel": "EMP",
+            "start": {
+              "year": 2027,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -23,7 +23,8 @@ export interface Enrollment834 {
   /**
    * Loop 1000C, N1*BO, in file order: the brokers the members enrolled
    * through. Only some senders send them, for example WAHBE: the broker
-   * agency and the broker person (WAHBE-2025 pp.30–31).
+   * agency and the broker person (WAHBE-2025 pp.30–31). A group sending to
+   * Blue Cross of Idaho may add the broker's account (BCI-1.3 p.9).
    */
   readonly brokers?: readonly Broker[];
   /** Loop 2000, in file order. */
@@ -73,7 +74,7 @@ export interface Party {
   readonly id: string;
 }
 
-/** A broker: loop 1000C, N1*BO (WAHBE-2025 pp.30–31). */
+/** A broker: loop 1000C, N1*BO (WAHBE-2025 pp.30–31; BCI-1.3 p.9). */
 export interface Broker {
   /** N102: the agency's name, or the person's. */
   readonly name: string;
@@ -84,6 +85,20 @@ export interface Broker {
   readonly idQualifier: 'FI' | '94';
   /** N104. */
   readonly id: string;
+  /**
+   * Loop 1100C, ACT, after the N1*BO: the account the receiver gave the
+   * broker (BCI-1.3 p.9). Left out when the sender doesn't send it, as
+   * WAHBE doesn't.
+   */
+  readonly account?: BrokerAccount;
+}
+
+/** A broker's account: loop 1100C, ACT (BCI-1.3 p.9). */
+export interface BrokerAccount {
+  /** ACT01: the account number. */
+  readonly number: string;
+  /** ACT06: a second account number, if the receiver gave one. */
+  readonly secondNumber?: string;
 }
 
 /** INS06, the Medicare plan code (HCA-4.12 #73). */

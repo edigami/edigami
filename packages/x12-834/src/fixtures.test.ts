@@ -42,6 +42,7 @@ const fixtureIds = [
   'add-subscriber-with-partner-and-foster-child',
   'all-at-once',
   'all-at-once-dental',
+  'bci-add-subscriber',
   'cancel-subscriber',
   'change-dependent-disability',
   'change-subscriber-cobra',
@@ -63,6 +64,21 @@ const fixtureIds = [
   'terminate-subscriber',
   'wahbe-add-subscriber',
 ];
+
+/**
+ * Valid fixtures with loops the parser doesn't read yet, by fixture: each
+ * parses with one unsupported-loop issue for each, and no other. The
+ * cross-validation plan's step 10c reads loop 1100C and empties this.
+ */
+const notYetRead: Readonly<Record<string, readonly string[]>> = {
+  'bci-add-subscriber': ['1100C'],
+};
+
+/** The issues a fixture or scenario `id` parses with: none, or the above. */
+const expectedIssues = (id: string) =>
+  (notYetRead[id] ?? []).map((loop) =>
+    expect.objectContaining({ kind: 'unsupported-loop', loop }),
+  );
 
 it('lists every valid fixture on disk', async () => {
   const onDisk = (await readdir(validFolder))
@@ -252,7 +268,7 @@ describe.each(fixtureIds)('valid fixture %s', (id) => {
 
   it('parses with no issue, into one transaction set that matches its truth', async () => {
     const { result, truth } = await read();
-    expect(result.issues).toEqual([]);
+    expect(result.issues).toEqual(expectedIssues(id));
     expect(result.value.transactionSets).toHaveLength(1);
     const [set] = result.value.transactionSets;
     if (set === undefined) throw new Error('no transaction set');
@@ -342,7 +358,10 @@ describe.each(scenarios)('scenario $id, built with many seeds', (scenario) => {
         linePerSegment,
       );
       const { value, issues } = tryParse(x12);
-      expect({ seed, issues }).toEqual({ seed, issues: [] });
+      expect({ seed, issues }).toEqual({
+        seed,
+        issues: expectedIssues(scenario.id),
+      });
       expect(value.transactionSets).toHaveLength(1);
       const [set] = value.transactionSets;
       if (set === undefined)
