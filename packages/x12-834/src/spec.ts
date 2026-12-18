@@ -9,15 +9,16 @@
 // as its footer numbers it, of the Washington Health Benefit Exchange 834
 // companion guide (2025), for a segment HCA doesn't send. `IHCP-6.8 p.N` is
 // page N of the Indiana Health Coverage Programs 834 companion guide v6.8,
-// for a segment neither HCA nor WAHBE sends.
+// for a segment neither HCA nor WAHBE sends. `BCI-1.3 p.N` is page N of the
+// Blue Cross of Idaho 834 companion guide v1.3, cited alongside the others.
 //
-// It reads the loops the fixtures use: the header, 1000A, 1000B, and in
-// loop 2000 the loops 2100A, 2100B, 2100C, 2200, 2300, 2700 and 2750. The
+// It reads the loops the fixtures use: the header, 1000A, 1000B, 1000C, and
+// in loop 2000 the loops 2100A, 2100B, 2100C, 2200, 2300, 2700 and 2750. The
 // header also allows the DTP and QTY the guide defines, from the pyx12 map,
 // though HCA sends neither.
 //
 // It recognizes, but doesn't read, the loops no fixture uses (decision 6):
-// 1000C, 2100D–H, 2310, 2320 and 2330. Each holds only its opener, from the
+// 1100C, 2100D–H, 2310, 2320 and 2330. Each holds only its opener, from the
 // pyx12 map, as the HCA guide has no rows for them; the parser reports each
 // as `unsupported-loop` and skips it.
 //
@@ -89,8 +90,24 @@ const unread = (
   ],
 });
 
-/** Loop 1000C: a TPA or broker (N1*BO, N1*TV), with its 1100C, ACT. */
-const broker1000C = unread('1000C', 'N1', ['BO', 'TV']);
+/**
+ * Loop 1000C: a broker or TPA (N1*BO, N1*TV). WAHBE sends up to two, the
+ * broker agency (N103 `FI`) and the broker person (N103 `94`). Its 1100C,
+ * the broker's account (ACT), is recognized but not read yet.
+ */
+const broker1000C: LoopSpec = {
+  loop: '1000C',
+  max: 2,
+  source: 'pyx12 1000C; WAHBE-2025 pp.30–31; BCI-1.3 p.9',
+  content: [
+    {
+      segment: 'N1',
+      qualifier: { position: 1, values: ['BO', 'TV'] },
+      source: 'pyx12 1000C N1; WAHBE-2025 pp.30–31; BCI-1.3 p.9',
+    },
+    unread('1100C', 'ACT', undefined),
+  ],
+};
 
 /** Loops 2100D–H: the member's employer, school, custodial parent, responsible person and drop-off location. */
 const memberParties2100: readonly LoopSpec[] = [
