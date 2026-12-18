@@ -238,9 +238,10 @@ const disability2200: LoopSpec = {
   ],
 };
 
+// HCA sends REF*17 on a subscriber's dental coverage.
 /**
  * Loop 2300: one coverage, its HD, its dates and its references, such as
- * REF*17, which HCA sends on a subscriber's dental coverage.
+ * REF*17.
  */
 const healthCoverage2300: LoopSpec = {
   loop: '2300',
