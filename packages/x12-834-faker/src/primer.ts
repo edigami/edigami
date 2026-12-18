@@ -69,7 +69,10 @@ const partDIndicators: Codes = {
   Y: 'the member has Medicare Part D',
   N: 'the member doesn’t have Medicare Part D',
 };
-const entityIdQualifiers: Codes = { FI: 'federal taxpayer ID' };
+const entityIdQualifiers: Codes = {
+  FI: 'federal taxpayer ID',
+  '94': 'code assigned by the receiving organization',
+};
 const relationships: Codes = {
   '18': 'self',
   '01': 'spouse',
@@ -92,6 +95,7 @@ const maintenanceReasons: Codes = {
   '14': 'voluntary withdrawal',
   '21': 'disability',
   '28': 'initial enrollment',
+  EC: 'member benefit selection',
   XN: 'notification only',
 };
 const benefitStatuses: Codes = { A: 'active' };
@@ -112,6 +116,12 @@ const nameEntities: Codes = {
   '74': 'corrected insured',
   '70': 'prior incorrect insured',
   '31': 'postal mailing address',
+};
+const contactFunctions: Codes = { IP: 'insured party' };
+const communicationTypes: Codes = {
+  TE: 'telephone',
+  AP: 'alternate telephone',
+  EM: 'email',
 };
 const memberIdQualifiers: Codes = { '34': 'Social Security number' };
 const genders: Codes = { M: 'male', F: 'female', U: 'unknown' };
@@ -308,6 +318,16 @@ export function annotate(content: string): Annotation[] {
             ? 'No member ID: NM108–109 are left out, as for a newborn whose SSN isn’t on file yet.'
             : `${code(memberIdQualifiers, 8)} ${c(e(9))} (${ref(8)}, NM109).`;
         meaning = `Member name: the ${code(nameEntities, 1)} (${ref(1)}), ${person} (NM102), ${parts.join(', ')} (NM103–107). ${memberId}`;
+        break;
+      }
+      case 'PER': {
+        const ways: string[] = [];
+        for (let n = 3; e(n) !== ''; n += 2) {
+          ways.push(
+            `${code(communicationTypes, n)} ${c(e(n + 1))} (${ref(n)}, PER${String(n + 1).padStart(2, '0')})`,
+          );
+        }
+        meaning = `How to reach the member, the ${code(contactFunctions, 1)} (${ref(1)}): ${ways.join(', ')}. Fixtures use 555-01xx phone numbers and example.com addresses.`;
         break;
       }
       case 'N3':

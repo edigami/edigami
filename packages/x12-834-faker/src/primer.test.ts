@@ -19,6 +19,7 @@ import { changeSubscriberCobra } from './scenarios/change-subscriber-cobra.ts';
 import { changeSubscriberRetire } from './scenarios/change-subscriber-retire.ts';
 import { changeSubscriberRetirePartD } from './scenarios/change-subscriber-retire-part-d.ts';
 import { scenarios } from './scenarios/index.ts';
+import { wahbeAddSubscriber } from './scenarios/wahbe-add-subscriber.ts';
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const committed = await readFile(`${repoRoot}${primerPath}`, 'utf8');
@@ -237,6 +238,16 @@ describe('annotate', () => {
     ]);
   });
 
+  it('reads PER as the ways to reach the member', () => {
+    const rows = annotate(scenarioFixture(wahbeAddSubscriber).content);
+    const per = rows.find((r) => r.name === 'PER');
+    expect(per?.loop).toBe('2100A');
+    expect(per?.meaning).toContain('the insured party (PER01 `IP`)');
+    expect(per?.meaning).toContain(
+      'alternate telephone `2065550187` (PER05 `AP`, PER06)',
+    );
+  });
+
   it('reads DTP*300 as the signature date', () => {
     const rows = annotate(scenarioFixture(addSubscriberSignatureDate).content);
     const dtp = rows.find((r) => r.name === 'DTP*300');
@@ -251,9 +262,9 @@ describe('annotate', () => {
   });
 
   it('refuses a segment it has no words for', () => {
-    const changed = sample.replace('N3*', 'PER*IP**TE*5550100~\nN3*');
+    const changed = sample.replace('N3*', 'EC*01~\nN3*');
     expect(() => annotate(changed)).toThrow(
-      'primer.ts has no words for segment PER at line 12 (PER): add them',
+      'primer.ts has no words for segment EC at line 12 (EC): add them',
     );
   });
 

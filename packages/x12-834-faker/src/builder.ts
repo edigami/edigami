@@ -33,6 +33,8 @@ import {
 } from './identity.ts';
 import type {
   Address,
+  Communication,
+  Contact,
   Coverage,
   Demographics,
   Disability,
@@ -121,6 +123,8 @@ export interface SubscriberInput
   readonly name?: PersonName;
   /** NM109. Default: a generated 9xx SSN; `null` leaves NM108–109 out. */
   readonly ssn?: string | null;
+  /** PER: phones and email (WAHBE-2025 pp.33–34). Default: left out. */
+  readonly contact?: Contact;
   /** N3 and N4. Default: a generated WA address; `null` leaves them out. */
   readonly address?: Address | null;
   /** DMG. Each field given is kept; the rest are generated. */
@@ -546,6 +550,9 @@ function subscriber(
           })
         : cleanName(input.name, 'name'),
     ...(memberSsn === null ? {} : { ssn: memberSsn }),
+    ...(input.contact === undefined
+      ? {}
+      : { contact: cleanContact(input.contact) }),
     ...(memberAddress === null
       ? {}
       : { address: { ...memberAddress, lines: memberAddress.lines } }),
@@ -768,6 +775,14 @@ function cleanAddress(a: Address, field: string): Address {
     state: cleanText(a.state, `${field}.state (N402)`),
     zip: cleanText(a.zip, `${field}.zip (N403)`),
   };
+}
+
+/** A copy of a PER contact, each number folded to ASCII. */
+function cleanContact(contact: Contact): Contact {
+  return contact.map((c, i) => ({
+    type: c.type,
+    number: cleanText(c.number, `contact[${i}].number (PER0${4 + 2 * i})`),
+  })) as readonly Communication[] as Contact;
 }
 
 /** `value` folded to ASCII; throws if a character has no ASCII form. */

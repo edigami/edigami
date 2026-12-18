@@ -28,6 +28,7 @@ import { changeDependentDisability } from './scenarios/change-dependent-disabili
 import { changeSubscriberCobra } from './scenarios/change-subscriber-cobra.ts';
 import { changeSubscriberRetire } from './scenarios/change-subscriber-retire.ts';
 import { terminateSpouseDeath } from './scenarios/terminate-spouse-death.ts';
+import { wahbeAddSubscriber } from './scenarios/wahbe-add-subscriber.ts';
 
 const file = {
   asOf: plainDate(2026, 12, 10),
@@ -690,6 +691,15 @@ describe('seeded defaults', () => {
         mailingAddress: { ...address, lines: ['1 TEST ST'], city: 'TESTŁ' },
       }),
     ).toThrow("mailingAddress.city (N401) has 'Ł'");
+    expect(() =>
+      build(3, {
+        ...minimal,
+        contact: [
+          { type: 'TE', number: '3605550100' },
+          { type: 'EM', number: 'testł@example.com' },
+        ],
+      }),
+    ).toThrow("contact[1].number (PER06) has 'ł'");
   });
 
   it('leaves earlier members unchanged when one is added', () => {
@@ -801,6 +811,13 @@ describe('addDependent', () => {
     expect(dep?.disabilities).toStrictEqual([
       { type: '3', start: plainDate(2018, 3, 1) },
     ]);
+  });
+
+  it('carries a given PER contact on the subscriber, in order', () => {
+    const [m] = wahbeAddSubscriber.build().members;
+    expect(m?.contact?.map((c) => c.type)).toEqual(['TE', 'AP', 'EM']);
+    const [plain] = addSubscriberAlone.build().members;
+    expect(plain).not.toHaveProperty('contact');
   });
 
   it('carries a given signature date on the coverage', () => {

@@ -99,6 +99,10 @@ The employee who holds the coverage: INS01 `Y`, INS02 `18` (self).
 
 A family member covered through a subscriber: INS01 `N`, with INS02 saying how they're related (`01` spouse, `19` child, `10` foster child, `53` domestic partner). Dependents follow their subscriber in the file. A subscriber and their dependents are a household.
 
+### Contact
+
+`PER` in loop 2100A, right after the member's name: PER01 `IP` (insured party), then up to three pairs of a type and a number: `TE` telephone, `AP` alternate phone, `EM` email. WAHBE sends it on the subscriber and leaves out the ones it doesn't have (WAHBE-2025 pp.33–34); HCA doesn't send it.
+
 ### Maintenance type
 
 What happened to a member (INS03) or a coverage (HD01): `021` addition, `001` change, `024` cancellation or termination, `030` audit. A cancel is a `024` whose end date equals its start date: the coverage never started.
@@ -170,6 +174,8 @@ HD03: `HLT` health, `DEN` dental, `VIS` vision. Each receiver profile declares t
 ### Coverage level
 
 HD05, who the coverage is for: `EMP` the employee alone, `ESP` employee and spouse, `ECH` employee and children, `FAM` the family. Every member of a household carries the same level for a line of business.
+
+WAHBE sends only `FAM` and `DEP`: `FAM` when everyone in the household is covered, the subscriber included, even a subscriber alone; `DEP` when only the dependents are (WAHBE-2025 p.22).
 
 ### Correction
 

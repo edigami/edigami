@@ -1,0 +1,89 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-0022",
+          "date": "2026-12-17",
+          "time": "1000",
+          "action": "2",
+          "policyNumber": "EDIGAMI-WA-HLTH-PLAN"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "94",
+          "id": "EDIGAMI-WAHBE"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-WA-HLTH"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "021",
+            "maintenanceReason": "EC",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "900010022",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTWILLOW",
+              "first": "TESTRIVER"
+            },
+            "ssn": "900010022",
+            "address": {
+              "lines": [
+                "220 TESTCEDAR AVE"
+              ],
+              "city": "OLYMPIA",
+              "state": "WA",
+              "zip": "98501"
+            },
+            "demographics": {
+              "birthDate": "1991-03-04",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-WA-HLTH-SILVER",
+                "coverageLevel": "FAM",
+                "start": "2027-01-01"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": [
+    {
+      "kind": "unknown-segment",
+      "severity": "error",
+      "segment": "PER",
+      "loop": "2100A",
+      "allowed": [
+        "N3",
+        "N4",
+        "DMG",
+        "NM1",
+        "DSB",
+        "HD",
+        "LS",
+        "LX",
+        "LE",
+        "INS"
+      ],
+      "actual": "PER",
+      "message": "PER isn't allowed in loop 2100A here; allowed: N3, N4, DMG, NM1, DSB, HD, LS, LX, LE, INS",
+      "offset": 473,
+      "segmentNumber": 12,
+      "transactionSetSegmentNumber": 10
+    }
+  ]
+}
