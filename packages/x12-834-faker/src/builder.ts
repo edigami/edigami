@@ -40,6 +40,7 @@ import type {
   Disability,
   Enrollment834,
   Header,
+  HealthInformation,
   Income,
   IncorrectMember,
   InsuranceLine,
@@ -138,6 +139,8 @@ export interface SubscriberInput
    * of each (IHCP-6.8 pp.18–19). Default: none.
    */
   readonly amounts?: readonly MemberAmount[];
+  /** HLH: tobacco use (WAHBE-2025 p.34). Default: left out. */
+  readonly health?: HealthInformation;
   /** Loop 2100B: what the subscriber was known as before a change. */
   readonly incorrect?: IncorrectInput;
   /**
@@ -576,6 +579,9 @@ function subscriber(
     ...(input.amounts === undefined || input.amounts.length === 0
       ? {}
       : { amounts: checkAmounts(input.amounts) }),
+    ...(input.health === undefined
+      ? {}
+      : { health: { code: input.health.code } }),
     ...(input.mailingAddress === undefined
       ? {}
       : {

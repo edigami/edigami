@@ -2,11 +2,12 @@
   "schemaVersion": 1,
   "scenario": {
     "id": "wahbe-add-subscriber",
-    "description": "One person enrolls in a health plan through the Exchange, with phone numbers and an email (PER), in a changes-only file.",
+    "description": "One person enrolls in a health plan through the Exchange, with phone numbers and an email (PER) and no tobacco use (HLH), in a changes-only file.",
     "tags": [
       "addition",
       "subscriber",
       "contact",
+      "health",
       "changes-only"
     ]
   },
@@ -92,6 +93,9 @@
             "day": 4
           },
           "gender": "M"
+        },
+        "health": {
+          "code": "N"
         },
         "coverages": [
           {
