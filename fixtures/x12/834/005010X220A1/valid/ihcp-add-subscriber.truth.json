@@ -2,11 +2,12 @@
   "schemaVersion": 1,
   "scenario": {
     "id": "ihcp-add-subscriber",
-    "description": "One person newly eligible for HIP is assigned to a managed care entity, with a monthly income (ICM), in a changes-only file.",
+    "description": "One person newly eligible for HIP is assigned to a managed care entity, with a monthly income (ICM) and POWER account contribution (AMT), in a changes-only file.",
     "tags": [
       "addition",
       "subscriber",
       "income",
+      "amounts",
       "changes-only"
     ]
   },
@@ -83,6 +84,12 @@
           "frequency": "4",
           "amount": "1850"
         },
+        "amounts": [
+          {
+            "qualifier": "D2",
+            "amount": "20"
+          }
+        ],
         "coverages": [
           {
             "maintenanceType": "021",

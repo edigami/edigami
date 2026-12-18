@@ -124,6 +124,10 @@ const communicationTypes: Codes = {
   EM: 'email',
 };
 const incomeFrequencies: Codes = { '4': 'monthly' };
+const memberAmounts: Codes = {
+  D2: 'the monthly POWER account contribution',
+  B9: 'the outstanding debt',
+};
 const memberIdQualifiers: Codes = { '34': 'Social Security number' };
 const genders: Codes = { M: 'male', F: 'female', U: 'unknown' };
 const lines: Codes = { HLT: 'health', DEN: 'dental', VIS: 'vision' };
@@ -346,6 +350,9 @@ export function annotate(content: string): Annotation[] {
         break;
       case 'ICM':
         meaning = `The member's income: $${c(e(2))} (ICM02), ${code(incomeFrequencies, 1)} (${ref(1)}).`;
+        break;
+      case 'AMT':
+        meaning = `An amount on the member's policy: ${code(memberAmounts, 1)} (${ref(1)}), $${c(e(2))} (AMT02).`;
         break;
       case 'DSB':
         loop = '2200';

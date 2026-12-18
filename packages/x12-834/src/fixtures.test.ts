@@ -64,6 +64,23 @@ const fixtureIds = [
   'wahbe-add-subscriber',
 ];
 
+/**
+ * Valid fixtures with a segment the parser doesn't read yet, by fixture: each
+ * parses with one unknown-segment issue for it, and no other. The
+ * cross-validation plan's step 3b adds AMT and empties this.
+ */
+const notYetRead: Readonly<Record<string, string>> = {
+  'ihcp-add-subscriber': 'AMT',
+};
+
+/** The issues a fixture or scenario `id` parses with: none, or the above. */
+const expectedIssues = (id: string) => {
+  const segment = notYetRead[id];
+  return segment === undefined
+    ? []
+    : [expect.objectContaining({ kind: 'unknown-segment', segment })];
+};
+
 it('lists every valid fixture on disk', async () => {
   const onDisk = (await readdir(validFolder))
     .filter((name) => name.endsWith('.x12'))
@@ -251,7 +268,7 @@ describe.each(fixtureIds)('valid fixture %s', (id) => {
 
   it('parses with no issue, into one transaction set that matches its truth', async () => {
     const { result, truth } = await read();
-    expect(result.issues).toEqual([]);
+    expect(result.issues).toEqual(expectedIssues(id));
     expect(result.value.transactionSets).toHaveLength(1);
     const [set] = result.value.transactionSets;
     if (set === undefined) throw new Error('no transaction set');
@@ -343,7 +360,7 @@ describe.each(scenarios)('scenario $id, built with many seeds', (scenario) => {
       const { value, issues } = tryParse(x12);
       expect({ seed, issues }).toEqual({
         seed,
-        issues: [],
+        issues: expectedIssues(scenario.id),
       });
       expect(value.transactionSets).toHaveLength(1);
       const [set] = value.transactionSets;

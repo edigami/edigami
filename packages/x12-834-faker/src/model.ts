@@ -165,6 +165,12 @@ export interface Member {
    */
   readonly income?: Income;
   /**
+   * AMT, after ICM: amounts tied to the member's policy, one per qualifier.
+   * Indiana sends them for HIP members only (IHCP-6.8 pp.18–19); HCA and
+   * WAHBE don't send them. Default: none.
+   */
+  readonly amounts?: readonly MemberAmount[];
+  /**
    * Loop 2100B: what the member was known as before a correction or change,
    * for example the last name before a marriage. When present, 2100A's
    * NM101 is `74` (corrected insured) instead of `IL`.
@@ -224,6 +230,17 @@ export interface Income {
   /** ICM01: `4` monthly, the only one Indiana sends (IHCP-6.8 p.18). */
   readonly frequency: '4';
   /** ICM02: the wage amount, in dollars, such as `1850` or `1850.50`. */
+  readonly amount: string;
+}
+
+/** AMT01–AMT02: one amount tied to the member's policy. */
+export interface MemberAmount {
+  /**
+   * AMT01, the two Indiana sends for HIP (IHCP-6.8 p.19): `D2` the monthly
+   * POWER account contribution, `B9` the outstanding debt.
+   */
+  readonly qualifier: 'D2' | 'B9';
+  /** AMT02: the amount, in dollars, such as `20` or `20.50`. */
   readonly amount: string;
 }
 
