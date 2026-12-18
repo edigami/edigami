@@ -157,9 +157,9 @@ const payer1000B: LoopSpec = {
 };
 
 /**
- * Loop 2100A: the member's name, contact, residence address, demographics and
- * income. NM101
- * is `IL`, or `74` (corrected insured) when loop 2100B follows.
+ * Loop 2100A: the member's name, contact, residence address, demographics,
+ * income and amounts. NM101 is `IL`, or `74` (corrected insured) when loop
+ * 2100B follows.
  */
 const memberName2100A: LoopSpec = {
   loop: '2100A',
@@ -190,6 +190,12 @@ const memberName2100A: LoopSpec = {
       segment: 'ICM',
       max: 1,
       source: 'pyx12 2100A ICM; IHCP-6.8 p.18',
+    },
+    // HCA and WAHBE don't send AMT; Indiana sends it for HIP members.
+    {
+      segment: 'AMT',
+      max: 7,
+      source: 'pyx12 2100A AMT; IHCP-6.8 pp.18–19',
     },
   ],
 };
