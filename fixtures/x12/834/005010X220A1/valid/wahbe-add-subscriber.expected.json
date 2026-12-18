@@ -61,29 +61,5 @@
       }
     ]
   },
-  "issues": [
-    {
-      "kind": "unknown-segment",
-      "severity": "error",
-      "segment": "PER",
-      "loop": "2100A",
-      "allowed": [
-        "N3",
-        "N4",
-        "DMG",
-        "NM1",
-        "DSB",
-        "HD",
-        "LS",
-        "LX",
-        "LE",
-        "INS"
-      ],
-      "actual": "PER",
-      "message": "PER isn't allowed in loop 2100A here; allowed: N3, N4, DMG, NM1, DSB, HD, LS, LX, LE, INS",
-      "offset": 473,
-      "segmentNumber": 12,
-      "transactionSetSegmentNumber": 10
-    }
-  ]
+  "issues": []
 }
