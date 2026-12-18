@@ -237,4 +237,19 @@ Sender. Authority: WAHBE 834 companion guide, plan year 2025 (April 2024).
 | `payerIdQualifier` | `1000B N103` | `FI` | WAHBE-2025 p.30 |
 | `employmentStatus` | `INS08` | `AC` | WAHBE-2025 p.32 |
 
-Receivers: none yet.
+Receivers: [`wahbeHealth`](#wahbehealth).
+
+### `wahbeHealth`
+
+Lines of business: `HLT` (WAHBE-2025 p.35).
+
+| Value | Element | Sets | Source |
+| --- | --- | --- | --- |
+| `receiverId` | `ISA08` | `EDIGAMI-WA-HLTH` | WAHBE-2025 p.28 (placeholder) |
+| `groupReceiverCode` | `GS03` | `EDIGAMI-WA-HLTH` | WAHBE-2025 p.28 (placeholder) |
+| `masterPolicyNumber` | `REF*38 (after BGN)` | `EDIGAMI-WA-HLTH-PLAN` | WAHBE-2025 pp.14, 29 (placeholder) |
+| `payerId` | `1000B N104` | `EDIGAMI-WA-HLTH` | WAHBE-2025 p.30 (placeholder) |
+
+| Plan (HD04) | Line (HD03) | Name | Medicare only | Source |
+| --- | --- | --- | --- | --- |
+| `EDIGAMI-WA-HLTH-SILVER` | `HLT` | Silver health plan |  | WAHBE-2025 p.35 (placeholder) |
