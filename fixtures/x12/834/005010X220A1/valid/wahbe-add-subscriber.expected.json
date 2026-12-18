@@ -61,28 +61,5 @@
       }
     ]
   },
-  "issues": [
-    {
-      "kind": "unknown-segment",
-      "severity": "error",
-      "segment": "HLH",
-      "loop": "2100A",
-      "allowed": [
-        "ICM",
-        "AMT",
-        "NM1",
-        "DSB",
-        "HD",
-        "LS",
-        "LX",
-        "LE",
-        "INS"
-      ],
-      "actual": "HLH",
-      "message": "HLH isn't allowed in loop 2100A here; allowed: ICM, AMT, NM1, DSB, HD, LS, LX, LE, INS",
-      "offset": 608,
-      "segmentNumber": 16,
-      "transactionSetSegmentNumber": 14
-    }
-  ]
+  "issues": []
 }
