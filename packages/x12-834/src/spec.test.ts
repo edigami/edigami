@@ -117,7 +117,8 @@ describe('the 005010X220A1 spec', () => {
   // segments. An entry that also cites a companion guide (HCA, WAHBE, IHCP,
   // IEHP or BCI) doesn't count. Reading 1100C on 2026-12-18, cited to BCI,
   // made it 21. IEHP joined the list the same day, so that every guide the
-  // citation test accepts counts here too; no entry cited it yet.
+  // citation test accepts counts here too; no entry cited it yet. Citing
+  // the header's DTP and QTY to WAHBE and BCI, also that day, made it 19.
   it('rests on pyx12 alone for at most 35 entries', () => {
     const pyx12OnlyLimit = 35;
     const pyx12Only = entries(benefitEnrollmentSpec.content)
@@ -128,7 +129,7 @@ describe('the 005010X220A1 spec', () => {
           ),
       )
       .map(({ name }) => name);
-    expect(pyx12Only).toHaveLength(21);
+    expect(pyx12Only).toHaveLength(19);
     expect(
       pyx12Only.length,
       `${pyx12Only.length} spec entries cite pyx12 alone, more than ${pyx12OnlyLimit}: buy the TR3 (RFC 00003, decision 4) and cite it instead.\n${pyx12Only.join('\n')}`,
