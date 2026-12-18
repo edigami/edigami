@@ -143,6 +143,7 @@ describe('withoutCarrierConstants', () => {
       'udp',
       'uhcMedicare',
       'wahbeHealth',
+      'ihcpHip',
     ]);
   });
 });

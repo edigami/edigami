@@ -265,4 +265,18 @@ Sender. Authority: IHCP 834 companion guide v6.8 (October 2026).
 | `sponsorId` | `1000A N104` | `EDIGAMI-IHCP` | IHCP-6.8 p.9 (placeholder) |
 | `employmentStatus` | `INS08` | `FT` | IHCP-6.8 p.13 |
 
-Receivers: none yet.
+Receivers: [`ihcpHip`](#ihcphip).
+
+### `ihcpHip`
+
+Lines of business: `HLT` (IHCP-6.8 p.21).
+
+| Value | Element | Sets | Source |
+| --- | --- | --- | --- |
+| `receiverId` | `ISA08` | `EDIGAMI-IN-HIP` | IHCP-6.8 p.65 (placeholder) |
+| `groupReceiverCode` | `GS03` | `EDIGAMI-IN-HIP` | IHCP-6.8 p.65 (placeholder) |
+| `masterPolicyNumber` | `REF*38 (after BGN)` | `EDIGAMI-IN-HIP-A` | IHCP-6.8 p.9 (placeholder) |
+
+| Plan (HD04) | Line (HD03) | Name | Medicare only | Source |
+| --- | --- | --- | --- | --- |
+| `EDIGAMI-IN-HIP-PLUS` | `HLT` | HIP Plus |  | IHCP-6.8 p.27 (placeholder) |

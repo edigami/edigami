@@ -7,6 +7,7 @@ import { deltaCare } from './delta-care.ts';
 import { eyeMed } from './eye-med.ts';
 import { hcaPebb } from './hca-pebb.ts';
 import { ihcp } from './ihcp.ts';
+import { ihcpHip } from './ihcp-hip.ts';
 import { kpNw } from './kp-nw.ts';
 import { kpWa } from './kp-wa.ts';
 import { metLifeVision } from './met-life-vision.ts';
@@ -33,6 +34,7 @@ export const receivers: readonly ReceiverProfile[] = [
   premera,
   uhcMedicare,
   wahbeHealth,
+  ihcpHip,
 ];
 
 /** Every sender profile. */
