@@ -280,3 +280,4 @@ Lines of business: `HLT` (IHCP-6.8 p.21).
 | Plan (HD04) | Line (HD03) | Name | Medicare only | Source |
 | --- | --- | --- | --- | --- |
 | `EDIGAMI-IN-HIP-PLUS` | `HLT` | HIP Plus |  | IHCP-6.8 p.27 (placeholder) |
+| `EDIGAMI-IN-HIP-POTENTIAL-PLUS` | `HLT` | HIP Potential Plus |  | IHCP-6.8 p.31 (placeholder) |

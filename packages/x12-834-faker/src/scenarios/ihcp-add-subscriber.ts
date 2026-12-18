@@ -3,7 +3,9 @@
 // changes-only file (BGN08 = 2). The eligibility system reported the
 // member's monthly income, which IHCP sends in ICM (IHCP-6.8 p.18), and the
 // member's monthly POWER account contribution, which IHCP sends in AMT for
-// HIP members (IHCP-6.8 pp.18–19).
+// HIP members (IHCP-6.8 pp.18–19). The member is eligible for HIP Plus, so a
+// second loop 2300 says so, with the income and contribution in AMT
+// (IHCP-6.8 pp.20, 37).
 //
 // IHCP's codes:
 // - INS03 `021` (add) with INS04 `28`, a new fully eligible HIP member
@@ -12,6 +14,10 @@
 // - HD05 `IND` on the first loop 2300 (IHCP-6.8 p.35).
 // - ICM01 `4`, monthly (IHCP-6.8 p.18).
 // - AMT01 `D2`, the monthly POWER account contribution (IHCP-6.8 p.19).
+// - HD01 `030` on the second, Potential Plus, loop 2300: IHCP sends a new
+//   one as an audit (IHCP-6.8 p.20).
+// - AMT01 `FK`, the income, and `P3`, the POWER account contribution, on
+//   that loop (IHCP-6.8 p.37).
 //
 // Every value is synthetic: placeholder IDs from the profiles, a TEST-marked
 // name, an SSN from the 900-999 area, a fake street and made-up amounts
@@ -24,13 +30,20 @@ import { type Scenario, scenario } from '../scenario.ts';
 const asOf = plainDate(2026, 12, 18);
 const ssn = '900010023';
 
-/** A HIP member with an income and a contribution, from `ihcp` to `ihcpHip`. */
+/** A HIP member who may get HIP Plus, from `ihcp` to `ihcpHip`. */
 export const ihcpAddSubscriber: Scenario = scenario(
   {
     id: 'ihcp-add-subscriber',
     description:
-      'One person newly eligible for HIP is assigned to a managed care entity, with a monthly income (ICM) and POWER account contribution (AMT), in a changes-only file.',
-    tags: ['addition', 'subscriber', 'income', 'amounts', 'changes-only'],
+      'One person newly eligible for HIP is assigned to a managed care entity, with a monthly income (ICM) and POWER account contribution (AMT), and eligible for HIP Plus (AMT in a second loop 2300), in a changes-only file.',
+    tags: [
+      'addition',
+      'subscriber',
+      'income',
+      'amounts',
+      'potential-plus',
+      'changes-only',
+    ],
     profiles: { sender: ihcp, receiver: ihcpHip },
   },
   (b) =>
@@ -56,11 +69,23 @@ export const ihcpAddSubscriber: Scenario = scenario(
           amounts: [{ qualifier: 'D2', amount: '20' }],
         },
         // HIP Plus from the first of next month; HIP covers one person.
+        // Then Potential Plus, from the same day.
         (m) =>
-          m.addCoverage({
-            maintenanceType: '021',
-            coverageLevel: 'IND',
-            start: firstOfNextMonth(asOf),
-          }),
+          m
+            .addCoverage({
+              maintenanceType: '021',
+              coverageLevel: 'IND',
+              start: firstOfNextMonth(asOf),
+            })
+            .addCoverage({
+              maintenanceType: '030',
+              plan: 'EDIGAMI-IN-HIP-POTENTIAL-PLUS',
+              coverageLevel: 'IND',
+              start: firstOfNextMonth(asOf),
+              amounts: [
+                { qualifier: 'FK', amount: '1850' },
+                { qualifier: 'P3', amount: '20' },
+              ],
+            }),
       ),
 );

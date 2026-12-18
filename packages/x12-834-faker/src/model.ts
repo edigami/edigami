@@ -352,4 +352,22 @@ export interface Coverage {
    * doesn't carry the health plan, so the scenario sets the flag.
    */
   readonly familyHsa?: boolean;
+  /**
+   * AMT, after the DTPs and before REF*17: amounts tied to the coverage, one
+   * per qualifier. Indiana sends them for HIP on the second loop 2300, the
+   * one for Potential Plus (IHCP-6.8 pp.20, 37); HCA and WAHBE don't send
+   * them. Default: none.
+   */
+  readonly amounts?: readonly CoverageAmount[];
+}
+
+/** AMT01–AMT02: one amount tied to the coverage. */
+export interface CoverageAmount {
+  /**
+   * AMT01, the two Indiana sends for HIP Potential Plus (IHCP-6.8 p.37):
+   * `FK` the member's income, `P3` the member's POWER account contribution.
+   */
+  readonly qualifier: 'FK' | 'P3';
+  /** AMT02: the amount, in dollars, such as `20` or `20.50`. */
+  readonly amount: string;
 }

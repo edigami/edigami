@@ -2,12 +2,13 @@
   "schemaVersion": 1,
   "scenario": {
     "id": "ihcp-add-subscriber",
-    "description": "One person newly eligible for HIP is assigned to a managed care entity, with a monthly income (ICM) and POWER account contribution (AMT), in a changes-only file.",
+    "description": "One person newly eligible for HIP is assigned to a managed care entity, with a monthly income (ICM) and POWER account contribution (AMT), and eligible for HIP Plus (AMT in a second loop 2300), in a changes-only file.",
     "tags": [
       "addition",
       "subscriber",
       "income",
       "amounts",
+      "potential-plus",
       "changes-only"
     ]
   },
@@ -101,6 +102,27 @@
               "month": 1,
               "day": 1
             }
+          },
+          {
+            "maintenanceType": "030",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-IN-HIP-POTENTIAL-PLUS",
+            "coverageLevel": "IND",
+            "start": {
+              "year": 2027,
+              "month": 1,
+              "day": 1
+            },
+            "amounts": [
+              {
+                "qualifier": "FK",
+                "amount": "1850"
+              },
+              {
+                "qualifier": "P3",
+                "amount": "20"
+              }
+            ]
           }
         ]
       }

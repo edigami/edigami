@@ -5,7 +5,8 @@
 // footer numbers it.
 //
 // HIP because it is the program whose rows cover the most 2100A segments:
-// ICM goes to every program (p.18), AMT to HIP only (pp.18–19).
+// ICM goes to every program (p.18), AMT to HIP only (pp.18–19), and the
+// second loop 2300's AMT, Potential Plus, to HIP only (p.37).
 //
 // Every ID is a placeholder (RFC 00002, decision 14). The guide asks for
 // the four-byte ID IHCP assigns the entity in ISA08 and GS03 (p.65), and for
@@ -31,6 +32,14 @@ export const ihcpHip: ReceiverProfile<'ihcp'> = {
       line: 'HLT',
       name: 'HIP Plus',
       source: 'IHCP-6.8 p.27 (placeholder)',
+    },
+    {
+      // The second loop 2300, which says the member may get HIP Plus: its
+      // HD04 is the Plus aid category and FPL percentage (p.31).
+      code: 'EDIGAMI-IN-HIP-POTENTIAL-PLUS',
+      line: 'HLT',
+      name: 'HIP Potential Plus',
+      source: 'IHCP-6.8 p.31 (placeholder)',
     },
   ],
   values: {

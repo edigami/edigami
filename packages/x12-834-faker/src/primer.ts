@@ -131,6 +131,10 @@ const memberAmounts: Codes = {
 const healthCodes: Codes = { T: 'tobacco use', N: 'no tobacco use' };
 const languageCodes: Codes = { eng: 'English', spa: 'Spanish' };
 const languageUses: Codes = { '6': 'writing', '7': 'speaking' };
+const coverageAmounts: Codes = {
+  FK: "the member's income",
+  P3: "the member's POWER account contribution",
+};
 const memberIdQualifiers: Codes = { '34': 'Social Security number' };
 const genders: Codes = { M: 'male', F: 'female', U: 'unknown' };
 const lines: Codes = { HLT: 'health', DEN: 'dental', VIS: 'vision' };
@@ -355,7 +359,10 @@ export function annotate(content: string): Annotation[] {
         meaning = `The member's income: $${c(e(2))} (ICM02), ${code(incomeFrequencies, 1)} (${ref(1)}).`;
         break;
       case 'AMT':
-        meaning = `An amount on the member's policy: ${code(memberAmounts, 1)} (${ref(1)}), $${c(e(2))} (AMT02).`;
+        meaning =
+          loop === '2300'
+            ? `An amount on the coverage: ${code(coverageAmounts, 1)} (${ref(1)}), $${c(e(2))} (AMT02).`
+            : `An amount on the member's policy: ${code(memberAmounts, 1)} (${ref(1)}), $${c(e(2))} (AMT02).`;
         break;
       case 'HLH':
         meaning = `The member's health information: ${code(healthCodes, 1)} (${ref(1)}).`;

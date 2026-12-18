@@ -218,6 +218,28 @@ describe('Transaction834Builder', () => {
     ).toThrow("receiver 'ump' doesn't offer DEN (it offers HLT)");
   });
 
+  it('checks the AMT amounts on a coverage', () => {
+    expect(() =>
+      builder().addSubscriber(person, (m) =>
+        m.addCoverage({
+          ...health,
+          amounts: [{ qualifier: 'P3', amount: '20.505' }],
+        }),
+      ),
+    ).toThrow('amounts[0].amount (AMT02) must be dollars');
+    expect(() =>
+      builder().addSubscriber(person, (m) =>
+        m.addCoverage({
+          ...health,
+          amounts: [
+            { qualifier: 'FK', amount: '1850' },
+            { qualifier: 'FK', amount: '1900' },
+          ],
+        }),
+      ),
+    ).toThrow('amounts[1].qualifier (AMT01) repeats "FK"');
+  });
+
   it('refuses a plan the receiver does not have', () => {
     expect(() =>
       builder().addSubscriber(person, (m) =>
@@ -863,6 +885,15 @@ describe('addDependent', () => {
     expect(m?.amounts).toEqual([{ qualifier: 'D2', amount: '20' }]);
     const [plain] = addSubscriberAlone.build().members;
     expect(plain).not.toHaveProperty('amounts');
+  });
+
+  it('carries given AMT amounts on the second coverage only', () => {
+    const [m] = ihcpAddSubscriber.build().members;
+    expect(m?.coverages[0]).not.toHaveProperty('amounts');
+    expect(m?.coverages[1]?.amounts).toEqual([
+      { qualifier: 'FK', amount: '1850' },
+      { qualifier: 'P3', amount: '20' },
+    ]);
   });
 
   it('carries a given HLH health code on the subscriber', () => {

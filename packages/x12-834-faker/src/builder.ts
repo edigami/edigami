@@ -36,6 +36,7 @@ import type {
   Communication,
   Contact,
   Coverage,
+  CoverageAmount,
   Demographics,
   Disability,
   Enrollment834,
@@ -317,7 +318,15 @@ export class MemberBuilder {
         `receiver '${receiver.name}' plan '${code}' is for Medicare members; the member has no INS06`,
       );
     }
-    this.#coverages.push({ ...input, insuranceLine: line, plan: code });
+    const { amounts, ...rest } = input;
+    this.#coverages.push({
+      ...rest,
+      insuranceLine: line,
+      plan: code,
+      ...(amounts === undefined || amounts.length === 0
+        ? {}
+        : { amounts: checkAmounts(amounts) }),
+    });
     return this;
   }
 
@@ -334,6 +343,7 @@ export class MemberBuilder {
         ? {}
         : { signatureDate: c.signatureDate }),
       ...(c.familyHsa === undefined ? {} : { familyHsa: c.familyHsa }),
+      ...(c.amounts === undefined ? {} : { amounts: c.amounts }),
     }));
   }
 }
@@ -821,12 +831,12 @@ function checkIncome(income: Income): Income {
 }
 
 /**
- * A copy of the AMT amounts; throws on a repeated qualifier or an AMT02
- * that isn't a dollar amount.
+ * A copy of the AMT amounts, in loop 2100A or 2300; throws on a repeated
+ * qualifier or an AMT02 that isn't a dollar amount.
  */
-function checkAmounts(
-  amounts: readonly MemberAmount[],
-): readonly MemberAmount[] {
+function checkAmounts<A extends MemberAmount | CoverageAmount>(
+  amounts: readonly A[],
+): readonly A[] {
   const seen = new Set<string>();
   return amounts.map((a, i) => {
     if (seen.has(a.qualifier)) {
@@ -840,7 +850,7 @@ function checkAmounts(
         `amounts[${i}].amount (AMT02) must be dollars, such as 20 or 20.50, not "${a.amount}"`,
       );
     }
-    return { qualifier: a.qualifier, amount: a.amount };
+    return { ...a };
   });
 }
 

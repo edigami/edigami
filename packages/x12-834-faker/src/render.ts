@@ -323,6 +323,9 @@ function renderCoverage(coverage: Coverage): Segment[] {
       elements: ['300', 'D8', formatCcyymmdd(coverage.signatureDate)],
     });
   }
+  for (const a of coverage.amounts ?? []) {
+    out.push({ id: 'AMT', elements: [a.qualifier, a.amount] });
+  }
   if (coverage.familyHsa !== undefined) {
     // Fixed length (HCA-4.12 #208–210): positions 1–5 blank, 6 the flag.
     out.push({
