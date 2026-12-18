@@ -23,6 +23,9 @@ import { changeSubscriberRetire } from './scenarios/change-subscriber-retire.ts'
 import { changeSubscriberRetirePartD } from './scenarios/change-subscriber-retire-part-d.ts';
 import { scenarios } from './scenarios/index.ts';
 
+/** The carriers the hcaPebb scenarios below are built for. */
+const hcaReceivers = receivers.filter((r) => r.sender === 'hcaPebb');
+
 const file = {
   asOf: plainDate(2026, 12, 10),
   time: '0930',
@@ -139,6 +142,7 @@ describe('withoutCarrierConstants', () => {
       'deltaCare',
       'udp',
       'uhcMedicare',
+      'wahbeHealth',
     ]);
   });
 });
@@ -316,7 +320,11 @@ describe('the registry', () => {
   }
 
   const ownReceivers = new Set(own.map((s) => s.profiles.receiver.name));
-  for (const r of receivers.filter(hasCarrierConstants)) {
+  // A sender with no scenarios yet has nothing to commit for its carriers.
+  const ownSenders = new Set(own.map((s) => s.profiles.sender.name));
+  for (const r of receivers
+    .filter(hasCarrierConstants)
+    .filter((x) => ownSenders.has(x.sender))) {
     const most = 1;
     const least = ownReceivers.has(r.name) ? 0 : 1;
     it(`commits ${least} to ${most} combination(s) that show ${r.name}'s constants`, () => {
@@ -363,7 +371,7 @@ describe('the registry', () => {
       combinations(changeSubscriberRetirePartD, receivers).map(
         (c) => c.outcome,
       ),
-    ).toStrictEqual(receivers.slice(1).map(() => 'refused'));
+    ).toStrictEqual(hcaReceivers.slice(1).map(() => 'refused'));
   });
 
   // all-at-once pins UMP's plans and sends loop 2700, so every other
@@ -371,7 +379,7 @@ describe('the registry', () => {
   it('builds all-at-once for no carrier but ump', () => {
     expect(
       combinations(allAtOnce, receivers).map((c) => c.outcome),
-    ).toStrictEqual(receivers.slice(1).map(() => 'refused'));
+    ).toStrictEqual(hcaReceivers.slice(1).map(() => 'refused'));
   });
 
   // all-at-once-dental pins HD03 DEN, so only the dental carriers build it.
@@ -386,7 +394,7 @@ describe('the registry', () => {
     );
     expect(outcomes).toStrictEqual(
       Object.fromEntries(
-        receivers
+        hcaReceivers
           .filter((r) => r.name !== 'udp')
           .map((r) => [
             r.name,

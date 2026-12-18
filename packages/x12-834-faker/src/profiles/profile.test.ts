@@ -21,7 +21,12 @@ import {
 import { udp } from './udp.ts';
 import { uhcMedicare } from './uhc-medicare.ts';
 import { ump } from './ump.ts';
+import { wahbe } from './wahbe.ts';
+import { wahbeHealth } from './wahbe-health.ts';
 import { willamette } from './willamette.ts';
+
+/** The carriers that receive from `hcaPebb`. */
+const hcaReceivers = receivers.filter((r) => r.sender === 'hcaPebb');
 
 // Test-only layers, so each precedence level is checked on its own.
 const sender: SenderProfile<'testSender'> = {
@@ -203,7 +208,7 @@ describe('hcaPebb with ump', () => {
 
 describe('the hcaPebb carriers', () => {
   it('registers the thin slice carriers first, then the later ones', () => {
-    expect(receivers).toStrictEqual([
+    expect(hcaReceivers).toStrictEqual([
       ump,
       deltaCare,
       eyeMed,
@@ -216,7 +221,7 @@ describe('the hcaPebb carriers', () => {
       premera,
       uhcMedicare,
     ]);
-    expect(receivers.map((r) => r.lines.value)).toStrictEqual([
+    expect(hcaReceivers.map((r) => r.lines.value)).toStrictEqual([
       ['HLT'],
       ['DEN'],
       ['VIS'],
@@ -231,7 +236,7 @@ describe('the hcaPebb carriers', () => {
     ]);
   });
 
-  it.each(receivers.map((r) => [r.name, r] as const))(
+  it.each(hcaReceivers.map((r) => [r.name, r] as const))(
     '%s belongs to hcaPebb and offers plans only in its lines',
     (_, r) => {
       expect(r.sender).toBe('hcaPebb');
@@ -242,7 +247,7 @@ describe('the hcaPebb carriers', () => {
     },
   );
 
-  it.each(receivers.map((r) => [r.name, r] as const))(
+  it.each(hcaReceivers.map((r) => [r.name, r] as const))(
     '%s resolves its own IDs on top of hcaPebb',
     (_, r) => {
       const resolved = resolveProfile({
@@ -287,7 +292,7 @@ describe('the hcaPebb carriers', () => {
 
   // The plans the PEBB Codes sheet names as Medicare plans, and no others.
   it('marks only the Medicare plans as for Medicare members', () => {
-    const marked = receivers.flatMap((r) =>
+    const marked = hcaReceivers.flatMap((r) =>
       r.plans.filter((p) => p.medicare === true).map((p) => p.code),
     );
     expect(marked).toStrictEqual([
@@ -300,16 +305,65 @@ describe('the hcaPebb carriers', () => {
   });
 
   it('cites the HCA guide for every sender and receiver value', () => {
-    for (const profile of [hcaPebb, ...receivers]) {
+    for (const profile of [hcaPebb, ...hcaReceivers]) {
       for (const cited of Object.values(profile.values)) {
         expect(cited.source).toMatch(/^HCA-4\.12 #\d+/);
       }
     }
-    for (const r of receivers) {
+    for (const r of hcaReceivers) {
       expect(r.lines.source).toMatch(/^HCA-4\.12 /);
       for (const plan of r.plans) {
         expect(plan.source).toMatch(/^HCA-4\.12 /);
       }
+    }
+  });
+});
+
+describe('the wahbe carriers', () => {
+  it('registers wahbeHealth after the hcaPebb carriers', () => {
+    expect(receivers.filter((r) => r.sender === 'wahbe')).toStrictEqual([
+      wahbeHealth,
+    ]);
+    expect(receivers.at(-1)).toBe(wahbeHealth);
+  });
+
+  it("resolves wahbeHealth's own IDs on top of wahbe", () => {
+    const resolved = resolveProfile({
+      base,
+      sender: wahbe,
+      receiver: wahbeHealth,
+    });
+    expect(resolved.values).toMatchObject({
+      senderId: 'EDIGAMI-WAHBE',
+      receiverId: 'EDIGAMI-WA-HLTH',
+      groupReceiverCode: 'EDIGAMI-WA-HLTH',
+      sponsorIdQualifier: '94',
+      payerIdQualifier: 'FI',
+      payerId: 'EDIGAMI-WA-HLTH',
+      masterPolicyNumber: 'EDIGAMI-WA-HLTH-PLAN',
+    });
+  });
+
+  it('refuses a wahbe carrier on top of hcaPebb', () => {
+    expect(() =>
+      resolveProfile({
+        base,
+        sender: hcaPebb as SenderProfile,
+        receiver: wahbeHealth,
+      }),
+    ).toThrow();
+  });
+
+  it('cites the WAHBE guide for every sender and receiver value', () => {
+    for (const profile of [wahbe, wahbeHealth]) {
+      for (const cited of Object.values(profile.values)) {
+        expect(cited.source).toMatch(/^WAHBE-2025 pp?\.\d+/);
+      }
+    }
+    expect(wahbeHealth.lines.source).toMatch(/^WAHBE-2025 p\.\d+/);
+    for (const plan of wahbeHealth.plans) {
+      expect(plan.line).toBe('HLT');
+      expect(plan.source).toMatch(/^WAHBE-2025 p\.\d+/);
     }
   });
 });
@@ -333,7 +387,7 @@ describe('policyNumberFor', () => {
 });
 
 describe('every profile', () => {
-  const profiles = [base, hcaPebb, ...receivers];
+  const profiles = [base, hcaPebb, wahbe, ...receivers];
   const idKeys: readonly ProfileKey[] = [
     'senderId',
     'receiverId',

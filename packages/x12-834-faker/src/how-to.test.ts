@@ -49,7 +49,7 @@ describe('how-to: add a scenario', () => {
   // scenario whose members have no Medicare.
   it('is carrier-neutral: it builds for every receiver of its sender', () => {
     for (const r of receivers.filter(
-      (x) => !x.plans.every((p) => p.medicare),
+      (x) => x.sender === 'hcaPebb' && !x.plans.every((p) => p.medicare),
     )) {
       expect(() => addDomesticPartner.build(0, r)).not.toThrow();
     }
