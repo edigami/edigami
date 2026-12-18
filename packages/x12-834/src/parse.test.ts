@@ -416,6 +416,51 @@ describe('tryParse', () => {
     expect(member?.coverages[0]?.start).toBe('20270101-20271332');
   });
 
+  // The guide's header: BGN, REF*38, DTP (file effective date) and QTY
+  // (control totals), each but BGN situational, before loop 1000A.
+  it('accepts the header DTP and QTY the guide allows after REF*38', () => {
+    const header = [
+      'REF*38*POLICY-1',
+      'DTP*007*D8*20270101',
+      'DTP*303*D8*20261201',
+      'QTY*TO*1',
+      'QTY*ET*1',
+      'QTY*DT*0',
+    ];
+    const plain = tryParse(file834([...parties, ...subscriber]));
+    const { value, issues } = tryParse(
+      file834([...header, ...parties, ...subscriber]),
+    );
+    expect(issues).toEqual([]);
+    expect(value.transactionSets[0]?.members).toEqual(
+      plain.value.transactionSets[0]?.members,
+    );
+  });
+
+  it('checks the date of the header DTP', () => {
+    const { issues } = tryParse(
+      file834(['DTP*007*D8*20270230', ...parties, ...subscriber]),
+    );
+    expect(issues).toEqual([
+      expect.objectContaining({
+        kind: 'invalid-date',
+        segment: 'DTP',
+        element: 'DTP03',
+        actual: '20270230',
+        transactionSetSegmentNumber: 3,
+      }),
+    ]);
+  });
+
+  it('reports a header DTP with a qualifier the header does not allow', () => {
+    const { issues } = tryParse(
+      file834(['DTP*348*D8*20270101', ...parties, ...subscriber]),
+    );
+    expect(issues).toEqual([
+      expect.objectContaining({ kind: 'unknown-segment', segment: 'DTP' }),
+    ]);
+  });
+
   it.each([
     [
       'BGN08',

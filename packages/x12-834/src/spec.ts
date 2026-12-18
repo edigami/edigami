@@ -8,7 +8,9 @@
 // a segment sits in and how often it may repeat.
 //
 // It reads the loops the fixtures use: the header, 1000A, 1000B, and in
-// loop 2000 the loops 2100A, 2100B, 2100C, 2200, 2300, 2700 and 2750.
+// loop 2000 the loops 2100A, 2100B, 2100C, 2200, 2300, 2700 and 2750. The
+// header also allows the DTP and QTY the guide defines, from the pyx12 map,
+// though HCA sends neither.
 //
 // It recognizes, but doesn't read, the loops no fixture uses (decision 6):
 // 1000C, 2100D–H, 2310, 2320 and 2330. Each holds only its opener, from the
@@ -371,6 +373,25 @@ const header: readonly (SegmentUse | LoopSpec)[] = [
     max: 1,
     qualifier: { position: 1, values: ['38'] },
     source: 'HCA-4.12 #43–45',
+  },
+  // The file effective date, D8 only. The guide lets it repeat, with no
+  // limit; HCA doesn't send it.
+  {
+    segment: 'DTP',
+    qualifier: {
+      position: 1,
+      values: ['007', '090', '091', '303', '382', '388'],
+    },
+    elements: dtpElements,
+    source: 'pyx12 HEADER DTP',
+  },
+  // Control totals: DT dependents, ET employees, TO total. HCA doesn't send
+  // them.
+  {
+    segment: 'QTY',
+    max: 3,
+    qualifier: { position: 1, values: ['DT', 'ET', 'TO'] },
+    source: 'pyx12 HEADER QTY',
   },
   sponsor1000A,
   payer1000B,
