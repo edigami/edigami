@@ -286,6 +286,15 @@ describe('annotate', () => {
     ]);
   });
 
+  it('reads AMT in loop 2300 as an amount on the coverage', () => {
+    const rows = annotate(scenarioFixture(ihcpAddSubscriber).content);
+    const amts = rows.filter((r) => r.name === 'AMT' && r.loop === '2300');
+    expect(amts.map((r) => r.meaning)).toEqual([
+      "An amount on the coverage: the member's income (AMT01 `FK`), $`1850` (AMT02).",
+      "An amount on the coverage: the member's POWER account contribution (AMT01 `P3`), $`20` (AMT02).",
+    ]);
+  });
+
   it('reads DTP*300 as the signature date', () => {
     const rows = annotate(scenarioFixture(addSubscriberSignatureDate).content);
     const dtp = rows.find((r) => r.name === 'DTP*300');

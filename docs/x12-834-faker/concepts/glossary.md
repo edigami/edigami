@@ -179,6 +179,10 @@ One plan for one member: loop 2300. HD03 is the line of business, HD04 the plan,
 
 `DTP*300` in loop 2300: when the member signed the enrollment, or, on a termination (HD01 `024`), when the signature ends. HCA sends it only to Medicare Advantage, Kaiser WA, Kaiser NW and [Regence](#regence) (HCA-4.12 #202).
 
+### Coverage amounts
+
+`AMT` in loop 2300, after the DTPs and before `REF*17`: an amount tied to the coverage. AMT01 says which, AMT02 is the amount, in dollars. Indiana sends two, for HIP only, on a second loop 2300 that says the member may get HIP Plus (Potential Plus, HD01 `030`): `FK`, the member's income, and `P3`, the member's POWER account contribution (IHCP-6.8 pp.20, 37). HCA and WAHBE don't send it.
+
 ### Regence
 
 The company that administers the Uniform Medical Plan. The HCA guide names Regence where UMP's file differs (REF\*38, DTP\*300, loop 2700), and its sample Regence file is addressed to UMP: `UNIFORM MEDICAL ALL PLANS`, with UMP's tax ID and the policy number the plan sheet lists for UMP's plans. So the faker has no Regence profile: Regence is `ump`.

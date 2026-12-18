@@ -439,6 +439,29 @@ describe('render834Body', () => {
     ]);
   });
 
+  it('writes AMT after the coverage dates and before REF*17, in the given order', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        coverages: subscriber.coverages.map((c) => ({
+          ...c,
+          signatureDate: plainDate(2026, 11, 20),
+          amounts: [
+            { qualifier: 'P3', amount: '20' },
+            { qualifier: 'FK', amount: '1850.50' },
+          ],
+          familyHsa: false,
+        })),
+      }),
+    );
+    expect(lines.slice(-4)).toEqual([
+      'DTP*300*D8*20261120',
+      'AMT*P3*20',
+      'AMT*FK*1850.50',
+      'REF*17*     N',
+    ]);
+  });
+
   it('writes members and coverages in model order', () => {
     const dental = {
       ...(subscriber.coverages[0] as Member['coverages'][number]),
