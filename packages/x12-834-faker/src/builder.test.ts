@@ -719,6 +719,18 @@ describe('seeded defaults', () => {
         ],
       }),
     ).toThrow('amounts[1].qualifier (AMT01) repeats "B9"');
+    expect(() =>
+      build(3, { ...minimal, languages: [{ code: 'EN', use: '6' }] }),
+    ).toThrow('languages[0].code (LUI02) must be an ISO 639 code');
+    expect(() =>
+      build(3, {
+        ...minimal,
+        languages: [
+          { code: 'eng', use: '7' },
+          { code: 'eng', use: '7' },
+        ],
+      }),
+    ).toThrow('languages[1] repeats "eng" with LUI04 "7"');
   });
 
   it('leaves earlier members unchanged when one is added', () => {
@@ -858,6 +870,16 @@ describe('addDependent', () => {
     expect(m?.health).toEqual({ code: 'N' });
     const [plain] = addSubscriberAlone.build().members;
     expect(plain).not.toHaveProperty('health');
+  });
+
+  it('carries given LUI languages on the subscriber', () => {
+    const [m] = wahbeAddSubscriber.build().members;
+    expect(m?.languages).toEqual([
+      { code: 'eng', use: '6' },
+      { code: 'spa', use: '7' },
+    ]);
+    const [plain] = addSubscriberAlone.build().members;
+    expect(plain).not.toHaveProperty('languages');
   });
 
   it('carries a given signature date on the coverage', () => {

@@ -129,6 +129,8 @@ const memberAmounts: Codes = {
   B9: 'the outstanding debt',
 };
 const healthCodes: Codes = { T: 'tobacco use', N: 'no tobacco use' };
+const languageCodes: Codes = { eng: 'English', spa: 'Spanish' };
+const languageUses: Codes = { '6': 'writing', '7': 'speaking' };
 const memberIdQualifiers: Codes = { '34': 'Social Security number' };
 const genders: Codes = { M: 'male', F: 'female', U: 'unknown' };
 const lines: Codes = { HLT: 'health', DEN: 'dental', VIS: 'vision' };
@@ -357,6 +359,9 @@ export function annotate(content: string): Annotation[] {
         break;
       case 'HLH':
         meaning = `The member's health information: ${code(healthCodes, 1)} (${ref(1)}).`;
+        break;
+      case 'LUI':
+        meaning = `A language of the member's: ${code(languageCodes, 2)} (${ref(2)}), for ${code(languageUses, 4)} (${ref(4)}).`;
         break;
       case 'DSB':
         loop = '2200';

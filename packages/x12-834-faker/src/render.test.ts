@@ -397,6 +397,28 @@ describe('render834Body', () => {
     ]);
   });
 
+  it('writes one LUI per language after HLH and before loop 2100B', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        maintenanceType: '001',
+        health: { code: 'N' },
+        languages: [
+          { code: 'eng', use: '6' },
+          { code: 'spa', use: '7' },
+        ],
+        incorrect: { name: { last: 'TESTOLD', first: 'TESTALPHA' } },
+      }),
+    );
+    const at = lines.indexOf('HLH*N');
+    expect(lines.slice(at, at + 4)).toEqual([
+      'HLH*N',
+      'LUI*LE*eng**6',
+      'LUI*LE*spa**7',
+      'NM1*70*1*TESTOLD*TESTALPHA',
+    ]);
+  });
+
   it('writes DTP*300 after the coverage dates and before REF*17', () => {
     const lines = body(
       withMember({
