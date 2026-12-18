@@ -6,7 +6,8 @@ import { davisVision } from './davis-vision.ts';
 import { deltaCare } from './delta-care.ts';
 import { eyeMed } from './eye-med.ts';
 import { hcaPebb } from './hca-pebb.ts';
-import { receivers } from './index.ts';
+import { ihcp } from './ihcp.ts';
+import { receivers, senders } from './index.ts';
 import { kpNw } from './kp-nw.ts';
 import { kpWa } from './kp-wa.ts';
 import { metLifeVision } from './met-life-vision.ts';
@@ -364,6 +365,19 @@ describe('the wahbe carriers', () => {
     for (const plan of wahbeHealth.plans) {
       expect(plan.line).toBe('HLT');
       expect(plan.source).toMatch(/^WAHBE-2025 p\.\d+/);
+    }
+  });
+});
+
+describe('the ihcp sender', () => {
+  it('registers ihcp last, with no carriers yet', () => {
+    expect(senders.at(-1)).toBe(ihcp);
+    expect(receivers.filter((r) => r.sender === 'ihcp')).toEqual([]);
+  });
+
+  it('cites the IHCP guide for every value', () => {
+    for (const cited of Object.values(ihcp.values)) {
+      expect(cited.source).toMatch(/^IHCP-6\.8 p\.\d+/);
     }
   });
 });
