@@ -74,6 +74,46 @@ describe('tryParse', () => {
     });
   });
 
+  it('reads loop 1000C, the brokers, and the 1100C account after one', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        'N1*BO*AGENCY*FI*B-1',
+        'ACT*ACCOUNT-1*****ACCOUNT-2',
+        'N1*TV*TPA*94*T-1',
+        ...subscriber,
+      ]),
+    );
+    expect(issues).toEqual([]);
+    expect(value.transactionSets[0]?.brokers).toEqual([
+      {
+        role: 'BO',
+        name: 'AGENCY',
+        idQualifier: 'FI',
+        id: 'B-1',
+        account: { number: 'ACCOUNT-1', secondNumber: 'ACCOUNT-2' },
+      },
+      { role: 'TV', name: 'TPA', idQualifier: '94', id: 'T-1' },
+    ]);
+  });
+
+  it('reads an account with ACT01 only, and leaves brokers out when none is sent', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        'N1*BO*AGENCY*FI*B-1',
+        'ACT*ACCOUNT-1',
+        ...subscriber,
+      ]),
+    );
+    expect(issues).toEqual([]);
+    expect(value.transactionSets[0]?.brokers?.[0]?.account).toEqual({
+      number: 'ACCOUNT-1',
+    });
+    const none = tryParse(file834([...parties, ...subscriber]));
+    expect(none.value.transactionSets[0]).not.toHaveProperty('brokers');
+  });
+
   it('reads the situational values the guide allows when they are sent', () => {
     const { value, issues } = tryParse(
       file834([

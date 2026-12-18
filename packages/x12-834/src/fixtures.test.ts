@@ -156,6 +156,7 @@ describe('a valid fixture with loops it does not read, added in memory', () => {
 interface KeyFacts {
   reference: string;
   action: string;
+  brokers: object[] | undefined;
   members: {
     subscriber: boolean;
     relationship: string;
@@ -188,6 +189,7 @@ const iso = (date: PlainDate) =>
 const factsOfTruth = ({ model }: Truth834): KeyFacts => ({
   reference: model.header.reference,
   action: model.header.action,
+  brokers: model.brokers?.map((b) => ({ ...b })),
   members: model.members.map((m) => ({
     subscriber: m.subscriber,
     relationship: m.relationship,
@@ -209,9 +211,11 @@ const factsOfTruth = ({ model }: Truth834): KeyFacts => ({
 });
 
 /** The same key facts, from what `tryParse` read. */
+// The faker writes only N1*BO, so its truth has no `role`.
 const factsOfModel = (set: BenefitEnrollment): KeyFacts => ({
   reference: set.header.reference,
   action: set.header.action,
+  brokers: set.brokers?.map(({ role: _, ...broker }) => broker),
   members: set.members.map((m) => ({
     subscriber: m.subscriber,
     relationship: m.relationship,

@@ -20,6 +20,20 @@
           "idQualifier": "FI",
           "id": "EDIGAMI-WA-HLTH"
         },
+        "brokers": [
+          {
+            "role": "BO",
+            "name": "EDIGAMI TEST BROKERAGE",
+            "idQualifier": "FI",
+            "id": "EDIGAMI-BROKER-AGENCY"
+          },
+          {
+            "role": "BO",
+            "name": "TESTMAPLE TESTBROKER",
+            "idQualifier": "94",
+            "id": "EDIGAMI-BROKER-LICENSE"
+          }
+        ],
         "members": [
           {
             "subscriber": true,

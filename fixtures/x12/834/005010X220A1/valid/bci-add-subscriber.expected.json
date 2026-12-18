@@ -19,6 +19,18 @@
           "idQualifier": "FI",
           "id": "EDIGAMI-BCI"
         },
+        "brokers": [
+          {
+            "role": "BO",
+            "name": "EDIGAMI TEST BROKERAGE",
+            "idQualifier": "FI",
+            "id": "EDIGAMI-BROKER-AGENCY",
+            "account": {
+              "number": "EDIGAMI-BROKER-ACCOUNT-1",
+              "secondNumber": "EDIGAMI-BROKER-ACCOUNT-2"
+            }
+          }
+        ],
         "members": [
           {
             "subscriber": true,
