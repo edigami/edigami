@@ -230,11 +230,11 @@ Sender. Authority: WAHBE 834 companion guide, plan year 2025 (April 2024).
 
 | Value | Element | Sets | Source |
 | --- | --- | --- | --- |
-| `senderId` | `ISA06` | `EDIGAMI-WAHBE` | WAHBE-2025 p.29 (placeholder) |
-| `groupSenderCode` | `GS02` | `EDIGAMI-WAHBE` | WAHBE-2025 p.29 (placeholder) |
-| `sponsorIdQualifier` | `1000A N103` | `94` | WAHBE-2025 p.31 |
-| `sponsorId` | `1000A N104` | `EDIGAMI-WAHBE` | WAHBE-2025 p.31 (placeholder) |
-| `payerIdQualifier` | `1000B N103` | `FI` | WAHBE-2025 p.31 |
-| `employmentStatus` | `INS08` | `AC` | WAHBE-2025 p.33 |
+| `senderId` | `ISA06` | `EDIGAMI-WAHBE` | WAHBE-2025 p.28 (placeholder) |
+| `groupSenderCode` | `GS02` | `EDIGAMI-WAHBE` | WAHBE-2025 p.28 (placeholder) |
+| `sponsorIdQualifier` | `1000A N103` | `94` | WAHBE-2025 p.30 |
+| `sponsorId` | `1000A N104` | `EDIGAMI-WAHBE` | WAHBE-2025 p.30 (placeholder) |
+| `payerIdQualifier` | `1000B N103` | `FI` | WAHBE-2025 p.30 |
+| `employmentStatus` | `INS08` | `AC` | WAHBE-2025 p.32 |
 
 Receivers: none yet.
