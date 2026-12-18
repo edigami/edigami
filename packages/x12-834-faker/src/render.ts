@@ -141,8 +141,15 @@ function renderMember(member: Member): Segment[] {
       elements: ['338', 'D8', formatCcyymmdd(member.medicareStart)],
     });
   }
-  const { name, ssn, address, demographics, incorrect, mailingAddress } =
-    member;
+  const {
+    name,
+    ssn,
+    contact,
+    address,
+    demographics,
+    incorrect,
+    mailingAddress,
+  } = member;
   out.push({
     id: 'NM1',
     elements: [
@@ -157,6 +164,13 @@ function renderMember(member: Member): Segment[] {
       ssn ?? '',
     ],
   });
+  if (contact !== undefined) {
+    // PER02, the contact's name, is left out: the member is the contact.
+    out.push({
+      id: 'PER',
+      elements: ['IP', '', ...contact.flatMap((c) => [c.type, c.number])],
+    });
+  }
   if (address !== undefined) {
     out.push(...renderAddress(address));
   }

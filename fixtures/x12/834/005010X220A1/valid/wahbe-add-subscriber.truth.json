@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "wahbe-add-subscriber",
+    "description": "One person enrolls in a health plan through the Exchange, with phone numbers and an email (PER), in a changes-only file.",
+    "tags": [
+      "addition",
+      "subscriber",
+      "contact",
+      "changes-only"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "wahbe",
+    "receiver": "wahbeHealth",
+    "overrides": {}
+  },
+  "model": {
+    "asOf": {
+      "year": 2026,
+      "month": 12,
+      "day": 17
+    },
+    "time": "1000",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-WAHBE",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-WA-HLTH",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-WAHBE",
+      "groupReceiverCode": "EDIGAMI-WA-HLTH"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-0022",
+      "action": "2",
+      "policyNumber": "EDIGAMI-WA-HLTH-PLAN"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "94",
+      "id": "EDIGAMI-WAHBE"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-WA-HLTH"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "021",
+        "maintenanceReason": "EC",
+        "benefitStatus": "A",
+        "employmentStatus": "AC",
+        "subscriberId": "900010022",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTWILLOW",
+          "first": "TESTRIVER"
+        },
+        "ssn": "900010022",
+        "contact": [
+          {
+            "type": "TE",
+            "number": "3605550142"
+          },
+          {
+            "type": "AP",
+            "number": "2065550187"
+          },
+          {
+            "type": "EM",
+            "number": "testriver.testwillow@example.com"
+          }
+        ],
+        "address": {
+          "lines": [
+            "220 TESTCEDAR AVE"
+          ],
+          "city": "OLYMPIA",
+          "state": "WA",
+          "zip": "98501"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1991,
+            "month": 3,
+            "day": 4
+          },
+          "gender": "M"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "021",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-WA-HLTH-SILVER",
+            "coverageLevel": "FAM",
+            "start": {
+              "year": 2027,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

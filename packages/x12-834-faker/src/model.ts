@@ -148,6 +148,12 @@ export interface Member {
   readonly name: PersonName;
   /** NM109 with NM108 `34`. */
   readonly ssn?: string;
+  /**
+   * PER, after NM1: how to reach the member, with PER01 `IP` (insured
+   * party). WAHBE sends it on the subscriber (WAHBE-2025 pp.33–34); HCA
+   * doesn't send it. Default: left out.
+   */
+  readonly contact?: Contact;
   /** N3 and N4. */
   readonly address?: Address;
   /** DMG. */
@@ -187,6 +193,24 @@ export interface IncorrectMember {
   readonly ssn?: string;
   /** DMG: the previous birth date and gender, if either changed. */
   readonly demographics?: Demographics;
+}
+
+/**
+ * PER03–PER08: one to three ways to reach the member, in file order. WAHBE
+ * sends the primary phone, an alternate phone and an email, and leaves out
+ * any it doesn't have (WAHBE-2025 p.33, footnote 32).
+ */
+export type Contact =
+  | readonly [Communication]
+  | readonly [Communication, Communication]
+  | readonly [Communication, Communication, Communication];
+
+/** One PER03/PER04 pair (or PER05/06, PER07/08). */
+export interface Communication {
+  /** `TE` telephone, `AP` alternate phone, `EM` email (WAHBE-2025 pp.33–34). */
+  readonly type: 'TE' | 'AP' | 'EM';
+  /** The number or address. */
+  readonly number: string;
 }
 
 export interface PersonName {

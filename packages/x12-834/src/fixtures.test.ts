@@ -60,7 +60,25 @@ const fixtureIds = [
   'terminate-spouse-death',
   'terminate-spouse-divorce',
   'terminate-subscriber',
+  'wahbe-add-subscriber',
 ];
+
+/**
+ * Valid fixtures with a segment the parser doesn't read yet, by fixture: each
+ * parses with one unknown-segment issue for it, and no other. The
+ * cross-validation plan's step 1d adds PER and empties this.
+ */
+const notYetRead: Readonly<Record<string, string>> = {
+  'wahbe-add-subscriber': 'PER',
+};
+
+/** The issues a fixture or scenario `id` parses with: none, or the above. */
+const expectedIssues = (id: string) => {
+  const segment = notYetRead[id];
+  return segment === undefined
+    ? []
+    : [expect.objectContaining({ kind: 'unknown-segment', segment })];
+};
 
 it('lists every valid fixture on disk', async () => {
   const onDisk = (await readdir(validFolder))
@@ -249,7 +267,7 @@ describe.each(fixtureIds)('valid fixture %s', (id) => {
 
   it('parses with no issue, into one transaction set that matches its truth', async () => {
     const { result, truth } = await read();
-    expect(result.issues).toEqual([]);
+    expect(result.issues).toEqual(expectedIssues(id));
     expect(result.value.transactionSets).toHaveLength(1);
     const [set] = result.value.transactionSets;
     if (set === undefined) throw new Error('no transaction set');
@@ -339,7 +357,10 @@ describe.each(scenarios)('scenario $id, built with many seeds', (scenario) => {
         linePerSegment,
       );
       const { value, issues } = tryParse(x12);
-      expect({ seed, issues }).toEqual({ seed, issues: [] });
+      expect({ seed, issues }).toEqual({
+        seed,
+        issues: expectedIssues(scenario.id),
+      });
       expect(value.transactionSets).toHaveLength(1);
       const [set] = value.transactionSets;
       if (set === undefined)

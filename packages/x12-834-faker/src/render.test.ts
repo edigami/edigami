@@ -322,6 +322,24 @@ describe('render834Body', () => {
     }
   });
 
+  it('writes PER after the member name and before N3, with PER02 empty', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        contact: [
+          { type: 'TE', number: '3605550100' },
+          { type: 'EM', number: 'testa.testb@example.com' },
+        ],
+      }),
+    );
+    const at = lines.findIndex((l) => l.startsWith('PER*'));
+    expect(lines.slice(at - 1, at + 2)).toEqual([
+      'NM1*IL*1*TESTNAME*TESTALPHA****34*900010001',
+      'PER*IP**TE*3605550100*EM*testa.testb@example.com',
+      'N3*100 TEST ST',
+    ]);
+  });
+
   it('writes DTP*300 after the coverage dates and before REF*17', () => {
     const lines = body(
       withMember({
