@@ -48,6 +48,7 @@ describe('the 005010X220A1 spec', () => {
       'loop 1000A',
       'loop 1000B',
       'loop 1000C',
+      'loop 1100C',
       'loop 2000',
       'loop 2100A',
       'loop 2100B',
@@ -74,7 +75,7 @@ describe('the 005010X220A1 spec', () => {
       ({ entry }) => ('loop' in entry && entry.unsupported ? [entry] : []),
     );
     expect(unsupported.map(({ loop }) => loop)).toEqual([
-      '1000C',
+      '1100C',
       '2100D',
       '2100E',
       '2100F',

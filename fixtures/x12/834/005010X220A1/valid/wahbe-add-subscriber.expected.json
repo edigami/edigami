@@ -61,28 +61,5 @@
       }
     ]
   },
-  "issues": [
-    {
-      "kind": "unsupported-loop",
-      "severity": "error",
-      "segment": "N1",
-      "loop": "1000C",
-      "actual": "1000C",
-      "message": "Loop 1000C, opened by N1, isn't read; its segments are skipped",
-      "offset": 360,
-      "segmentNumber": 8,
-      "transactionSetSegmentNumber": 6
-    },
-    {
-      "kind": "unsupported-loop",
-      "severity": "error",
-      "segment": "N1",
-      "loop": "1000C",
-      "actual": "1000C",
-      "message": "Loop 1000C, opened by N1, isn't read; its segments are skipped",
-      "offset": 415,
-      "segmentNumber": 9,
-      "transactionSetSegmentNumber": 7
-    }
-  ]
+  "issues": []
 }
