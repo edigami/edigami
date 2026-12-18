@@ -100,12 +100,15 @@ describe('the 005010X220A1 spec', () => {
   // so the limit was raised from 10 to 25 that day. The header's DTP and
   // QTY, which HCA doesn't send, made it 23 on 2026-12-17, and the limit was
   // raised to 35 that day, to leave room for the cross-validation plan's
-  // segments. An entry that also cites a companion guide (HCA or WAHBE)
+  // segments. An entry that also cites a companion guide (HCA, WAHBE or IHCP)
   // doesn't count.
   it('rests on pyx12 alone for at most 35 entries', () => {
     const pyx12OnlyLimit = 35;
     const pyx12Only = entries(benefitEnrollmentSpec.content)
-      .filter(({ entry }) => !/HCA-4\.12|WAHBE-2025/.test(entry.source ?? ''))
+      .filter(
+        ({ entry }) =>
+          !/HCA-4\.12|WAHBE-2025|IHCP-6\.8/.test(entry.source ?? ''),
+      )
       .map(({ name }) => name);
     expect(pyx12Only).toHaveLength(23);
     expect(

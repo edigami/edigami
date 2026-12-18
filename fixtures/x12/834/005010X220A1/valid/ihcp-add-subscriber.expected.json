@@ -61,26 +61,5 @@
       }
     ]
   },
-  "issues": [
-    {
-      "kind": "unknown-segment",
-      "severity": "error",
-      "segment": "ICM",
-      "loop": "2100A",
-      "allowed": [
-        "NM1",
-        "DSB",
-        "HD",
-        "LS",
-        "LX",
-        "LE",
-        "INS"
-      ],
-      "actual": "ICM",
-      "message": "ICM isn't allowed in loop 2100A here; allowed: NM1, DSB, HD, LS, LX, LE, INS",
-      "offset": 527,
-      "segmentNumber": 15,
-      "transactionSetSegmentNumber": 13
-    }
-  ]
+  "issues": []
 }
