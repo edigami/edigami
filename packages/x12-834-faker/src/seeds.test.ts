@@ -24,6 +24,7 @@ const fullyPinned = [
   'add-subscriber-alone-udp',
   'wahbe-add-subscriber',
   'ihcp-add-subscriber',
+  'bci-add-subscriber',
 ];
 
 /** The segments of a file laid out like the fixtures: `*`, `:`, `~` and LF. */
@@ -132,8 +133,8 @@ describe.each(scenarios)('many seeds: $id', (s) => {
   it('gives a different file for every seed, unless it pins every value', () => {
     const distinct = new Set(files.map((f) => f.content)).size;
     // `add-subscriber-alone` pins every value (step 8's fixture), and so do
-    // its DeltaCare and UDP combinations, `wahbe-add-subscriber` and
-    // `ihcp-add-subscriber`.
+    // its DeltaCare and UDP combinations, `wahbe-add-subscriber`,
+    // `ihcp-add-subscriber` and `bci-add-subscriber`.
     expect(distinct).toBe(fullyPinned.includes(s.id) ? 1 : seeds.length);
   });
 });

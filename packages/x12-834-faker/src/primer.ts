@@ -271,6 +271,10 @@ export function annotate(content: string): Annotation[] {
         meaning = `${code(entities, 1)}: ${c(e(2))} (N102), with ID ${c(e(4))} (N104), a ${code(entityIdQualifiers, 3)} (${ref(3)}). A real file has a real ID here; fixtures use placeholders.`;
         break;
       }
+      case 'ACT':
+        loop = '1100C';
+        meaning = `The broker's account: ${c(e(1))} (ACT01)${e(6) === '' ? '' : `, and a second, ${c(e(6))} (ACT06)`}. A real file has a real account number here; fixtures use placeholders.`;
+        break;
       case 'INS': {
         loop = '2000';
         const member =

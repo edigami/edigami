@@ -478,6 +478,33 @@ describe('render834Body', () => {
     expect(lines[5]).toMatch(/^INS\*/);
   });
 
+  it("writes an ACT after a broker's N1*BO when it has an account", () => {
+    const lines = body({
+      ...base,
+      brokers: [
+        {
+          name: 'TEST AGENCY',
+          idQualifier: 'FI',
+          id: 'EDIGAMI-A',
+          account: { number: 'EDIGAMI-1', secondNumber: 'EDIGAMI-2' },
+        },
+        {
+          name: 'TEST PERSON',
+          idQualifier: '94',
+          id: 'EDIGAMI-P',
+          account: { number: 'EDIGAMI-3' },
+        },
+      ],
+    });
+    expect(lines.slice(3, 7)).toEqual([
+      'N1*BO*TEST AGENCY*FI*EDIGAMI-A',
+      'ACT*EDIGAMI-1*****EDIGAMI-2',
+      'N1*BO*TEST PERSON*94*EDIGAMI-P',
+      'ACT*EDIGAMI-3',
+    ]);
+    expect(lines[7]).toMatch(/^INS\*/);
+  });
+
   it('writes members and coverages in model order', () => {
     const dental = {
       ...(subscriber.coverages[0] as Member['coverages'][number]),

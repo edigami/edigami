@@ -14,6 +14,7 @@ import {
   table,
 } from './primer.ts';
 import { addSubscriberSignatureDate } from './scenarios/add-subscriber-signature-date.ts';
+import { bciAddSubscriber } from './scenarios/bci-add-subscriber.ts';
 import { changeDependentDisability } from './scenarios/change-dependent-disability.ts';
 import { changeSubscriberCobra } from './scenarios/change-subscriber-cobra.ts';
 import { changeSubscriberRetire } from './scenarios/change-subscriber-retire.ts';
@@ -301,6 +302,14 @@ describe('annotate', () => {
     expect(brokers.map((r) => `${r.loop}: ${r.meaning}`)).toEqual([
       '1000C: Broker: `EDIGAMI TEST BROKERAGE` (N102), with ID `EDIGAMI-BROKER-AGENCY` (N104), a federal taxpayer ID (N103 `FI`). A real file has a real ID here; fixtures use placeholders.',
       '1000C: Broker: `TESTMAPLE TESTBROKER` (N102), with ID `EDIGAMI-BROKER-LICENSE` (N104), a code assigned by the receiving organization (N103 `94`). A real file has a real ID here; fixtures use placeholders.',
+    ]);
+  });
+
+  it('reads ACT as the broker account in loop 1100C', () => {
+    const rows = annotate(scenarioFixture(bciAddSubscriber).content);
+    const act = rows.filter((r) => r.name === 'ACT');
+    expect(act.map((r) => `${r.loop}: ${r.meaning}`)).toEqual([
+      "1100C: The broker's account: `EDIGAMI-BROKER-ACCOUNT-1` (ACT01), and a second, `EDIGAMI-BROKER-ACCOUNT-2` (ACT06). A real file has a real account number here; fixtures use placeholders.",
     ]);
   });
 

@@ -61,6 +61,7 @@ A group of segments that repeats as a unit. The 834 loops the faker writes:
 | 1000A | `N1*P5`       | the sponsor                                              |
 | 1000B | `N1*IN`       | the payer                                                |
 | 1000C | `N1*BO`       | a broker                                                 |
+| 1100C | `ACT`         | the broker's account                                     |
 | 2000  | `INS`         | one member: who they are in the household, what happened |
 | 2100A | `NM1*IL`      | the member's name, address and birth date                |
 | 2100B | `NM1*70`      | what the member was known as before a correction         |
@@ -90,7 +91,7 @@ The carrier that receives the file and provides the coverage: loop 1000B, `N1*IN
 
 ### Broker
 
-The agency or agent the members enrolled through: loop 1000C, `N1*BO`, after the [payer](#payer). WAHBE sends one for the broker agency, with its federal tax ID (N103 `FI`), and one for the broker person, with their state license number (N103 `94`) (WAHBE-2025 pp.30–31). HCA doesn't send it.
+The agency or agent the members enrolled through: loop 1000C, `N1*BO`, after the [payer](#payer). WAHBE sends one for the broker agency, with its federal tax ID (N103 `FI`), and one for the broker person, with their state license number (N103 `94`) (WAHBE-2025 pp.30–31). HCA doesn't send it. A group sending to Blue Cross of Idaho may follow the `N1*BO` with the broker's account: loop 1100C, `ACT`, with the account number in ACT01 and a second one in ACT06 (BCI-1.3 p.9).
 
 ### Member
 

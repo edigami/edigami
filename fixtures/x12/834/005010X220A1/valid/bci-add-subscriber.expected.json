@@ -1,0 +1,76 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-0024",
+          "date": "2026-12-18",
+          "time": "0800",
+          "action": "2"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-BCI-GRP"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-BCI"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "021",
+            "maintenanceReason": "XN",
+            "benefitStatus": "A",
+            "employmentStatus": "FT",
+            "subscriberId": "900010024",
+            "groupNumber": "EDIGAMI-BCI-GROUP",
+            "name": {
+              "last": "TESTBIRCH",
+              "first": "TESTRILEY"
+            },
+            "ssn": "900010024",
+            "address": {
+              "lines": [
+                "520 TESTPINE ST"
+              ],
+              "city": "BOISE",
+              "state": "ID",
+              "zip": "83702"
+            },
+            "demographics": {
+              "birthDate": "1985-03-20",
+              "gender": "M"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-BCI-HLT-PLAN",
+                "coverageLevel": "EMP",
+                "start": "2027-01-01"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": [
+    {
+      "kind": "unsupported-loop",
+      "severity": "error",
+      "segment": "ACT",
+      "loop": "1100C",
+      "actual": "1100C",
+      "message": "Loop 1100C, opened by ACT, isn't read; its segments are skipped",
+      "offset": 382,
+      "segmentNumber": 8,
+      "transactionSetSegmentNumber": 6
+    }
+  ]
+}

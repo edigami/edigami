@@ -10,6 +10,7 @@ import { addSubscriberWithDependents } from './add-subscriber-with-dependents.ts
 import { addSubscriberWithPartnerAndFosterChild } from './add-subscriber-with-partner-and-foster-child.ts';
 import { allAtOnce } from './all-at-once.ts';
 import { allAtOnceDental } from './all-at-once-dental.ts';
+import { bciAddSubscriber } from './bci-add-subscriber.ts';
 import { cancelSubscriber } from './cancel-subscriber.ts';
 import { changeDependentDisability } from './change-dependent-disability.ts';
 import { changeSubscriberCobra } from './change-subscriber-cobra.ts';
@@ -54,4 +55,5 @@ export const scenarios: readonly Scenario[] = [
   allAtOnceDental,
   wahbeAddSubscriber,
   ihcpAddSubscriber,
+  bciAddSubscriber,
 ];

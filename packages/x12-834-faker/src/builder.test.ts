@@ -236,6 +236,37 @@ describe('Transaction834Builder', () => {
     expect(plain).not.toHaveProperty('brokers');
   });
 
+  it("adds a broker's account, after cleaning its numbers", () => {
+    const model = builder()
+      .file(file)
+      .addBroker({
+        name: 'TEST AGENCY',
+        idQualifier: 'FI',
+        id: 'EDIGAMI-A',
+        account: { number: 'EDIGAMI-ACCÓUNT', secondNumber: 'EDIGAMI-2' },
+      })
+      .addBroker({
+        name: 'TEST PERSON',
+        idQualifier: '94',
+        id: 'EDIGAMI-P',
+        account: { number: 'EDIGAMI-1' },
+      })
+      .addSubscriber(person, (m) => m.addCoverage(health))
+      .build();
+    expect(model.brokers?.map((b) => b.account)).toEqual([
+      { number: 'EDIGAMI-ACCOUNT', secondNumber: 'EDIGAMI-2' },
+      { number: 'EDIGAMI-1' },
+    ]);
+    expect(() =>
+      builder().addBroker({
+        name: 'TEST AGENCY',
+        idQualifier: 'FI',
+        id: 'EDIGAMI-A',
+        account: { number: 'EDIGAMI-1', secondNumber: '✓' },
+      }),
+    ).toThrow('brokers[0].account.secondNumber (ACT06)');
+  });
+
   it('refuses a second broker with the same N103', () => {
     const b = builder().addBroker({
       name: 'TEST AGENCY',
