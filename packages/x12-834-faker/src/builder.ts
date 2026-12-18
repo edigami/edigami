@@ -40,6 +40,7 @@ import type {
   Disability,
   Enrollment834,
   Header,
+  Income,
   IncorrectMember,
   InsuranceLine,
   MedicarePartD,
@@ -129,6 +130,8 @@ export interface SubscriberInput
   readonly address?: Address | null;
   /** DMG. Each field given is kept; the rest are generated. */
   readonly demographics?: Partial<Demographics>;
+  /** ICM: the monthly income (IHCP-6.8 p.18). Default: left out. */
+  readonly income?: Income;
   /** Loop 2100B: what the subscriber was known as before a change. */
   readonly incorrect?: IncorrectInput;
   /**
@@ -561,6 +564,9 @@ function subscriber(
         dmg.birthDate ?? adultBirthDate(stream('dmg.birthDate'), g.asOf),
       gender: dmg.gender ?? stream('dmg.gender').pick(GENDERS),
     },
+    ...(input.income === undefined
+      ? {}
+      : { income: checkIncome(input.income) }),
     ...(input.mailingAddress === undefined
       ? {}
       : {
@@ -775,6 +781,16 @@ function cleanAddress(a: Address, field: string): Address {
     state: cleanText(a.state, `${field}.state (N402)`),
     zip: cleanText(a.zip, `${field}.zip (N403)`),
   };
+}
+
+/** A copy of an ICM income; throws unless ICM02 is a dollar amount. */
+function checkIncome(income: Income): Income {
+  if (!/^\d{1,10}(\.\d{1,2})?$/.test(income.amount)) {
+    throw new Error(
+      `income.amount (ICM02) must be dollars, such as 1850 or 1850.50, not "${income.amount}"`,
+    );
+  }
+  return { frequency: income.frequency, amount: income.amount };
 }
 
 /** A copy of a PER contact, each number folded to ASCII. */

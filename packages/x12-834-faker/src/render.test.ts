@@ -340,6 +340,23 @@ describe('render834Body', () => {
     ]);
   });
 
+  it('writes ICM after DMG and before loop 2100B', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        maintenanceType: '001',
+        income: { frequency: '4', amount: '1850.50' },
+        incorrect: { name: { last: 'TESTOLD', first: 'TESTALPHA' } },
+      }),
+    );
+    const at = lines.indexOf('ICM*4*1850.50');
+    expect(lines.slice(at - 1, at + 2)).toEqual([
+      'DMG*D8*19800115*F',
+      'ICM*4*1850.50',
+      'NM1*70*1*TESTOLD*TESTALPHA',
+    ]);
+  });
+
   it('writes DTP*300 after the coverage dates and before REF*17', () => {
     const lines = body(
       withMember({

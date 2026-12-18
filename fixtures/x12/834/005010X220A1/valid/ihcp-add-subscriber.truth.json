@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "ihcp-add-subscriber",
+    "description": "One person newly eligible for HIP is assigned to a managed care entity, with a monthly income (ICM), in a changes-only file.",
+    "tags": [
+      "addition",
+      "subscriber",
+      "income",
+      "changes-only"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "ihcp",
+    "receiver": "ihcpHip",
+    "overrides": {}
+  },
+  "model": {
+    "asOf": {
+      "year": 2026,
+      "month": 12,
+      "day": 18
+    },
+    "time": "0600",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-IHCP",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-IN-HIP",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-IHCP",
+      "groupReceiverCode": "EDIGAMI-IN-HIP"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-0023",
+      "action": "2",
+      "policyNumber": "EDIGAMI-IN-HIP-A"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-IHCP"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-RCVR"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "021",
+        "maintenanceReason": "28",
+        "benefitStatus": "A",
+        "employmentStatus": "FT",
+        "subscriberId": "900010023",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTMAPLE",
+          "first": "TESTJORDAN"
+        },
+        "ssn": "900010023",
+        "address": {
+          "lines": [
+            "418 TESTOAK ST"
+          ],
+          "city": "INDIANAPOLIS",
+          "state": "IN",
+          "zip": "46204"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1988,
+            "month": 6,
+            "day": 11
+          },
+          "gender": "F"
+        },
+        "income": {
+          "frequency": "4",
+          "amount": "1850"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "021",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-IN-HIP-PLUS",
+            "coverageLevel": "IND",
+            "start": {
+              "year": 2027,
+              "month": 1,
+              "day": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

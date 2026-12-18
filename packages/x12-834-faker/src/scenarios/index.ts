@@ -19,6 +19,7 @@ import { changeSubscriberPlan } from './change-subscriber-plan.ts';
 import { changeSubscriberRetire } from './change-subscriber-retire.ts';
 import { changeSubscriberRetirePartD } from './change-subscriber-retire-part-d.ts';
 import { changeSubscriberRetireUhcMedicare } from './change-subscriber-retire-uhc-medicare.ts';
+import { ihcpAddSubscriber } from './ihcp-add-subscriber.ts';
 import { monthlyAudit } from './monthly-audit.ts';
 import { terminateDependent } from './terminate-dependent.ts';
 import { terminateSpouseDeath } from './terminate-spouse-death.ts';
@@ -52,4 +53,5 @@ export const scenarios: readonly Scenario[] = [
   allAtOnce,
   allAtOnceDental,
   wahbeAddSubscriber,
+  ihcpAddSubscriber,
 ];
