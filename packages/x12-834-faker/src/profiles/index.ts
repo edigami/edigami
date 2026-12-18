@@ -2,6 +2,8 @@
 // combination check (combinations.ts) can build each scenario against every
 // carrier of its sender. `senders` lists every sender profile, for the
 // generated reference/profiles.md.
+import { bci } from './bci.ts';
+import { bciGroup } from './bci-group.ts';
 import { davisVision } from './davis-vision.ts';
 import { deltaCare } from './delta-care.ts';
 import { eyeMed } from './eye-med.ts';
@@ -35,7 +37,13 @@ export const receivers: readonly ReceiverProfile[] = [
   uhcMedicare,
   wahbeHealth,
   ihcpHip,
+  bci,
 ];
 
 /** Every sender profile. */
-export const senders: readonly SenderProfile[] = [hcaPebb, wahbe, ihcp];
+export const senders: readonly SenderProfile[] = [
+  hcaPebb,
+  wahbe,
+  ihcp,
+  bciGroup,
+];

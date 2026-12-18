@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { addSubscriberAloneUmpModel } from '../sample-model.ts';
 import { addSubscriberAlone } from '../scenarios/add-subscriber-alone.ts';
 import { base } from './base.ts';
+import { bci } from './bci.ts';
+import { bciGroup } from './bci-group.ts';
 import { davisVision } from './davis-vision.ts';
 import { deltaCare } from './delta-care.ts';
 import { eyeMed } from './eye-med.ts';
@@ -373,12 +375,12 @@ describe('the wahbe carriers', () => {
 });
 
 describe('the ihcp carriers', () => {
-  it('registers ihcp last, and ihcpHip after the wahbe carriers', () => {
-    expect(senders.at(-1)).toBe(ihcp);
+  it('registers ihcp after wahbe, and ihcpHip after the wahbe carriers', () => {
+    expect(senders.indexOf(ihcp)).toBe(senders.indexOf(wahbe) + 1);
     expect(receivers.filter((r) => r.sender === 'ihcp')).toStrictEqual([
       ihcpHip,
     ]);
-    expect(receivers.at(-1)).toBe(ihcpHip);
+    expect(receivers.indexOf(ihcpHip)).toBe(receivers.indexOf(wahbeHealth) + 1);
   });
 
   it("resolves ihcpHip's own IDs on top of ihcp", () => {
@@ -417,6 +419,54 @@ describe('the ihcp carriers', () => {
   });
 });
 
+describe('the bciGroup carriers', () => {
+  it('registers bciGroup last, and bci last', () => {
+    expect(senders.at(-1)).toBe(bciGroup);
+    expect(receivers.filter((r) => r.sender === 'bciGroup')).toStrictEqual([
+      bci,
+    ]);
+    expect(receivers.at(-1)).toBe(bci);
+  });
+
+  it("resolves bci's own IDs on top of bciGroup", () => {
+    const resolved = resolveProfile({ base, sender: bciGroup, receiver: bci });
+    expect(resolved.values).toMatchObject({
+      senderQualifier: 'ZZ',
+      senderId: 'EDIGAMI-BCI-GRP',
+      receiverId: 'EDIGAMI-BCI',
+      groupSenderCode: 'EDIGAMI-BCI-GRP',
+      groupReceiverCode: 'EDIGAMI-BCI',
+      sponsorIdQualifier: 'FI',
+      sponsorId: 'EDIGAMI-BCI-GRP',
+      payerName: 'EDIGAMI TEST PAYER',
+      payerIdQualifier: 'FI',
+      payerId: 'EDIGAMI-BCI',
+      groupNumber: 'EDIGAMI-BCI-GROUP',
+      employmentStatus: 'FT',
+      masterPolicyNumber: undefined,
+    });
+  });
+
+  it('refuses bci on top of another sender', () => {
+    expect(() =>
+      resolveProfile({ base, sender: ihcp as SenderProfile, receiver: bci }),
+    ).toThrow();
+  });
+
+  it('cites the BCI guide for every sender and receiver value', () => {
+    for (const profile of [bciGroup, bci]) {
+      for (const cited of Object.values(profile.values)) {
+        expect(cited.source).toMatch(/^BCI-1\.3 p\.\d+/);
+      }
+    }
+    expect(bci.lines.source).toMatch(/^BCI-1\.3 p\.\d+/);
+    for (const plan of bci.plans) {
+      expect(plan.line).toBe('HLT');
+      expect(plan.source).toMatch(/^BCI-1\.3 p\.\d+/);
+    }
+  });
+});
+
 describe('policyNumberFor', () => {
   it('gives one number to every kind of file', () => {
     expect(policyNumberFor('EDIGAMI-DELTA-POLICY', '2')).toBe(
@@ -436,7 +486,7 @@ describe('policyNumberFor', () => {
 });
 
 describe('every profile', () => {
-  const profiles = [base, hcaPebb, wahbe, ...receivers];
+  const profiles = [base, ...senders, ...receivers];
   const idKeys: readonly ProfileKey[] = [
     'senderId',
     'receiverId',

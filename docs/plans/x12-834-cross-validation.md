@@ -90,7 +90,10 @@ In the pyx12 map's order: NM1, PER, N3, N4, DMG, (EC), ICM, AMT, HLH, LUI. Step 
 
 8. **Faker and fixture:** a broker agency and a broker person (`N1*BO`; N103 `FI` or `94`), citing WAHBE pp. 30–31 and Idaho p. 9. The fixture's `.expected.json` still shows today's `unsupported-loop`.
 9. **Spec:** a full 1000C entry instead of the opener only, in the loop tree only. The fixture now parses with no issues.
-10. **1100C ACT** (faker, fixture, spec): nested inside 1000C, citing Idaho p. 9.
+10. **1100C ACT:** nested inside 1000C, citing Idaho p. 9. Of the guides, only Idaho has ACT, so it comes from a new `bciGroup` sender, cited as `BCI-1.3 p.N` by the footer page:
+    - 10a. A thin `bciGroup` sender profile, an employer group, and one `bci` receiver, Blue Cross of Idaho, with a line of business and a placeholder plan.
+    - 10b. ACT in the faker's model and renderer, and a `bciGroup` scenario and fixture with a TPA or broker, validated by pyx12. The expected output still shows the `unsupported-loop` for 1100C.
+    - 10c. The 1100C spec entry. The fixture parses with no issues.
 11. **Model:** a `brokers` field, mapped from 1000C and 1100C, and a minor changeset.
 12. **Docs:** remove 1000C from "What v1 doesn't read" and from RFC 00003's Follow-ups row.
 
