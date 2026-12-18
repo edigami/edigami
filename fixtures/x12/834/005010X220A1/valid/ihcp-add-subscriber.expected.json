@@ -68,48 +68,5 @@
       }
     ]
   },
-  "issues": [
-    {
-      "kind": "unknown-segment",
-      "severity": "error",
-      "segment": "AMT",
-      "loop": "2300",
-      "allowed": [
-        "DTP",
-        "REF",
-        "LX",
-        "COB",
-        "HD",
-        "LS",
-        "LE",
-        "INS"
-      ],
-      "actual": "AMT",
-      "message": "AMT isn't allowed in loop 2300 here; allowed: DTP, REF, LX, COB, HD, LS, LE, INS",
-      "offset": 676,
-      "segmentNumber": 21,
-      "transactionSetSegmentNumber": 19
-    },
-    {
-      "kind": "unknown-segment",
-      "severity": "error",
-      "segment": "AMT",
-      "loop": "2300",
-      "allowed": [
-        "DTP",
-        "REF",
-        "LX",
-        "COB",
-        "HD",
-        "LS",
-        "LE",
-        "INS"
-      ],
-      "actual": "AMT",
-      "message": "AMT isn't allowed in loop 2300 here; allowed: DTP, REF, LX, COB, HD, LS, LE, INS",
-      "offset": 689,
-      "segmentNumber": 22,
-      "transactionSetSegmentNumber": 20
-    }
-  ]
+  "issues": []
 }
