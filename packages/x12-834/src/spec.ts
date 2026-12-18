@@ -7,7 +7,9 @@
 // reference only, for structure the companion guide doesn't show: which loop
 // a segment sits in and how often it may repeat. `WAHBE-2025 p.N` is page N,
 // as its footer numbers it, of the Washington Health Benefit Exchange 834
-// companion guide (2025), for a segment HCA doesn't send.
+// companion guide (2025), for a segment HCA doesn't send. `IHCP-6.8 p.N` is
+// page N of the Indiana Health Coverage Programs 834 companion guide v6.8,
+// for a segment neither HCA nor WAHBE sends.
 //
 // It reads the loops the fixtures use: the header, 1000A, 1000B, and in
 // loop 2000 the loops 2100A, 2100B, 2100C, 2200, 2300, 2700 and 2750. The
@@ -155,7 +157,8 @@ const payer1000B: LoopSpec = {
 };
 
 /**
- * Loop 2100A: the member's name, contact, residence address and demographics. NM101
+ * Loop 2100A: the member's name, contact, residence address, demographics and
+ * income. NM101
  * is `IL`, or `74` (corrected insured) when loop 2100B follows.
  */
 const memberName2100A: LoopSpec = {
@@ -181,6 +184,12 @@ const memberName2100A: LoopSpec = {
       max: 1,
       elements: dmgElements,
       source: 'pyx12 2100A DMG',
+    },
+    // HCA and WAHBE don't send ICM; Indiana sends it for HIP members.
+    {
+      segment: 'ICM',
+      max: 1,
+      source: 'pyx12 2100A ICM; IHCP-6.8 p.18',
     },
   ],
 };
