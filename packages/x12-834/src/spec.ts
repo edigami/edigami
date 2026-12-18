@@ -158,7 +158,7 @@ const payer1000B: LoopSpec = {
 
 /**
  * Loop 2100A: the member's name, contact, residence address, demographics,
- * income and amounts. NM101 is `IL`, or `74` (corrected insured) when loop
+ * income, amounts and health information. NM101 is `IL`, or `74` (corrected insured) when loop
  * 2100B follows.
  */
 const memberName2100A: LoopSpec = {
@@ -196,6 +196,12 @@ const memberName2100A: LoopSpec = {
       segment: 'AMT',
       max: 7,
       source: 'pyx12 2100A AMT; IHCP-6.8 pp.18–19',
+    },
+    // HCA and Indiana don't send HLH; WAHBE sends it for every member.
+    {
+      segment: 'HLH',
+      max: 1,
+      source: 'pyx12 2100A HLH; WAHBE-2025 p.34',
     },
   ],
 };
