@@ -98,11 +98,12 @@ describe('the 005010X220A1 spec', () => {
   // time to buy the TR3. Every entry counts, the loops v1 recognizes but
   // doesn't read included: 18 of the 21 counted on 2026-12-15 sit in them,
   // so the limit was raised from 10 to 25 that day. The header's DTP and
-  // QTY, which HCA doesn't send, made it 23 on 2026-12-17.
+  // QTY, which HCA doesn't send, made it 23 on 2026-12-17. An entry that
+  // also cites a companion guide (HCA or WAHBE) doesn't count.
   it('rests on pyx12 alone for at most 25 entries', () => {
     const pyx12OnlyLimit = 25;
     const pyx12Only = entries(benefitEnrollmentSpec.content)
-      .filter(({ entry }) => !entry.source?.includes('HCA-4.12'))
+      .filter(({ entry }) => !/HCA-4\.12|WAHBE-2025/.test(entry.source ?? ''))
       .map(({ name }) => name);
     expect(pyx12Only).toHaveLength(23);
     expect(
