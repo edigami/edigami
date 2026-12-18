@@ -72,7 +72,11 @@ In the pyx12 map's order: NM1, PER, N3, N4, DMG, (EC), ICM, AMT, HLH, LUI. Step 
    - 1b. One `wahbe` receiver, with a line of business and a placeholder plan.
    - 1c. PER in the faker's model and renderer, and a `wahbe` scenario and fixture, validated by pyx12. The expected output still shows `unknown-segment`.
    - 1d. The 2100A PER spec entry. The fixture parses with no issues.
-2. **ICM:** Indiana p. 18.
+2. **ICM:** Indiana p. 18. No sender the faker has sends ICM, so it comes from a new `ihcp` sender, cited as `IHCP-6.8 p.N` by the footer page:
+   - 2a. A thin `ihcp` sender profile, with no receivers yet.
+   - 2b. One `ihcp` receiver, a placeholder managed care entity, with a line of business and a placeholder plan.
+   - 2c. ICM in the faker's model and renderer, and an `ihcp` scenario and fixture, validated by pyx12. The expected output still shows `unknown-segment`.
+   - 2d. The 2100A ICM spec entry. The fixture parses with no issues.
 3. **AMT:** Indiana p. 18.
 4. **HLH:** WAHBE.
 5. **LUI:** WAHBE, Indiana p. 19, IEHP.

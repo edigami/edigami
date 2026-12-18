@@ -253,3 +253,16 @@ Lines of business: `HLT` (WAHBE-2025 p.35).
 | Plan (HD04) | Line (HD03) | Name | Medicare only | Source |
 | --- | --- | --- | --- | --- |
 | `EDIGAMI-WA-HLTH-SILVER` | `HLT` | Silver health plan |  | WAHBE-2025 p.35 (placeholder) |
+
+## `ihcp`
+
+Sender. Authority: IHCP 834 companion guide v6.8 (October 2026).
+
+| Value | Element | Sets | Source |
+| --- | --- | --- | --- |
+| `senderId` | `ISA06` | `EDIGAMI-IHCP` | IHCP-6.8 p.65 (placeholder) |
+| `groupSenderCode` | `GS02` | `EDIGAMI-IHCP` | IHCP-6.8 p.65 (placeholder) |
+| `sponsorId` | `1000A N104` | `EDIGAMI-IHCP` | IHCP-6.8 p.9 (placeholder) |
+| `employmentStatus` | `INS08` | `FT` | IHCP-6.8 p.13 |
+
+Receivers: none yet.

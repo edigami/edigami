@@ -6,6 +6,7 @@ import { davisVision } from './davis-vision.ts';
 import { deltaCare } from './delta-care.ts';
 import { eyeMed } from './eye-med.ts';
 import { hcaPebb } from './hca-pebb.ts';
+import { ihcp } from './ihcp.ts';
 import { kpNw } from './kp-nw.ts';
 import { kpWa } from './kp-wa.ts';
 import { metLifeVision } from './met-life-vision.ts';
@@ -35,4 +36,4 @@ export const receivers: readonly ReceiverProfile[] = [
 ];
 
 /** Every sender profile. */
-export const senders: readonly SenderProfile[] = [hcaPebb, wahbe];
+export const senders: readonly SenderProfile[] = [hcaPebb, wahbe, ihcp];
