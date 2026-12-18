@@ -97,13 +97,14 @@ describe('the 005010X220A1 spec', () => {
   // on the pyx12 map alone, the map has become our main authority, and it's
   // time to buy the TR3. Every entry counts, the loops v1 recognizes but
   // doesn't read included: 18 of the 21 counted on 2026-12-15 sit in them,
-  // so the limit was raised from 10 to 25 that day.
+  // so the limit was raised from 10 to 25 that day. The header's DTP and
+  // QTY, which HCA doesn't send, made it 23 on 2026-12-17.
   it('rests on pyx12 alone for at most 25 entries', () => {
     const pyx12OnlyLimit = 25;
     const pyx12Only = entries(benefitEnrollmentSpec.content)
       .filter(({ entry }) => !entry.source?.includes('HCA-4.12'))
       .map(({ name }) => name);
-    expect(pyx12Only).toHaveLength(21);
+    expect(pyx12Only).toHaveLength(23);
     expect(
       pyx12Only.length,
       `${pyx12Only.length} spec entries cite pyx12 alone, more than ${pyx12OnlyLimit}: buy the TR3 (RFC 00003, decision 4) and cite it instead.\n${pyx12Only.join('\n')}`,
