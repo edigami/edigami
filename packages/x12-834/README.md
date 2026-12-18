@@ -119,12 +119,13 @@ export function readStrictly(
 - **Versions:** interchange version `00501` (ISA12) and guide `005010X220A1` (GS08 and ST03).
 - **The model:** each `BenefitEnrollment` has
 
-  | Field     | From                               |
-  | --------- | ---------------------------------- |
-  | `header`  | BGN, and the REF\*38 policy number |
-  | `sponsor` | loop 1000A, `N1*P5`                |
-  | `payer`   | loop 1000B, `N1*IN`                |
-  | `members` | loop 2000, one entry per `INS`     |
+  | Field     | From                                                                     |
+  | --------- | ------------------------------------------------------------------------ |
+  | `header`  | BGN, and the REF\*38 policy number                                       |
+  | `sponsor` | loop 1000A, `N1*P5`                                                      |
+  | `payer`   | loop 1000B, `N1*IN`                                                      |
+  | `brokers` | loop 1000C, `N1*BO` or `N1*TV`, and its 1100C account (`ACT`), when sent |
+  | `members` | loop 2000, one entry per `INS`                                           |
 
   Each member has its relationship, maintenance type and reason, IDs, name, address and demographics (2100A), and, when the file sends them, its `incorrect` name and IDs (2100B), `mailingAddress` (2100C), `disabilities` (2200) and `reportingCategories` (2700 and 2750). Its `coverages` (2300) hold each plan with its dates.
 

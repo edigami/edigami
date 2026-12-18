@@ -35,6 +35,11 @@ export interface BenefitEnrollment {
   readonly sponsor: Party;
   /** Loop 1000B, N1*IN. */
   readonly payer: Party;
+  /**
+   * Loop 1000C, N1*BO or N1*TV, in file order: up to two brokers or TPAs;
+   * left out when none is sent.
+   */
+  readonly brokers?: readonly Broker[];
   /** Loop 2000, in file order. */
   readonly members: readonly Member[];
 }
@@ -63,6 +68,31 @@ export interface Party {
   readonly idQualifier: string;
   /** N104. */
   readonly id: string;
+}
+
+/** Loop 1000C: a broker or TPA, and its account (1100C). */
+export interface Broker {
+  /** N101: `BO` broker or sales office, `TV` third-party administrator (TPA). */
+  readonly role: string;
+  /** N102: the agency's name, or the person's. */
+  readonly name: string;
+  /**
+   * N103, for example `FI` (federal tax ID) for a broker agency or `94` for
+   * a broker person, whose N104 is their state license number.
+   */
+  readonly idQualifier: string;
+  /** N104. */
+  readonly id: string;
+  /** Loop 1100C, ACT: the account the receiver gave the broker or TPA. */
+  readonly account?: BrokerAccount;
+}
+
+/** Loop 1100C, ACT: a broker's or TPA's account. */
+export interface BrokerAccount {
+  /** ACT01: the account number. */
+  readonly number: string;
+  /** ACT06: a second account number. */
+  readonly secondNumber?: string;
 }
 
 /** One member: loop 2000 and the loops in it. */

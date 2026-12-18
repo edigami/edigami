@@ -15,6 +15,8 @@ import {
 import type {
   Address,
   BenefitEnrollment,
+  Broker,
+  BrokerAccount,
   Coverage,
   DateRange,
   Demographics,
@@ -217,10 +219,12 @@ function enrollmentOf(
   content: readonly LoopContent[],
   component: string,
 ): BenefitEnrollment {
+  const brokers = loopsIn(content, '1000C').map(brokerOf);
   return {
     header: headerOf(content),
     sponsor: partyOf(loopsIn(content, '1000A')[0]),
     payer: partyOf(loopsIn(content, '1000B')[0]),
+    ...(brokers.length === 0 ? {} : { brokers }),
     members: loopsIn(content, '2000').map((loop) => memberOf(loop, component)),
   };
 }
@@ -243,6 +247,28 @@ function partyOf(loop: Loop | undefined): Party {
     name: element(n1, 2),
     idQualifier: element(n1, 3),
     id: element(n1, 4),
+  };
+}
+
+/** Loop 1000C: its N1 and, in 1100C, its ACT. */
+function brokerOf({ content }: Loop): Broker {
+  const n1 = segmentIn(content, 'N1');
+  const account = loopsIn(content, '1100C')[0];
+  return {
+    role: element(n1, 1),
+    name: element(n1, 2),
+    idQualifier: element(n1, 3),
+    id: element(n1, 4),
+    ...(account === undefined ? {} : { account: accountOf(account.content) }),
+  };
+}
+
+/** Loop 1100C: ACT01 and, if sent, ACT06. */
+function accountOf(content: readonly LoopContent[]): BrokerAccount {
+  const act = segmentIn(content, 'ACT');
+  return {
+    number: element(act, 1),
+    ...optional('secondNumber', element(act, 6)),
   };
 }
 

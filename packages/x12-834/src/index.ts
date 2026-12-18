@@ -17,6 +17,8 @@ export {
 export type {
   Address,
   BenefitEnrollment,
+  Broker,
+  BrokerAccount,
   Coverage,
   DateRange,
   Demographics,
