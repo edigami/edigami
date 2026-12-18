@@ -447,7 +447,8 @@ const header: readonly (SegmentUse | LoopSpec)[] = [
     source: 'HCA-4.12 #43–45',
   },
   // The file effective date, D8 only. The guide lets it repeat, with no
-  // limit; HCA doesn't send it.
+  // limit. HCA doesn't send it; WAHBE sends 382, and Blue Cross of Idaho
+  // 007.
   {
     segment: 'DTP',
     qualifier: {
@@ -455,15 +456,16 @@ const header: readonly (SegmentUse | LoopSpec)[] = [
       values: ['007', '090', '091', '303', '382', '388'],
     },
     elements: dtpElements,
-    source: 'pyx12 HEADER DTP',
+    source: 'pyx12 HEADER DTP; WAHBE-2025 p.31; BCI-1.3 p.7',
   },
   // Control totals: DT dependents, ET employees, TO total. HCA doesn't send
-  // them.
+  // them; Blue Cross of Idaho does, and WAHBE's carriers send DT and TO
+  // back in their confirmation files.
   {
     segment: 'QTY',
     max: 3,
     qualifier: { position: 1, values: ['DT', 'ET', 'TO'] },
-    source: 'pyx12 HEADER QTY',
+    source: 'pyx12 HEADER QTY; WAHBE-2025 p.31; BCI-1.3 p.7',
   },
   sponsor1000A,
   payer1000B,
