@@ -2,13 +2,14 @@
   "schemaVersion": 1,
   "scenario": {
     "id": "ihcp-add-subscriber",
-    "description": "One person newly eligible for HIP is assigned to a managed care entity, with a monthly income (ICM) and POWER account contribution (AMT), and eligible for HIP Plus (AMT in a second loop 2300), in a changes-only file.",
+    "description": "One person newly eligible for HIP is assigned to a managed care entity, with a monthly income (ICM) and POWER account contribution (AMT), eligible for HIP Plus (AMT in a second loop 2300) and assigned a primary medical provider (loop 2310), in a changes-only file.",
     "tags": [
       "addition",
       "subscriber",
       "income",
       "amounts",
       "potential-plus",
+      "provider",
       "changes-only"
     ]
   },
@@ -101,6 +102,13 @@
               "year": 2027,
               "month": 1,
               "day": 1
+            },
+            "provider": {
+              "entityType": "2",
+              "name": "EDIGAMI TEST CLINIC",
+              "idQualifier": "XX",
+              "id": "EDIGAMI-PMP-NPI",
+              "relationship": "72"
             }
           },
           {

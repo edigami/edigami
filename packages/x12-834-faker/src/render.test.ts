@@ -505,6 +505,30 @@ describe('render834Body', () => {
     expect(lines[7]).toMatch(/^INS\*/);
   });
 
+  it('writes loop 2310, LX*1 and NM1*P3, after REF*17', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        coverages: subscriber.coverages.map((c) => ({
+          ...c,
+          familyHsa: false,
+          provider: {
+            entityType: '2',
+            name: 'TEST CLINIC',
+            idQualifier: 'XX',
+            id: 'EDIGAMI-PMP',
+            relationship: '72',
+          },
+        })),
+      }),
+    );
+    expect(lines.slice(-3)).toEqual([
+      'REF*17*     N',
+      'LX*1',
+      'NM1*P3*2*TEST CLINIC*****XX*EDIGAMI-PMP*72',
+    ]);
+  });
+
   it('writes members and coverages in model order', () => {
     const dental = {
       ...(subscriber.coverages[0] as Member['coverages'][number]),

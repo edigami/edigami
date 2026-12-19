@@ -68,6 +68,7 @@ A group of segments that repeats as a unit. The 834 loops the faker writes:
 | 2100C | `NM1*31`      | where the member's mail goes, if not to the residence    |
 | 2200  | `DSB`         | one disability and its dates                             |
 | 2300  | `HD`          | one coverage and its dates                               |
+| 2310  | `LX`          | the member's primary care provider under a coverage      |
 
 ### BGN
 
@@ -188,6 +189,10 @@ One plan for one member: loop 2300. HD03 is the line of business, HD04 the plan,
 ### Coverage amounts
 
 `AMT` in loop 2300, after the DTPs and before `REF*17`: an amount tied to the coverage. AMT01 says which, AMT02 is the amount, in dollars. Indiana sends two, for HIP only, on a second loop 2300 that says the member may get HIP Plus (Potential Plus, HD01 `030`): `FK`, the member's income, and `P3`, the member's POWER account contribution (IHCP-6.8 pp.20, 37). HCA and WAHBE don't send it.
+
+### Coverage provider
+
+The member's primary care provider under one coverage: loop 2310, after the rest of loop 2300. `LX*1` opens it and `NM1*P3` names the provider: NM102 a person (`1`) or an organization (`2`), NM103 the name, NM108–109 the ID, and NM110 whether the member is already their patient. Indiana sends the member's primary medical provider (PMP), an organization by its NPI (NM108 `XX`) (IHCP-6.8 p.38); Blue Cross of Idaho sends the primary care physician (BCI-1.3 p.19). The faker writes only those two segments. HCA and WAHBE don't send it.
 
 ### Regence
 
