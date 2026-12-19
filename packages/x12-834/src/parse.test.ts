@@ -234,6 +234,30 @@ describe('tryParse', () => {
     });
   });
 
+  it("reads loop 2100A's LUIs into the member's languages, in file order", () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber.slice(0, 4),
+        'LUI*LE*spa**7',
+        'LUI***Tagalog*5',
+        ...subscriber.slice(4),
+      ]),
+    );
+    expect(issues).toEqual([]);
+    expect(value.transactionSets[0]?.members[0]?.languages).toEqual([
+      { qualifier: 'LE', code: 'spa', use: '7' },
+      { description: 'Tagalog', use: '5' },
+    ]);
+  });
+
+  it('leaves languages out of a member that sends no LUI', () => {
+    const { value } = tryParse(file834([...parties, ...subscriber]));
+    expect(value.transactionSets[0]?.members[0]).not.toHaveProperty(
+      'languages',
+    );
+  });
+
   it('leaves health out of a member that sends no HLH', () => {
     const { value } = tryParse(file834([...parties, ...subscriber]));
     expect(value.transactionSets[0]?.members[0]).not.toHaveProperty('health');

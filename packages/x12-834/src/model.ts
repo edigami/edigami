@@ -149,6 +149,11 @@ export interface Member {
   /** Loop 2100A, HLH: the member's health information; left out when HLH isn't sent. */
   readonly health?: HealthInformation;
   /**
+   * Loop 2100A, LUI: the languages the member reads, writes or speaks, one
+   * per LUI, in file order; left out when none is sent.
+   */
+  readonly languages?: readonly Language[];
+  /**
    * Loop 2100B: what the member was known as before a correction, for
    * example the last name before a marriage. When it is sent, 2100A's
    * NM101 is `74` (corrected insured).
@@ -193,6 +198,24 @@ export interface HealthInformation {
   readonly height?: string;
   /** HLH03: the member's weight, in pounds, as sent. */
   readonly weight?: string;
+}
+
+/**
+ * Loop 2100A, LUI01–LUI04: one of the member's languages, as a code
+ * (LUI01 and LUI02), a description (LUI03), or both. LUI05 isn't used.
+ */
+export interface Language {
+  /** LUI01, as sent: `LE` for ISO 639 codes, `LD` for NISO Z39.53 codes. */
+  readonly qualifier?: string;
+  /** LUI02: the language code, such as `eng`. */
+  readonly code?: string;
+  /** LUI03: the language's name, as sent. */
+  readonly description?: string;
+  /**
+   * LUI04, as sent: `5` reading, `6` writing, `7` speaking or `8` native
+   * language.
+   */
+  readonly use?: string;
 }
 
 /** AMT01–AMT02: one amount, such as a premium or a contribution. */

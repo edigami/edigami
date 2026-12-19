@@ -211,6 +211,7 @@ interface KeyFacts {
     income: object | undefined;
     amounts: object[] | undefined;
     health: object | undefined;
+    languages: object[] | undefined;
     birthDate: string | undefined;
     coverages: {
       maintenanceType: string;
@@ -250,6 +251,7 @@ const factsOfTruth = ({ model }: Truth834): KeyFacts => ({
     income: m.income && { ...m.income },
     amounts: m.amounts?.map((a) => ({ ...a })),
     health: m.health && { ...m.health },
+    languages: m.languages?.map((l) => ({ ...l })),
     birthDate: iso(m.demographics.birthDate),
     coverages: m.coverages.map((c) => ({
       maintenanceType: c.maintenanceType,
@@ -273,7 +275,8 @@ const factsOfTruth = ({ model }: Truth834): KeyFacts => ({
 // The faker writes only N1*BO and NM1*P3, so its truth has no `role`, and
 // one provider per coverage at most. Its other insurer is always an
 // organization with no ID or address, and one per policy at most. Its ICM
-// has only ICM01 and ICM02, and its HLH only HLH01.
+// has only ICM01 and ICM02, its HLH only HLH01, and its LUI only LUI01
+// `LE`, LUI02 and LUI04.
 const factsOfModel = (set: BenefitEnrollment): KeyFacts => ({
   reference: set.header.reference,
   action: set.header.action,
@@ -293,6 +296,7 @@ const factsOfModel = (set: BenefitEnrollment): KeyFacts => ({
     },
     amounts: m.amounts?.map((a) => ({ ...a })),
     health: m.health && { code: m.health.code },
+    languages: m.languages?.map(({ code, use }) => ({ code, use })),
     birthDate: m.demographics?.birthDate,
     coverages: m.coverages.map((c) => ({
       maintenanceType: c.maintenanceType,

@@ -31,6 +31,7 @@ export type {
   HealthInformation,
   Income,
   IncorrectMember,
+  Language,
   Member,
   OtherInsurance,
   OtherInsurer,
