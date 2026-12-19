@@ -125,7 +125,8 @@ describe('tryParse', () => {
         'NM1*P3*1*LAST*FIRST*MIDDLE**JR*SV*SPN-1*25',
         'N3*400 TEST ST*SUITE 2',
         'N4*BOISE*ID*83702',
-        'PER*IC**TE*2085550100',
+        'PER*IC**TE*2085550100*FX*2085550199',
+        'PER*IC**EM*clinic@example.com',
         'PLA*2*1P*20270101**AI',
       ]),
     );
@@ -157,8 +158,39 @@ describe('tryParse', () => {
           state: 'ID',
           zip: '83702',
         },
+        contact: [
+          { type: 'TE', number: '2085550100' },
+          { type: 'FX', number: '2085550199' },
+          { type: 'EM', number: 'clinic@example.com' },
+        ],
+        change: { date: '2027-01-01', reason: 'AI' },
       },
     ]);
+  });
+
+  it('reports a 2310 PLA date that is not a real date, and keeps it as sent', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber,
+        'LX*1',
+        'NM1*P3*2*CLINIC*****XX*NPI-1*72',
+        'PLA*2*1P*20270230**22',
+      ]),
+    );
+    expect(issues).toEqual([
+      expect.objectContaining({
+        kind: 'invalid-date',
+        segment: 'PLA',
+        element: 'PLA03',
+        loop: '2310',
+        actual: '20270230',
+      }),
+    ]);
+    expect(
+      value.transactionSets[0]?.members[0]?.coverages[0]?.providers?.[0]
+        ?.change,
+    ).toEqual({ date: '20270230', reason: '22' });
   });
 
   it("reads loop 2100A's PER into the member's contact, in file order", () => {
