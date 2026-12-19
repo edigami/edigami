@@ -11,16 +11,19 @@
 // page N of the Indiana Health Coverage Programs 834 companion guide v6.8,
 // for a segment neither HCA nor WAHBE sends. `BCI-1.3 p.N` is page N of the
 // Blue Cross of Idaho 834 companion guide v1.3, cited alongside the others.
+// `APEX-1.1 p.N` is page N, by the PDF's own count, of the Apex Health
+// Solutions 834 companion guide v1.1, whose footers have no page numbers.
 //
 // It reads the loops the fixtures use: the header, 1000A, 1000B, 1000C with
 // its 1100C, and in loop 2000 the loops 2100A, 2100B, 2100C, 2200, 2300
-// with its 2310, 2700 and 2750. The header also allows the DTP and QTY the
-// guide defines, from the pyx12 map, though HCA sends neither.
+// with its 2310 and 2320 (and the 2330 inside it), 2700 and 2750. The
+// header also allows the DTP and QTY the guide defines, from the pyx12 map,
+// though HCA sends neither.
 //
 // It recognizes, but doesn't read, the loops no fixture uses (decision 6):
-// 2100D–H, 2320 and 2330. Each holds only its opener, from the
-// pyx12 map, as the HCA guide has no rows for them; the parser reports each
-// as `unsupported-loop` and skips it.
+// 2100D–H. Each holds only its opener, from the pyx12 map, as the HCA guide
+// has no rows for them; the parser reports each as `unsupported-loop` and
+// skips it.
 //
 // Elements are listed only where something checks them (decision 6): the
 // code lists of BGN08, INS03, DMG03 and HD03, and the dates.
@@ -177,15 +180,54 @@ const provider2310: LoopSpec = {
 };
 
 /**
- * Loop 2320, a coordination of benefits, opened by COB, with its 2330, a
- * related entity (NM1*36, *GW, *IN).
+ * Loop 2330: who provides the member's other insurance, an employer, group
+ * or insurer (NM1*36, *GW, *IN), with its address and contact. Apex asks
+ * for the other carrier's name (APEX-1.1 p.12); Indiana sends the loop
+ * outside the Healthy Indiana Plan (IHCP-6.8 p.39).
  */
-const coordination2320 = unread(
-  '2320',
-  'COB',
-  undefined,
-  unread('2330', 'NM1', ['36', 'GW', 'IN']),
-);
+const coordinationEntity2330: LoopSpec = {
+  loop: '2330',
+  max: 3,
+  source: 'pyx12 2330; IHCP-6.8 p.39; APEX-1.1 p.12',
+  content: [
+    {
+      segment: 'NM1',
+      max: 1,
+      qualifier: { position: 1, values: ['36', 'GW', 'IN'] },
+      source: 'pyx12 2330 NM1; IHCP-6.8 p.39; APEX-1.1 p.12',
+    },
+    { segment: 'N3', max: 1, source: 'pyx12 2330 N3' },
+    { segment: 'N4', max: 1, source: 'pyx12 2330 N4' },
+    { segment: 'PER', max: 1, source: 'pyx12 2330 PER' },
+  ],
+};
+
+/**
+ * Loop 2320: other insurance the member has, opened by COB, with its
+ * references, its dates (DTP*344, *345) and its 2330. Indiana sends up to
+ * five for HHW, HCC and PATH (IHCP-6.8 p.39); Apex asks for the policy
+ * number and the dates "if available" (APEX-1.1 p.12).
+ */
+const coordination2320: LoopSpec = {
+  loop: '2320',
+  max: 5,
+  source: 'pyx12 2320; IHCP-6.8 p.39; APEX-1.1 p.12',
+  content: [
+    {
+      segment: 'COB',
+      max: 1,
+      source: 'pyx12 2320 COB; IHCP-6.8 p.39; APEX-1.1 p.12',
+    },
+    { segment: 'REF', max: 4, source: 'pyx12 2320 REF; IHCP-6.8 p.39' },
+    {
+      segment: 'DTP',
+      max: 2,
+      elements: dtpElements,
+      source: 'pyx12 2320 DTP; IHCP-6.8 p.39; APEX-1.1 p.12',
+    },
+    coordinationEntity2330,
+  ],
+};
 
 /** Loop 1000A: the sponsor, the employer or agency offering the coverage. */
 const sponsor1000A: LoopSpec = {

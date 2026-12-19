@@ -61,17 +61,5 @@
       }
     ]
   },
-  "issues": [
-    {
-      "kind": "unsupported-loop",
-      "severity": "error",
-      "segment": "COB",
-      "loop": "2320",
-      "actual": "2320",
-      "message": "Loop 2320, opened by COB, isn't read; its segments are skipped",
-      "offset": 597,
-      "segmentNumber": 17,
-      "transactionSetSegmentNumber": 15
-    }
-  ]
+  "issues": []
 }

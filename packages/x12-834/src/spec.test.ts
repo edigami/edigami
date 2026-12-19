@@ -33,12 +33,13 @@ describe('the 005010X220A1 spec', () => {
   // RFC 00003, decision 4: every entry rests on a companion guide row or,
   // for structure the guide doesn't show, on the pyx12 map. The other guides
   // the cross-validation plan checked are cited by page, as RFC 00002 does:
-  // Indiana's by the page in its footer, not its "Page #" column.
+  // Indiana's by the page in its footer, not its "Page #" column, and
+  // Apex's by the PDF's page, as its footers have no numbers.
   it('cites a companion guide or pyx12 for every entry, in a known form', () => {
     const forms = [
       /^HCA-4\.12 #\d+(–\d+)?$/,
       /^pyx12 \w+( [A-Z0-9]+)?$/,
-      /^(WAHBE-2025|IHCP-6\.8|IEHP-2026|BCI-1\.3) (p\.\d+|pp\.\d+–\d+)$/,
+      /^(WAHBE-2025|IHCP-6\.8|IEHP-2026|BCI-1\.3|APEX-1\.1) (p\.\d+|pp\.\d+–\d+)$/,
     ];
     const all = entries(benefitEnrollmentSpec.content);
     expect(all.length).toBeGreaterThan(10);
@@ -83,7 +84,7 @@ describe('the 005010X220A1 spec', () => {
   });
 
   // Decision 6: the loops v1 recognizes but doesn't read hold only their
-  // opener, and 2320 its child 2330, unread as well.
+  // opener.
   it('holds only the opener of each loop it recognizes but does not read', () => {
     const unsupported = entries(benefitEnrollmentSpec.content).flatMap(
       ({ entry }) => ('loop' in entry && entry.unsupported ? [entry] : []),
@@ -94,8 +95,6 @@ describe('the 005010X220A1 spec', () => {
       '2100F',
       '2100G',
       '2100H',
-      '2320',
-      '2330',
     ]);
     for (const { loop, content } of unsupported) {
       const [, ...rest] = content;
@@ -119,7 +118,9 @@ describe('the 005010X220A1 spec', () => {
   // citation test accepts counts here too; no entry cited it yet. Citing
   // the header's DTP and QTY to WAHBE and BCI, also that day, made it 19.
   // Citing loop 2100A, its NM1 and its DMG to WAHBE and BCI made it 16.
-  // Reading loop 2310, cited to IHCP and BCI, made it 14.
+  // Reading loop 2310, cited to IHCP and BCI, made it 14. Reading loops
+  // 2320 and 2330, cited to IHCP and Apex but for 2330's N3, N4 and PER,
+  // made it 13.
   it('rests on pyx12 alone for at most 35 entries', () => {
     const pyx12OnlyLimit = 35;
     const pyx12Only = entries(benefitEnrollmentSpec.content)
@@ -130,7 +131,7 @@ describe('the 005010X220A1 spec', () => {
           ),
       )
       .map(({ name }) => name);
-    expect(pyx12Only).toHaveLength(14);
+    expect(pyx12Only).toHaveLength(13);
     expect(
       pyx12Only.length,
       `${pyx12Only.length} spec entries cite pyx12 alone, more than ${pyx12OnlyLimit}: buy the TR3 (RFC 00003, decision 4) and cite it instead.\n${pyx12Only.join('\n')}`,
