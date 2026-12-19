@@ -67,21 +67,6 @@ const fixtureIds = [
   'wahbe-reinstate-subscriber',
 ];
 
-/**
- * Valid fixtures with loops the parser doesn't read yet, by fixture: each
- * parses with one unsupported-loop issue for each, and no other. The gaps
- * roadmap's step 26 reads loop 2100D and empties this.
- */
-const notYetRead: Readonly<Record<string, readonly string[]>> = {
-  'apex-add-subscriber': ['2100D'],
-};
-
-/** The issues a fixture or scenario `id` parses with: none, or the above. */
-const expectedIssues = (id: string) =>
-  (notYetRead[id] ?? []).map((loop) =>
-    expect.objectContaining({ kind: 'unsupported-loop', loop }),
-  );
-
 it('lists every valid fixture on disk', async () => {
   const onDisk = (await readdir(validFolder))
     .filter((name) => name.endsWith('.x12'))
@@ -126,14 +111,10 @@ describe('a valid fixture with loops it does not read, added in memory', () => {
 
   it.each([
     {
-      loops: ['2100D', '2100E', '2100F', '2100G', '2100H'],
+      loops: ['2100E', '2100F', '2100G', '2100H'],
       after: 'INS*',
       before: ['DSB', 'HD'],
       added: [
-        'NM1*36*2*EDIGAMI TEST EMPLOYER',
-        'PER*EP**TE*3605550100',
-        'N3*200 TEST ST',
-        'N4*OLYMPIA*WA*98501',
         'NM1*M8*2*EDIGAMI TEST SCHOOL',
         'NM1*S3*1*TESTNAME*TESTBETA',
         'NM1*QD*1*TESTNAME*TESTGAMMA',
@@ -153,6 +134,31 @@ describe('a valid fixture with loops it does not read, added in memory', () => {
       expect(value).toEqual(tryParse(x12).value);
     },
   );
+});
+
+// Loop 2100D with every segment the spec allows, twice, in memory: the apex
+// fixture sends only NM1*36 and PER (APEX-1.1 p.11), while pyx12 also
+// allows the employer's N3 and N4, and up to three employers.
+it('reads loop 2100D with all its segments, added in memory', async () => {
+  const x12 = await readFile(
+    `${validFolder}add-subscriber-with-dependents.x12`,
+    'utf8',
+  );
+  const { issues } = tryParse(
+    withAdded(
+      x12,
+      'INS*',
+      ['DSB', 'HD'],
+      [
+        'NM1*36*2*EDIGAMI TEST EMPLOYER',
+        'PER*EP**TE*3605550100',
+        'N3*200 TEST ST',
+        'N4*OLYMPIA*WA*98501',
+        'NM1*36*2*EDIGAMI SECOND EMPLOYER',
+      ],
+    ),
+  );
+  expect(issues).toEqual([]);
 });
 
 // Loop 2310 with every segment the spec allows, in memory: the ihcp fixture
@@ -352,7 +358,7 @@ describe.each(fixtureIds)('valid fixture %s', (id) => {
 
   it('parses with no issue, into one transaction set that matches its truth', async () => {
     const { result, truth } = await read();
-    expect(result.issues).toEqual(expectedIssues(id));
+    expect(result.issues).toEqual([]);
     expect(result.value.transactionSets).toHaveLength(1);
     const [set] = result.value.transactionSets;
     if (set === undefined) throw new Error('no transaction set');
@@ -442,10 +448,7 @@ describe.each(scenarios)('scenario $id, built with many seeds', (scenario) => {
         linePerSegment,
       );
       const { value, issues } = tryParse(x12);
-      expect({ seed, issues }).toEqual({
-        seed,
-        issues: expectedIssues(scenario.id),
-      });
+      expect({ seed, issues }).toEqual({ seed, issues: [] });
       expect(value.transactionSets).toHaveLength(1);
       const [set] = value.transactionSets;
       if (set === undefined)
