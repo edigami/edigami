@@ -400,6 +400,54 @@ export interface Coverage {
    * (BCI-1.3 p.19); HCA and WAHBE don't send it. Default: none.
    */
   readonly provider?: CoverageProvider;
+  /**
+   * Loop 2320, after loop 2310: the member's other insurance, one loop each,
+   * at most five. Apex Health Solutions asks for it (APEX-1.1 p.12), and
+   * Indiana sends it for HHW, HCC and PATH members (IHCP-6.8 p.39); HCA,
+   * WAHBE and Blue Cross of Idaho don't send it. Default: none.
+   */
+  readonly otherInsurance?: readonly OtherInsurance[];
+}
+
+/** Other insurance the member has: loop 2320, COB and its DTPs, and 2330. */
+export interface OtherInsurance {
+  /**
+   * COB01: where the other insurer stands in paying: `P` primary, `S`
+   * secondary, `T` tertiary, `U` unknown. Apex doesn't say which it wants;
+   * it processes every contract holder as Apex being primary
+   * (APEX-1.1 p.18).
+   */
+  readonly payerSequence: 'P' | 'S' | 'T' | 'U';
+  /**
+   * COB02: the member's policy or group number with the other insurer
+   * (APEX-1.1 p.12). Default: none.
+   */
+  readonly policyNumber?: string;
+  /**
+   * COB03: `1` the benefits are coordinated, `5` unknown, `6` not
+   * coordinated. Apex doesn't say which it wants.
+   */
+  readonly coordination: '1' | '5' | '6';
+  /** DTP*344: when the other coverage began, if known (APEX-1.1 p.12). */
+  readonly start?: PlainDate;
+  /** DTP*345: when the other coverage ended, if known (APEX-1.1 p.12). */
+  readonly end?: PlainDate;
+  /**
+   * Loop 2330, NM1: the other insurer, by name (APEX-1.1 p.12). Default:
+   * none.
+   */
+  readonly insurer?: OtherInsurer;
+}
+
+/** Loop 2330's NM1: who provides the other insurance. */
+export interface OtherInsurer {
+  /**
+   * NM101: `36` an employer, `GW` a group, `IN` an insurer
+   * (APEX-1.1 p.12). NM102 is always `2`, an organization.
+   */
+  readonly entity: '36' | 'GW' | 'IN';
+  /** NM103: the other insurer's name (APEX-1.1 p.12). */
+  readonly name: string;
 }
 
 /** The member's primary care provider: loop 2310, LX*1 and NM1*P3. */

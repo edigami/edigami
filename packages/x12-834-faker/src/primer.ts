@@ -149,6 +149,18 @@ const patientRelationships: Codes = {
   '26': 'not yet a patient',
   '72': 'whether they are a patient is unknown',
 };
+const payerSequences: Codes = {
+  P: 'the primary payer',
+  S: 'the secondary payer',
+  T: 'the tertiary payer',
+  U: 'a payer whose order is unknown',
+};
+const coordinations: Codes = {
+  '1': 'benefits are coordinated',
+  '5': 'whether benefits are coordinated is unknown',
+  '6': 'benefits are not coordinated',
+};
+const otherInsurers: Codes = { '36': 'employer', GW: 'group', IN: 'insurer' };
 const genders: Codes = { M: 'male', F: 'female', U: 'unknown' };
 const lines: Codes = { HLT: 'health', DEN: 'dental', VIS: 'vision' };
 const levels: Codes = {
@@ -168,6 +180,8 @@ const dates: Codes = {
   '360': 'Disability begins',
   '361': 'Disability ends',
   '007': 'Medicare Part D takes effect',
+  '344': 'The other insurance began',
+  '345': 'The other insurance ended',
 };
 
 /** Inline code. */
@@ -342,8 +356,23 @@ export function annotate(content: string): Annotation[] {
         loop = '2700';
         meaning = `Additional reporting categories end: LE01 ${c(e(1))} closes the LS loop.`;
         break;
+      case 'COB': {
+        loop = '2320';
+        const policy =
+          e(2) === '' ? '' : `, with policy number ${c(e(2))} (COB02)`;
+        meaning = `Other insurance the member has: it is ${code(payerSequences, 1)} (${ref(1)})${policy}; ${code(coordinations, 3)} (${ref(3)}). A real file has a real policy number here; fixtures use placeholders.`;
+        break;
+      }
       case 'NM1': {
         name = `NM1*${e(1)}`;
+        if (loop === '2320' || loop === '2330') {
+          loop = '2330';
+          if (e(2) !== '2') {
+            code({}, 2);
+          }
+          meaning = `Who provides the other insurance: the ${code(otherInsurers, 1)} (${ref(1)}) ${c(e(3))} (NM103), an organization (NM102 \`2\`).`;
+          break;
+        }
         if (e(1) === 'P3') {
           loop = '2310';
           meaning = `The member's ${code(nameEntities, 1)} (${ref(1)}): ${c(e(3))} (NM103), ${code(providerTypes, 2)} (${ref(2)}), with ID ${c(e(9))} (NM109), a ${code(providerIdQualifiers, 8)} (${ref(8)}); ${code(patientRelationships, 10)} (${ref(10)}). A real file has a real ID here; fixtures use placeholders.`;

@@ -374,5 +374,28 @@ function renderCoverage(coverage: Coverage): Segment[] {
       },
     );
   }
+  // Loop 2320 after loop 2310: COB, its dates, then the insurer in loop 2330
+  // (APEX-1.1 p.12).
+  for (const o of coverage.otherInsurance ?? []) {
+    out.push({
+      id: 'COB',
+      elements: [o.payerSequence, o.policyNumber ?? '', o.coordination],
+    });
+    if (o.start !== undefined) {
+      out.push({
+        id: 'DTP',
+        elements: ['344', 'D8', formatCcyymmdd(o.start)],
+      });
+    }
+    if (o.end !== undefined) {
+      out.push({ id: 'DTP', elements: ['345', 'D8', formatCcyymmdd(o.end)] });
+    }
+    if (o.insurer !== undefined) {
+      out.push({
+        id: 'NM1',
+        elements: [o.insurer.entity, '2', o.insurer.name],
+      });
+    }
+  }
   return out;
 }

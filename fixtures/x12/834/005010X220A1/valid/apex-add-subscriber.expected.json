@@ -1,0 +1,77 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-0025",
+          "date": "2026-12-18",
+          "time": "0800",
+          "action": "2",
+          "policyNumber": "EDIGAMI-APEX-GROUP"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-APEX-GRP"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-APEX"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "021",
+            "maintenanceReason": "28",
+            "benefitStatus": "A",
+            "employmentStatus": "FT",
+            "subscriberId": "900010025",
+            "groupNumber": "EDIGAMI-APEX-DIVISION",
+            "name": {
+              "last": "TESTCEDAR",
+              "first": "TESTMORGAN"
+            },
+            "ssn": "900010025",
+            "address": {
+              "lines": [
+                "740 TESTOAK AVE"
+              ],
+              "city": "TESTVILLE",
+              "state": "MO",
+              "zip": "63101"
+            },
+            "demographics": {
+              "birthDate": "1988-06-14",
+              "gender": "F"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "021",
+                "insuranceLine": "DEN",
+                "plan": "EDIGAMI-APEX-DEN-PLAN",
+                "coverageLevel": "EMP",
+                "start": "2027-01-01"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": [
+    {
+      "kind": "unsupported-loop",
+      "severity": "error",
+      "segment": "COB",
+      "loop": "2320",
+      "actual": "2320",
+      "message": "Loop 2320, opened by COB, isn't read; its segments are skipped",
+      "offset": 597,
+      "segmentNumber": 17,
+      "transactionSetSegmentNumber": 15
+    }
+  ]
+}

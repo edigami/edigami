@@ -14,6 +14,7 @@ import {
   table,
 } from './primer.ts';
 import { addSubscriberSignatureDate } from './scenarios/add-subscriber-signature-date.ts';
+import { apexAddSubscriber } from './scenarios/apex-add-subscriber.ts';
 import { bciAddSubscriber } from './scenarios/bci-add-subscriber.ts';
 import { changeDependentDisability } from './scenarios/change-dependent-disability.ts';
 import { changeSubscriberCobra } from './scenarios/change-subscriber-cobra.ts';
@@ -319,6 +320,16 @@ describe('annotate', () => {
     expect(provider.map((r) => `${r.name}: ${r.meaning}`)).toEqual([
       "LX: The coverage's provider `1` (LX01). The NM1*P3 after it names them.",
       "NM1*P3: The member's primary care provider (NM101 `P3`): `EDIGAMI TEST CLINIC` (NM103), an organization (NM102 `2`), with ID `EDIGAMI-PMP-NPI` (NM109), a National Provider Identifier (NM108 `XX`); whether they are a patient is unknown (NM110 `72`). A real file has a real ID here; fixtures use placeholders.",
+    ]);
+  });
+
+  it('reads COB and its DTPs as loop 2320, and the NM1 after them as loop 2330', () => {
+    const rows = annotate(scenarioFixture(apexAddSubscriber).content);
+    const other = rows.filter((r) => r.loop === '2320' || r.loop === '2330');
+    expect(other.map((r) => `${r.loop} ${r.name}: ${r.meaning}`)).toEqual([
+      '2320 COB: Other insurance the member has: it is the secondary payer (COB01 `S`), with policy number `EDIGAMI-OTHER-POLICY` (COB02); benefits are coordinated (COB03 `1`). A real file has a real policy number here; fixtures use placeholders.',
+      '2320 DTP*344: The other insurance began 2025-01-01.',
+      '2330 NM1*IN: Who provides the other insurance: the insurer (NM101 `IN`) `EDIGAMI TEST OTHER INSURER` (NM103), an organization (NM102 `2`).',
     ]);
   });
 
