@@ -55,6 +55,7 @@ Each step adds one model field, its TSDoc and glossary name, codes as sent, and 
 - [ ] **16. 2320 REF and COB04:** the other insurance's references and service types.
 - [ ] **17. 2330 PER:** the other carrier's contacts.
 - [ ] **18. 2000 REF\*17 and the N406 county code,** which the cross-validation check found the model drops.
+- [ ] **18a. 2000 and 2300 dates:** DTP\*303, the maintenance effective date, in both loops, and in 2000 DTP\*473 and \*474, the Medicaid begin and end dates, which the WA Medicaid check found the model drops (cross-validation step 19). HCA's files send 303 too. The spec already reads all three, since neither DTP limits its qualifiers. No profile sends them, so a parse test is the evidence. Numbered 18a so later step numbers don't change.
 - [ ] **19. Docs:** shorten "Some member and coverage data" in `x12-834`'s README to what's still unmapped (EC and IDC).
 
 ### D. Reinstatement from WAHBE
