@@ -342,8 +342,9 @@ describe('tryParse', () => {
       file834([
         ...parties,
         ...subscriber,
-        'COB*P*POLICY-1*1',
+        'COB*P*POLICY-1*1*1^35^89',
         'REF*6P*GROUP-1',
+        'REF*SY*900010001',
         'DTP*344*D8*20250101',
         'DTP*345*D8*20261231',
         'NM1*IN*2*OTHER PAYER*****NI*NAIC-1',
@@ -362,6 +363,11 @@ describe('tryParse', () => {
         payerSequence: 'P',
         policyNumber: 'POLICY-1',
         coordination: '1',
+        serviceTypes: ['1', '35', '89'],
+        references: [
+          { qualifier: '6P', id: 'GROUP-1' },
+          { qualifier: 'SY', id: '900010001' },
+        ],
         start: '2025-01-01',
         end: '2026-12-31',
         insurers: [
@@ -383,6 +389,19 @@ describe('tryParse', () => {
       },
       { payerSequence: 'U', coordination: '5' },
     ]);
+  });
+
+  it("splits COB04 on the file's own repetition separator, ISA11", () => {
+    const text = file834([...parties, ...subscriber, 'COB*S**1*1!35']).replace(
+      '*^*00501*',
+      '*!*00501*',
+    );
+    const { value, issues } = tryParse(text);
+    expect(issues).toEqual([]);
+    expect(
+      value.transactionSets[0]?.members[0]?.coverages[0]?.otherInsurance?.[0]
+        ?.serviceTypes,
+    ).toEqual(['1', '35']);
   });
 
   it('leaves otherInsurance out of a coverage that sends no loop 2320', () => {

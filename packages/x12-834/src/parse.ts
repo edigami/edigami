@@ -36,6 +36,7 @@ import type {
   Party,
   PersonName,
   ProviderChange,
+  ReferenceId,
   ReportingCategory,
 } from './model.ts';
 import { benefitEnrollmentSpec } from './spec.ts';
@@ -52,12 +53,14 @@ export function tryParse(text: string): ParseResult<Enrollment834File> {
   }
   const issues: X12Issue[] = [];
   const segments: PositionedSegment[] = [];
-  // ISA16, which splits a composite element such as INS06.
-  let component = ':';
+  let separators: Separators = { component: ':', repetition: '^' };
   for (const item of readSegments([text])) {
     if (item.type === 'issue') issues.push(item.issue);
     else if (item.type === 'segment') segments.push(item);
-    else if (item.type === 'delimiters') component = item.delimiters.component;
+    else if (item.type === 'delimiters') {
+      const { component, repetition } = item.delimiters;
+      separators = { component, repetition };
+    }
   }
   const envelopes = parseEnvelopes(
     segments,
@@ -73,7 +76,7 @@ export function tryParse(text: string): ParseResult<Enrollment834File> {
     );
     const tree = matchLoops(body, benefitEnrollmentSpec, set.opener);
     issues.push(...tree.issues);
-    transactionSets.push(enrollmentOf(tree.value, component));
+    transactionSets.push(enrollmentOf(tree.value, separators));
   }
   // Issues in the order of the text, whichever step found them.
   issues.sort((a, b) => a.offset - b.offset);
@@ -224,9 +227,18 @@ const periodIn = (content: readonly LoopContent[], qualifier: string) => {
   return periodOf(element(dtp, 2), element(dtp, 3));
 };
 
+/**
+ * ISA16, which splits a composite element such as INS06, and ISA11, which
+ * splits the repetitions of a repeating element such as COB04.
+ */
+interface Separators {
+  readonly component: string;
+  readonly repetition: string;
+}
+
 function enrollmentOf(
   content: readonly LoopContent[],
-  component: string,
+  separators: Separators,
 ): BenefitEnrollment {
   const brokers = loopsIn(content, '1000C').map(brokerOf);
   return {
@@ -234,7 +246,7 @@ function enrollmentOf(
     sponsor: partyOf(loopsIn(content, '1000A')[0]),
     payer: partyOf(loopsIn(content, '1000B')[0]),
     ...(brokers.length === 0 ? {} : { brokers }),
-    members: loopsIn(content, '2000').map((loop) => memberOf(loop, component)),
+    members: loopsIn(content, '2000').map((loop) => memberOf(loop, separators)),
   };
 }
 
@@ -281,7 +293,7 @@ function accountOf(content: readonly LoopContent[]): BrokerAccount {
   };
 }
 
-function memberOf({ content }: Loop, component: string): Member {
+function memberOf({ content }: Loop, separators: Separators): Member {
   const ins = segmentIn(content, 'INS');
   const name = loopsIn(content, '2100A')[0]?.content ?? [];
   const nm1 = segmentIn(name, 'NM1');
@@ -304,7 +316,10 @@ function memberOf({ content }: Loop, component: string): Member {
     maintenanceType: element(ins, 3),
     maintenanceReason: element(ins, 4),
     benefitStatus: element(ins, 5),
-    ...optional('medicarePlan', element(ins, 6).split(component)[0] ?? ''),
+    ...optional(
+      'medicarePlan',
+      element(ins, 6).split(separators.component)[0] ?? '',
+    ),
     ...optional('employmentStatus', element(ins, 8)),
     ...(disabled === '' ? {} : { disabled: disabled === 'Y' }),
     ...optional('deathDate', dateOf(element(ins, 11), element(ins, 12))),
@@ -330,7 +345,9 @@ function memberOf({ content }: Loop, component: string): Member {
       : { incorrect: incorrectOf(incorrect.content) }),
     ...(mailingAddress === undefined ? {} : { mailingAddress }),
     ...(disabilities.length === 0 ? {} : { disabilities }),
-    coverages: loopsIn(content, '2300').map(coverageOf),
+    coverages: loopsIn(content, '2300').map((loop) =>
+      coverageOf(loop, separators),
+    ),
     ...(categories.length === 0 ? {} : { reportingCategories: categories }),
   };
 }
@@ -455,10 +472,12 @@ function reportingCategoryOf({ content }: Loop): ReportingCategory {
   };
 }
 
-function coverageOf({ content }: Loop): Coverage {
+function coverageOf({ content }: Loop, separators: Separators): Coverage {
   const hd = segmentIn(content, 'HD');
   const providers = loopsIn(content, '2310').map(providerOf);
-  const otherInsurance = loopsIn(content, '2320').map(otherInsuranceOf);
+  const otherInsurance = loopsIn(content, '2320').map((loop) =>
+    otherInsuranceOf(loop, separators),
+  );
   const amounts = amountsOf(content);
   return {
     maintenanceType: element(hd, 1),
@@ -508,14 +527,30 @@ const providerChangeOf = (pla: PositionedSegment): ProviderChange => ({
   reason: element(pla, 5),
 });
 
-/** Loop 2320: its COB, DTP*344 and DTP*345, and the 2330 loops. */
-function otherInsuranceOf({ content }: Loop): OtherInsurance {
+/** Loop 2320: its COB, REFs, DTP*344 and DTP*345, and the 2330 loops. */
+function otherInsuranceOf(
+  { content }: Loop,
+  separators: Separators,
+): OtherInsurance {
   const cob = segmentIn(content, 'COB');
+  const serviceTypes = element(cob, 4)
+    .split(separators.repetition)
+    .filter((code) => code !== '');
+  const references = segmentsIn(content)
+    .filter((s) => s.id === 'REF')
+    .map(
+      (ref): ReferenceId => ({
+        qualifier: element(ref, 1),
+        id: element(ref, 2),
+      }),
+    );
   const insurers = loopsIn(content, '2330').map(otherInsurerOf);
   return {
     payerSequence: element(cob, 1),
     ...optional('policyNumber', element(cob, 2)),
     coordination: element(cob, 3),
+    ...(serviceTypes.length === 0 ? {} : { serviceTypes }),
+    ...(references.length === 0 ? {} : { references }),
     ...optional('start', dateIn(content, '344')),
     ...optional('end', dateIn(content, '345')),
     ...(insurers.length === 0 ? {} : { insurers }),
