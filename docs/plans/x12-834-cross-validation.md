@@ -1,6 +1,6 @@
 # Plan: cross-validate the `@edigami/x12-834` spec against other companion guides
 
-Written 2026-12-17, updated the same day with three more guides. **Status, 2026-12-18:** sections A to E and G are done, on `docs/x12-834-cross-validation-plan`; each step names its commits. Section F's step 18 is done; step 19 is left, as step 8 of the [gaps roadmap](x12-834-gaps-roadmap.md). The roadmap also picks up what E left: counting Apex as guide-backed, and re-citing the 13 entries still pyx12-only.
+Written 2026-12-17, updated the same day with three more guides. **Status, 2026-12-18:** every section is done, on `docs/x12-834-cross-validation-plan`; each step names its commits. Section F was done as steps 7 and 8 of the [gaps roadmap](x12-834-gaps-roadmap.md), which also picked up what E left: counting Apex as guide-backed, and re-citing the 13 entries still pyx12-only.
 
 The spec in `packages/x12-834/src/spec.ts` rests on two sources: the HCA PEBB/SEBB companion guide v4.12, and pyx12's `834.5010.X220.A1.xml` map for structure. This plan checks it against independent guides and fixes what the checks found. The guides are listed in [the comparison](../external-sources/834-guide-comparison.md):
 
@@ -112,7 +112,12 @@ In the pyx12 map's order: NM1, PER, N3, N4, DMG, (EC), ICM, AMT, HLH, LUI. Step 
     - `transaction-control-number-mismatch` in 5 and `group-control-number-mismatch` in 6: the guide's SE02 and GE02.
     - `se-count-mismatch` in 2 (§13.1 and §13.5): the guide's SE01.
     - Not counted: in §13.6 the guide leaves the `~` off eight segments of two LX loops. The run added them, so as to check the spec and not the typo.
-19. **Next guide** (open, roadmap step 8)**:** repeat the check with the WA Medicaid guide. It's independent of WAHBE but not of HCA: it's HCA's own guide for its Medicaid system, ProviderOne, written by Acentra Health, a different program and system from PEBB/SEBB.
+19. **Next guide:** repeat the check with the WA Medicaid guide. It's independent of WAHBE but not of HCA: it's HCA's own guide for its Medicaid system, ProviderOne, written by Acentra Health, a different program and system from PEBB/SEBB. Done 2026-12-18, at `830738a`, by its tables only (§3, pp.17–23; §4, pp.24–28; appendix A, pp.33–40). Its page numbers are the PDF's. No spec bug:
+    - **Agrees, envelope and header:** ISA05 and ISA07 `ZZ`, ISA11 `^` and ISA16 `:` (p.17); several ST per GS (p.15); BGN01 `00`, BGN08 `2` and `4`, and REF\*38 (p.18).
+    - **Agrees, loops 1000A to 2000:** 1000A and 1000B (p.18). In 2000, REF\*0F and REF\*1L, then the qualifiers `23`, `3H`, `ZZ`, `Q4`, `17` and `DX` (p.19), all within the REF's 13; INS03 `001`, `021`, `024`, `025` and `030` (pp.24–28, 33).
+    - **Agrees, loops 2100A to 2330:** 2100A, its NM1 and N4, and 2100B (p.20). In 2300, HD repeated, and DTP `303`, `348` and `349` in `D8` (pp.21–28); a change that doesn't affect coverage sends no 2300 (p.26), and the spec sets no minimum for it. The NM1s of 2310 and 2330, whose NM109 is the provider's NPI or the other payer's tax ID (p.23).
+    - **Disagrees, by design:** loops 2100F, a newborn's mother, and 2100G, the head of household (p.20), are read as openers only. They wait on `hcaMedicaid`.
+    - **Not spec problems, data the model drops:** loop 2000's DTP\*473 and \*474, the Medicaid eligibility begin and end (pp.25, 27–28), and DTP\*303 in 2000 and 2300 (pp.24–26). REF\*17 in 2000 and the N406 rate region (pp.19–20), which confirms what the WAHBE check found. HD04's fixed-position fields (pp.21–23), which the model keeps whole, as `plan`.
 
 ### G. Later, its own change (G6)
 
