@@ -2,6 +2,8 @@
 // combination check (combinations.ts) can build each scenario against every
 // carrier of its sender. `senders` lists every sender profile, for the
 // generated reference/profiles.md.
+import { apex } from './apex.ts';
+import { apexGroup } from './apex-group.ts';
 import { bci } from './bci.ts';
 import { bciGroup } from './bci-group.ts';
 import { davisVision } from './davis-vision.ts';
@@ -38,6 +40,7 @@ export const receivers: readonly ReceiverProfile[] = [
   wahbeHealth,
   ihcpHip,
   bci,
+  apex,
 ];
 
 /** Every sender profile. */
@@ -46,4 +49,5 @@ export const senders: readonly SenderProfile[] = [
   wahbe,
   ihcp,
   bciGroup,
+  apexGroup,
 ];
