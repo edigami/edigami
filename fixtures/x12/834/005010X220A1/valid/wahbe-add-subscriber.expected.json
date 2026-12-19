@@ -49,6 +49,20 @@
               "first": "TESTRIVER"
             },
             "ssn": "900010022",
+            "contact": [
+              {
+                "type": "TE",
+                "number": "3605550142"
+              },
+              {
+                "type": "AP",
+                "number": "2065550187"
+              },
+              {
+                "type": "EM",
+                "number": "testriver.testwillow@example.com"
+              }
+            ],
             "address": {
               "lines": [
                 "220 TESTCEDAR AVE"

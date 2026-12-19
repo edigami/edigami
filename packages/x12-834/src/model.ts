@@ -129,6 +129,12 @@ export interface Member {
   readonly name: PersonName;
   /** NM109, when NM108 is `34`. */
   readonly ssn?: string;
+  /**
+   * Loop 2100A, PER03–PER08: up to three ways to reach the member, in file
+   * order; left out when PER isn't sent. PER01 is always `IP` (insured
+   * party), and PER02 isn't used.
+   */
+  readonly contact?: readonly Communication[];
   /** Loop 2100A, N3 and N4. */
   readonly address?: Address;
   /** Loop 2100A, DMG. */
@@ -151,6 +157,14 @@ export interface Member {
    * out when none is sent.
    */
   readonly reportingCategories?: readonly ReportingCategory[];
+}
+
+/** One type and number pair of a PER segment: PER03–PER04, 05–06 or 07–08. */
+export interface Communication {
+  /** For example `TE` telephone, `AP` alternate phone or `EM` email. */
+  readonly type: string;
+  /** The phone number or email address, as sent. */
+  readonly number: string;
 }
 
 /** Loop 2700, and the loop 2750 in it: one reporting category. */
