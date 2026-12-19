@@ -352,5 +352,27 @@ function renderCoverage(coverage: Coverage): Segment[] {
       elements: ['17', `     ${coverage.familyHsa ? 'Y' : 'N'}`],
     });
   }
+  const provider = coverage.provider;
+  if (provider !== undefined) {
+    // One provider, so LX01 is 1 (BCI-1.3 p.19).
+    out.push(
+      { id: 'LX', elements: ['1'] },
+      {
+        id: 'NM1',
+        elements: [
+          'P3',
+          provider.entityType,
+          provider.name,
+          '',
+          '',
+          '',
+          '',
+          provider.idQualifier,
+          provider.id,
+          provider.relationship,
+        ],
+      },
+    );
+  }
   return out;
 }

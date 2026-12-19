@@ -283,7 +283,8 @@ export class MemberBuilder {
   }
 
   /**
-   * Adds one coverage: loop 2300, HD plus DTP*348 (and DTP*349 with `end`).
+   * Adds one coverage: loop 2300, HD plus DTP*348 (and DTP*349 with `end`),
+   * and its loop 2310 if it has a `provider`.
    *
    * `insuranceLine` (HD03) defaults to the receiver's line, if it offers only
    * one; `plan` (HD04) defaults to the receiver's first plan under that line.
@@ -293,7 +294,8 @@ export class MemberBuilder {
    * Throws a `CoverageRefusedError` if the receiver doesn't offer the line of
    * business or the plan, if `insuranceLine` is left out and the receiver
    * offers several lines, or if the plan is for Medicare members only and
-   * the member has no INS06 (`medicarePlan`).
+   * the member has no INS06 (`medicarePlan`). Throws an `Error` if the
+   * provider's name or ID has a character with no ASCII form.
    */
   addCoverage(input: CoverageInput): this {
     const receiver = this.#receiver;
@@ -320,7 +322,8 @@ export class MemberBuilder {
         `receiver '${receiver.name}' plan '${code}' is for Medicare members; the member has no INS06`,
       );
     }
-    const { amounts, ...rest } = input;
+    const { amounts, provider, ...rest } = input;
+    const at = `coverages[${this.#coverages.length}].provider`;
     this.#coverages.push({
       ...rest,
       insuranceLine: line,
@@ -328,6 +331,15 @@ export class MemberBuilder {
       ...(amounts === undefined || amounts.length === 0
         ? {}
         : { amounts: checkAmounts(amounts) }),
+      ...(provider === undefined
+        ? {}
+        : {
+            provider: {
+              ...provider,
+              name: cleanText(provider.name, `${at}.name (NM103)`),
+              id: cleanText(provider.id, `${at}.id (NM109)`),
+            },
+          }),
     });
     return this;
   }
@@ -346,11 +358,11 @@ export class MemberBuilder {
         : { signatureDate: c.signatureDate }),
       ...(c.familyHsa === undefined ? {} : { familyHsa: c.familyHsa }),
       ...(c.amounts === undefined ? {} : { amounts: c.amounts }),
+      ...(c.provider === undefined ? {} : { provider: c.provider }),
     }));
   }
 }
 
-/** Builds one 834 transaction as an `Enrollment834`. */
 /** A broker's account with its numbers cleaned; `at` names it in errors. */
 function cleanAccount(input: BrokerAccount, at: string): BrokerAccount {
   return {
@@ -366,6 +378,7 @@ function cleanAccount(input: BrokerAccount, at: string): BrokerAccount {
   };
 }
 
+/** Builds one 834 transaction as an `Enrollment834`. */
 export class Transaction834Builder<Sender extends string = string> {
   readonly #profile: ResolvedProfile;
   readonly #receiver: ReceiverProfile;

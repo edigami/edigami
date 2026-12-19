@@ -393,6 +393,37 @@ export interface Coverage {
    * them. Default: none.
    */
   readonly amounts?: readonly CoverageAmount[];
+  /**
+   * Loop 2310, after REF*17: the member's primary care provider under this
+   * coverage, as LX*1 and NM1*P3. Indiana sends the member's PMP
+   * (IHCP-6.8 p.38), and Blue Cross of Idaho the primary care physician
+   * (BCI-1.3 p.19); HCA and WAHBE don't send it. Default: none.
+   */
+  readonly provider?: CoverageProvider;
+}
+
+/** The member's primary care provider: loop 2310, LX*1 and NM1*P3. */
+export interface CoverageProvider {
+  /**
+   * NM102: `1` a person, `2` an organization. Indiana sends `2`
+   * (IHCP-6.8 p.38); Idaho sends either (BCI-1.3 p.19).
+   */
+  readonly entityType: '1' | '2';
+  /** NM103: the organization's name, or the person's last name (BCI-1.3 p.19). */
+  readonly name: string;
+  /**
+   * NM108: `XX` the NPI, which Indiana sends when it has one; `34` an SSN or
+   * `FI` a federal tax ID for a provider without one (IHCP-6.8 p.38); `SV` a
+   * service provider number (BCI-1.3 p.19).
+   */
+  readonly idQualifier: 'XX' | '34' | 'FI' | 'SV';
+  /** NM109: the provider's ID. */
+  readonly id: string;
+  /**
+   * NM110: `25` an established patient, `26` not established, `72` unknown
+   * (BCI-1.3 p.19). Indiana doesn't say which it sends.
+   */
+  readonly relationship: '25' | '26' | '72';
 }
 
 /** AMT01–AMT02: one amount tied to the coverage. */

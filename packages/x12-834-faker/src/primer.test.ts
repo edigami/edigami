@@ -313,6 +313,15 @@ describe('annotate', () => {
     ]);
   });
 
+  it('reads LX and NM1*P3 after a coverage as loop 2310', () => {
+    const rows = annotate(scenarioFixture(ihcpAddSubscriber).content);
+    const provider = rows.filter((r) => r.loop === '2310');
+    expect(provider.map((r) => `${r.name}: ${r.meaning}`)).toEqual([
+      "LX: The coverage's provider `1` (LX01). The NM1*P3 after it names them.",
+      "NM1*P3: The member's primary care provider (NM101 `P3`): `EDIGAMI TEST CLINIC` (NM103), an organization (NM102 `2`), with ID `EDIGAMI-PMP-NPI` (NM109), a National Provider Identifier (NM108 `XX`); whether they are a patient is unknown (NM110 `72`). A real file has a real ID here; fixtures use placeholders.",
+    ]);
+  });
+
   it('reads DTP*300 as the signature date', () => {
     const rows = annotate(scenarioFixture(addSubscriberSignatureDate).content);
     const dtp = rows.find((r) => r.name === 'DTP*300');

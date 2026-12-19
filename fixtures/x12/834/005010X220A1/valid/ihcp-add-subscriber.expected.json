@@ -68,5 +68,17 @@
       }
     ]
   },
-  "issues": []
+  "issues": [
+    {
+      "kind": "unsupported-loop",
+      "severity": "error",
+      "segment": "LX",
+      "loop": "2310",
+      "actual": "2310",
+      "message": "Loop 2310, opened by LX, isn't read; its segments are skipped",
+      "offset": 608,
+      "segmentNumber": 19,
+      "transactionSetSegmentNumber": 17
+    }
+  ]
 }

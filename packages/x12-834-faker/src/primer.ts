@@ -116,6 +116,7 @@ const nameEntities: Codes = {
   '74': 'corrected insured',
   '70': 'prior incorrect insured',
   '31': 'postal mailing address',
+  P3: 'primary care provider',
 };
 const contactFunctions: Codes = { IP: 'insured party' };
 const communicationTypes: Codes = {
@@ -136,6 +137,18 @@ const coverageAmounts: Codes = {
   P3: "the member's POWER account contribution",
 };
 const memberIdQualifiers: Codes = { '34': 'Social Security number' };
+const providerTypes: Codes = { '1': 'a person', '2': 'an organization' };
+const providerIdQualifiers: Codes = {
+  XX: 'National Provider Identifier',
+  '34': 'Social Security number',
+  FI: 'federal taxpayer ID',
+  SV: 'service provider number',
+};
+const patientRelationships: Codes = {
+  '25': 'an established patient',
+  '26': 'not yet a patient',
+  '72': 'whether they are a patient is unknown',
+};
 const genders: Codes = { M: 'male', F: 'female', U: 'unknown' };
 const lines: Codes = { HLT: 'health', DEN: 'dental', VIS: 'vision' };
 const levels: Codes = {
@@ -316,6 +329,12 @@ export function annotate(content: string): Annotation[] {
         meaning = `Additional reporting categories begin: ${code(reportingLoops, 1)} (${ref(1)}). Each LX after it is one category, and LE closes the loop.`;
         break;
       case 'LX':
+        // After a coverage it opens loop 2310; after LS, a reporting category.
+        if (loop === '2300') {
+          loop = '2310';
+          meaning = `The coverage's provider ${c(e(1))} (LX01). The NM1*P3 after it names them.`;
+          break;
+        }
         loop = '2710';
         meaning = `Reporting category ${c(e(1))} (LX01): ${code(reportingCategories, 1)}.`;
         break;
@@ -324,8 +343,13 @@ export function annotate(content: string): Annotation[] {
         meaning = `Additional reporting categories end: LE01 ${c(e(1))} closes the LS loop.`;
         break;
       case 'NM1': {
-        loop = e(1) === '70' ? '2100B' : e(1) === '31' ? '2100C' : '2100A';
         name = `NM1*${e(1)}`;
+        if (e(1) === 'P3') {
+          loop = '2310';
+          meaning = `The member's ${code(nameEntities, 1)} (${ref(1)}): ${c(e(3))} (NM103), ${code(providerTypes, 2)} (${ref(2)}), with ID ${c(e(9))} (NM109), a ${code(providerIdQualifiers, 8)} (${ref(8)}); ${code(patientRelationships, 10)} (${ref(10)}). A real file has a real ID here; fixtures use placeholders.`;
+          break;
+        }
+        loop = e(1) === '70' ? '2100B' : e(1) === '31' ? '2100C' : '2100A';
         if (e(1) === '31') {
           meaning = `Where the member's mail goes: the ${code(nameEntities, 1)} (${ref(1)}), sent when it differs from the residence. The N3 and N4 after it are that address.`;
           break;

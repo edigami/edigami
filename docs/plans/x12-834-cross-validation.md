@@ -114,6 +114,8 @@ In the pyx12 map's order: NM1, PER, N3, N4, DMG, (EC), ICM, AMT, HLH, LUI. Step 
 
 20. **RFC:** amend RFC 00003, decision 6, to read 2310 and 2320/2330 in v1.
 21. **2310** (faker, fixture, spec), in the loop tree only: Indiana p. 38, Idaho pp. 19–21.
+    - 21a. LX and NM1*P3 in the faker's model and renderer, added to the `ihcp` scenario and fixture, validated by pyx12. The expected output still shows the `unsupported-loop` for 2310.
+    - 21b. The 2310 spec entries. The fixture parses with no issues.
 22. **2310 model field.**
 23. **2320/2330** (faker, fixture, spec), in the loop tree only: Indiana p. 39, Apex.
 24. **2320/2330 model field,** and a minor changeset.

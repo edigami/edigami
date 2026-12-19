@@ -303,6 +303,29 @@ describe('Transaction834Builder', () => {
     ).toThrow('amounts[1].qualifier (AMT01) repeats "FK"');
   });
 
+  it("cleans a coverage provider's name and ID", () => {
+    const provider = {
+      entityType: '2',
+      name: 'EDIGAMI TEST CLÍNIC',
+      idQualifier: 'XX',
+      id: 'EDIGAMI-PMP',
+      relationship: '72',
+    } as const;
+    const [m] = builder()
+      .file(file)
+      .addSubscriber(person, (b) => b.addCoverage({ ...health, provider }))
+      .build().members;
+    expect(m?.coverages[0]?.provider).toEqual({
+      ...provider,
+      name: 'EDIGAMI TEST CLINIC',
+    });
+    expect(() =>
+      builder().addSubscriber(person, (b) =>
+        b.addCoverage({ ...health, provider: { ...provider, id: '✓' } }),
+      ),
+    ).toThrow('coverages[0].provider.id (NM109)');
+  });
+
   it('refuses a plan the receiver does not have', () => {
     expect(() =>
       builder().addSubscriber(person, (m) =>
@@ -957,6 +980,18 @@ describe('addDependent', () => {
       { qualifier: 'FK', amount: '1850' },
       { qualifier: 'P3', amount: '20' },
     ]);
+  });
+
+  it('carries a given provider on the first coverage only', () => {
+    const [m] = ihcpAddSubscriber.build().members;
+    expect(m?.coverages[0]?.provider).toEqual({
+      entityType: '2',
+      name: 'EDIGAMI TEST CLINIC',
+      idQualifier: 'XX',
+      id: 'EDIGAMI-PMP-NPI',
+      relationship: '72',
+    });
+    expect(m?.coverages[1]).not.toHaveProperty('provider');
   });
 
   it('carries a given HLH health code on the subscriber', () => {
