@@ -290,6 +290,73 @@ describe('tryParse', () => {
     );
   });
 
+  it("reads loop 2000's other REFs into the member's references, in file order", () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber.slice(0, 2),
+        'REF*1L*GROUP-1',
+        'REF*17*RC-01',
+        'REF*F6*1EG4TE5MK73',
+        ...subscriber.slice(2),
+      ]),
+    );
+    expect(issues).toEqual([]);
+    const member = value.transactionSets[0]?.members[0];
+    expect(member?.references).toEqual([{ qualifier: '17', id: 'RC-01' }]);
+    expect(member?.medicareClaimNumber).toBe('1EG4TE5MK73');
+  });
+
+  it('leaves references out of a member that sends only REF*0F, REF*1L and REF*F6', () => {
+    const { value } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber.slice(0, 2),
+        'REF*1L*GROUP-1',
+        'REF*F6*1EG4TE5MK73',
+        ...subscriber.slice(2),
+      ]),
+    );
+    expect(value.transactionSets[0]?.members[0]).not.toHaveProperty(
+      'references',
+    );
+  });
+
+  it("reads loop 2100A's N405 and N406 into the address's location", () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber.slice(0, 3),
+        'N3*100 MAIN ST',
+        'N4*OLYMPIA*WA*98501**CY*067',
+        ...subscriber.slice(3),
+      ]),
+    );
+    expect(issues).toEqual([]);
+    expect(value.transactionSets[0]?.members[0]?.address).toEqual({
+      lines: ['100 MAIN ST'],
+      city: 'OLYMPIA',
+      state: 'WA',
+      zip: '98501',
+      location: { qualifier: 'CY', id: '067' },
+    });
+  });
+
+  it('leaves location out of an address whose N4 sends no N405 or N406', () => {
+    const { value } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber.slice(0, 3),
+        'N3*100 MAIN ST',
+        'N4*OLYMPIA*WA*98501',
+        ...subscriber.slice(3),
+      ]),
+    );
+    expect(value.transactionSets[0]?.members[0]?.address).not.toHaveProperty(
+      'location',
+    );
+  });
+
   it('leaves health out of a member that sends no HLH', () => {
     const { value } = tryParse(file834([...parties, ...subscriber]));
     expect(value.transactionSets[0]?.members[0]).not.toHaveProperty('health');

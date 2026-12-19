@@ -32,6 +32,7 @@ export type {
   Income,
   IncorrectMember,
   Language,
+  Location,
   Member,
   OtherInsurance,
   OtherInsurer,

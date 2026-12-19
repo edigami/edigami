@@ -121,6 +121,12 @@ export interface Member {
   readonly groupNumber?: string;
   /** REF*F6: the member's Medicare health insurance claim number. */
   readonly medicareClaimNumber?: string;
+  /**
+   * Every REF but REF*0F, REF*1L and REF*F6, which have their own fields,
+   * in file order: more IDs the member has, such as `17` a client reporting
+   * category or `23` a client number; left out when none is sent.
+   */
+  readonly references?: readonly ReferenceId[];
   /** DTP*286: the date the subscriber retires. */
   readonly retirementDate?: string;
   /** DTP*338: the date Medicare Part A or Part B starts. */
@@ -291,6 +297,16 @@ export interface Address {
   readonly state?: string;
   /** N403. */
   readonly zip?: string;
+  /** N405 and N406, which only loop 2100A sends: an area or a county. */
+  readonly location?: Location;
+}
+
+/** N405–N406: a location the address is in. */
+export interface Location {
+  /** N405, as sent: `60` an area or `CY` a county. */
+  readonly qualifier: string;
+  /** N406: the location's code. */
+  readonly id: string;
 }
 
 /** A member's birth date and gender, from a DMG segment. */
@@ -341,10 +357,7 @@ export interface Coverage {
   readonly otherInsurance?: readonly OtherInsurance[];
 }
 
-/**
- * Loop 2320: another policy the member holds, for coordination of
- * benefits. Its REF and COB04 stay in the loop tree.
- */
+/** Loop 2320: another policy the member holds, for coordination of benefits. */
 export interface OtherInsurance {
   /** COB01: `P` primary, `S` secondary, `T` tertiary, `U` unknown. */
   readonly payerSequence: string;
@@ -360,7 +373,9 @@ export interface OtherInsurance {
   readonly serviceTypes?: readonly string[];
   /**
    * REF, one per REF, in file order: up to four more IDs the member has
-   * with the other insurer; left out when none is sent.
+   * with the other insurer, `6P` a group number, `SY` an SSN, `60` an
+   * account suffix code or `ZZ` one the sender and receiver agree on; left
+   * out when none is sent.
    */
   readonly references?: readonly ReferenceId[];
   /** DTP*344: when the other coverage began. */
@@ -374,12 +389,9 @@ export interface OtherInsurance {
   readonly insurers?: readonly OtherInsurer[];
 }
 
-/** Loop 2320, REF01–REF02: one more ID the member has with the other insurer. */
+/** REF01–REF02: one more ID, by qualifier. */
 export interface ReferenceId {
-  /**
-   * REF01, as sent: `6P` a group number, `SY` an SSN, `60` an account
-   * suffix code or `ZZ` one the sender and receiver agree on.
-   */
+  /** REF01, as sent: what kind of ID it is. */
   readonly qualifier: string;
   /** REF02: the ID. */
   readonly id: string;
