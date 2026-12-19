@@ -1,6 +1,6 @@
 {
   "name": "@edigami/x12-834",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Reads ANSI X12 834 Benefit Enrollment and Maintenance files (005010X220A1) into a typed model and lists every issue it finds in a file.",
   "license": "MIT",
   "repository": {
