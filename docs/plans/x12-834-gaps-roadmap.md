@@ -78,7 +78,7 @@ The loop is read in full in place of its opener, as 2310 was. It needs the RFC 0
 
 Its trigger, the thin slice, is met. Decision 7 leaves the design open, so it starts with an RFC; the steps after it are a sketch until that RFC is accepted.
 
-- [ ] **28. RFC 00004, streaming parser.** Decide the input (`ReadableStream` or `AsyncIterable<string>`), the output (the header once, then one member at a time), and how issues found at SE, GE and IEA reach a caller who has already received the members. Include the faker's streaming output (RFC 00002, decision 11).
+- [x] **28. RFC 00004, streaming parser.** Decide the input (`ReadableStream` or `AsyncIterable<string>`), the output (the header once, then one member at a time), and how issues found at SE, GE and IEA reach a caller who has already received the members. Include the faker's streaming output (RFC 00002, decision 11). Done 2026-12-19, as a DRAFT: [RFC 00004](../rfc/00004-x12-834-streaming-parser.md) proposes `tryParseStream`, taking an `AsyncIterable<string>` or an `Iterable<string>`, yielding `transaction-set`, `member` and `issue` items in file order, with the SE, GE, IEA and `truncated` issues after the members they cover and the stream's end as the verdict. It proposes one push-based core for `tryParse` and the stream, and the faker's `serializeChunks`. RFC 00003's streaming rows point at it.
 - [ ] **29. Plan:** split the accepted RFC into steps in its own plan, and point RFC 00003's streaming rows at it.
 - [ ] **30. First step of that plan:** an async reader over the existing generator, with the chunk-boundary guard reused on real streams.
 
