@@ -1,6 +1,6 @@
 # Plan: cross-validate the `@edigami/x12-834` spec against other companion guides
 
-Written 2026-12-17, updated the same day with three more guides. **Status, 2026-12-18:** sections A to E and G are done, on `docs/x12-834-cross-validation-plan`; each step names its commits. Section F, steps 18 and 19, is left, as steps 7 and 8 of the [gaps roadmap](x12-834-gaps-roadmap.md). The roadmap also picks up what E left: counting Apex as guide-backed, and re-citing the 13 entries still pyx12-only.
+Written 2026-12-17, updated the same day with three more guides. **Status, 2026-12-18:** sections A to E and G are done, on `docs/x12-834-cross-validation-plan`; each step names its commits. Section F's step 18 is done; step 19 is left, as step 8 of the [gaps roadmap](x12-834-gaps-roadmap.md). The roadmap also picks up what E left: counting Apex as guide-backed, and re-citing the 13 entries still pyx12-only.
 
 The spec in `packages/x12-834/src/spec.ts` rests on two sources: the HCA PEBB/SEBB companion guide v4.12, and pyx12's `834.5010.X220.A1.xml` map for structure. This plan checks it against independent guides and fixes what the checks found. The guides are listed in [the comparison](../external-sources/834-guide-comparison.md):
 
@@ -107,7 +107,11 @@ In the pyx12 map's order: NM1, PER, N3, N4, DMG, (EC), ICM, AMT, HLH, LUI. Step 
 
 ### F. Verify
 
-18. **Re-run the check** (open, roadmap step 7)**:** run the parser on the WAHBE examples again, locally. Expect only the guide's envelope mistakes and the ISA length issue the extraction causes. Expect nothing in 2100A or 1000C.
+18. **Re-run the check:** run the parser on the WAHBE examples again, locally. Expect only the guide's envelope mistakes and the ISA length issue the extraction causes. Expect nothing in 2100A or 1000C. Done 2026-12-18, at `f86121f`, as expected. Every example sends 1000C and 2100A's PER, HLH or LUI, and none gets an issue in them. The 23 issues are all the guide's or the extraction's:
+    - `invalid-isa-length` in all 10: the extraction collapses the ISA's padding.
+    - `transaction-control-number-mismatch` in 5 and `group-control-number-mismatch` in 6: the guide's SE02 and GE02.
+    - `se-count-mismatch` in 2 (§13.1 and §13.5): the guide's SE01.
+    - Not counted: in §13.6 the guide leaves the `~` off eight segments of two LX loops. The run added them, so as to check the spec and not the typo.
 19. **Next guide** (open, roadmap step 8)**:** repeat the check with the WA Medicaid guide. It's independent of WAHBE but not of HCA: it's HCA's own guide for its Medicaid system, ProviderOne, written by Acentra Health, a different program and system from PEBB/SEBB.
 
 ### G. Later, its own change (G6)
