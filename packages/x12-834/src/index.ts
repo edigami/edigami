@@ -27,6 +27,7 @@ export type {
   Disability,
   Enrollment834File,
   Header,
+  Income,
   IncorrectMember,
   Member,
   OtherInsurance,

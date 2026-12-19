@@ -47,6 +47,10 @@
               "birthDate": "1988-06-11",
               "gender": "F"
             },
+            "income": {
+              "frequency": "4",
+              "amount": "1850"
+            },
             "coverages": [
               {
                 "maintenanceType": "021",

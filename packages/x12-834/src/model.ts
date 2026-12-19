@@ -139,6 +139,8 @@ export interface Member {
   readonly address?: Address;
   /** Loop 2100A, DMG. */
   readonly demographics?: Demographics;
+  /** Loop 2100A, ICM: the member's income; left out when ICM isn't sent. */
+  readonly income?: Income;
   /**
    * Loop 2100B: what the member was known as before a correction, for
    * example the last name before a marriage. When it is sent, 2100A's
@@ -157,6 +159,20 @@ export interface Member {
    * out when none is sent.
    */
   readonly reportingCategories?: readonly ReportingCategory[];
+}
+
+/** Loop 2100A, ICM: what the member earns. */
+export interface Income {
+  /** ICM01: how often `amount` is paid, for example `4` monthly. */
+  readonly frequency: string;
+  /** ICM02: the wage amount, in dollars, as sent, such as `1850.50`. */
+  readonly amount: string;
+  /** ICM03: the hours worked per `frequency`. */
+  readonly hours?: string;
+  /** ICM04: where the member works, a code the sender defines. */
+  readonly location?: string;
+  /** ICM05: the member's salary grade. */
+  readonly salaryGrade?: string;
 }
 
 /** One type and number pair of a PER segment: PER03–PER04, 05–06 or 07–08. */
