@@ -56,7 +56,7 @@ Each step adds one model field, its TSDoc and glossary name, codes as sent, and 
 - [x] **17. 2330 PER:** the other carrier's contacts. Done 2026-12-18: `OtherInsurer.contact`, PER03 and PER04; the README's "Some member and coverage data" now names only EC and IDC. The faker doesn't write it, so a parse test is the evidence.
 - [ ] **18. 2000 REF\*17 and the N406 county code,** which the cross-validation check found the model drops.
 - [ ] **18a. 2000 and 2300 dates:** DTP\*303, the maintenance effective date, in both loops, and in 2000 DTP\*473 and \*474, the Medicaid begin and end dates, which the WA Medicaid check found the model drops (cross-validation step 19). HCA's files send 303 too. The spec already reads all three, since neither DTP limits its qualifiers. No profile sends them, so a parse test is the evidence. Numbered 18a so later step numbers don't change.
-- [ ] **19. Docs:** shorten "Some member and coverage data" in `x12-834`'s README to what's still unmapped (EC and IDC).
+- [x] **19. Docs:** check `x12-834`'s README against the model: the model section names every field phase C added, and "What v1 doesn't read" lists only what's still unmapped. Steps 9–17 already shortened "Some member and coverage data" to EC and IDC as they went. Done 2026-12-18, before 18 and 18a: the model section was complete; "What v1 doesn't read" now lists their data (REF\*17 in 2000, N405–N406, DTP\*303, \*473 and \*474) as kept in the loop tree but unmapped, so each of those steps removes its own entry.
 
 ### D. Reinstatement from WAHBE
 

@@ -166,7 +166,7 @@ The issue's `actual` is the mark as its UTF-8 bytes, `EF BB BF`, whichever way t
 ## What v1 doesn't read
 
 - **Some loops:** 2100D–H (the member's employer, school, custodial parent, responsible person and drop-off location). Each is recognized by its opening segment, reported once as `unsupported-loop`, and skipped up to the next segment that opens a loop at its level or higher. The message says the gap is the parser's, not the file's.
-- **Some member and coverage data:** EC (employment class) in loop 2100A and IDC (identification card) in loop 2300 aren't accepted yet, so each is an `unknown-segment` issue.
+- **Some member and coverage data:** REF\*17 in loop 2000, N405 and N406 (a location, such as a county) in loop 2100A, DTP\*303 (the maintenance effective date) in loops 2000 and 2300, and DTP\*473 and \*474 (the Medicaid begin and end dates) in loop 2000 are kept in the loop tree, but the model doesn't map them yet. EC (employment class) in loop 2100A and IDC (identification card) in loop 2300 aren't accepted yet, so each is an `unknown-segment` issue.
 - **Other versions:** interchange version `00401`, and other 834 guides.
 - **More code lists:** only BGN08, INS03, DMG03 and HD03 are checked against their codes, besides the qualifiers that tell loops apart.
 - **A delimiter inside data:** X12 has no escape character, so this is the sender's mistake. Such an element reaches the model unsplit, with no issue.
