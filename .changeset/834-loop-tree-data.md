@@ -15,3 +15,4 @@ Map more of the data that was kept only in the loop tree into the model:
 - Add `contact` to `OtherInsurer`: loop 2330's PER, as the same `Communication` pairs, the phone number (`TE`) the guide allows. It is left out when the insurer sends no PER.
 - Add `references` to `Member`: loop 2000's REFs other than REF\*0F, REF\*1L and REF\*F6, which have their own fields, as the same `ReferenceId` type in file order, for example `17` a client reporting category. It is left out when the member sends none.
 - Add `location` to `Address`: N405 and N406, which only loop 2100A sends, as a `qualifier` (`60` an area or `CY` a county) and an `id`. It is left out when N4 sends neither. The new type `Location` is exported.
+- Add `maintenanceEffectiveDate`, `medicaidStart` and `medicaidEnd` to `Member`, from loop 2000's DTP\*303, \*473 and \*474, and `maintenanceEffectiveDate` to `Coverage`, from loop 2300's DTP\*303, a date or an `RD8` period. Each is left out when not sent.

@@ -357,6 +357,44 @@ describe('tryParse', () => {
     );
   });
 
+  it('reads DTP*303 in loops 2000 and 2300 and DTP*473 and *474 in 2000', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber.slice(0, 2),
+        'DTP*303*D8*20261215',
+        'DTP*473*D8*20270101',
+        'DTP*474*D8*20271231',
+        ...subscriber.slice(2),
+        'DTP*303*RD8*20270101-20270131',
+      ]),
+    );
+    expect(issues).toEqual([]);
+    const member = value.transactionSets[0]?.members[0];
+    expect(member).toMatchObject({
+      maintenanceEffectiveDate: '2026-12-15',
+      medicaidStart: '2027-01-01',
+      medicaidEnd: '2027-12-31',
+    });
+    expect(member?.coverages[0]?.maintenanceEffectiveDate).toEqual({
+      start: '2027-01-01',
+      end: '2027-01-31',
+    });
+  });
+
+  it('leaves the maintenance effective and Medicaid dates out when not sent', () => {
+    const { value } = tryParse(file834([...parties, ...subscriber]));
+    const member = value.transactionSets[0]?.members[0];
+    for (const key of [
+      'maintenanceEffectiveDate',
+      'medicaidStart',
+      'medicaidEnd',
+    ]) {
+      expect(member).not.toHaveProperty(key);
+    }
+    expect(member?.coverages[0]).not.toHaveProperty('maintenanceEffectiveDate');
+  });
+
   it('leaves health out of a member that sends no HLH', () => {
     const { value } = tryParse(file834([...parties, ...subscriber]));
     expect(value.transactionSets[0]?.members[0]).not.toHaveProperty('health');
