@@ -338,6 +338,9 @@ function memberOf({ content }: Loop, separators: Separators): Member {
     ...(references.length === 0 ? {} : { references }),
     ...optional('retirementDate', dateIn(content, '286')),
     ...optional('medicareStart', dateIn(content, '338')),
+    ...optional('maintenanceEffectiveDate', dateIn(content, '303')),
+    ...optional('medicaidStart', dateIn(content, '473')),
+    ...optional('medicaidEnd', dateIn(content, '474')),
     name: personNameOf(nm1),
     ...ssnOf(nm1),
     ...(contact.length === 0 ? {} : { contact }),
@@ -507,6 +510,7 @@ function coverageOf({ content }: Loop, separators: Separators): Coverage {
     ...optional('start', periodIn(content, '348')),
     ...optional('end', periodIn(content, '349')),
     ...optional('signatureDate', periodIn(content, '300')),
+    ...optional('maintenanceEffectiveDate', periodIn(content, '303')),
     ...optional(
       'clientReportingCategory',
       element(segmentIn(content, 'REF', '17'), 2),

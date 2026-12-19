@@ -131,6 +131,12 @@ export interface Member {
   readonly retirementDate?: string;
   /** DTP*338: the date Medicare Part A or Part B starts. */
   readonly medicareStart?: string;
+  /** DTP*303: the date this change to the member takes effect. */
+  readonly maintenanceEffectiveDate?: string;
+  /** DTP*473: the first day of the member's Medicaid eligibility. */
+  readonly medicaidStart?: string;
+  /** DTP*474: the last day of the member's Medicaid eligibility. */
+  readonly medicaidEnd?: string;
   /** Loop 2100A, NM103–NM107: the current name. */
   readonly name: PersonName;
   /** NM109, when NM108 is `34`. */
@@ -336,6 +342,8 @@ export interface Coverage {
    * signature takes effect; on `024`, the date it ends.
    */
   readonly signatureDate?: string | DateRange;
+  /** DTP*303: the date this change to the coverage takes effect, or a period. */
+  readonly maintenanceEffectiveDate?: string | DateRange;
   // HCA sends five blanks then `Y` or `N`: whether the subscriber's family is
   // in an HSA/CDHP health plan.
   /** REF*17, as sent. */
