@@ -1,6 +1,6 @@
 # Plan: cross-validate the `@edigami/x12-834` spec against other companion guides
 
-Written 2026-12-17, updated the same day with three more guides. **Preliminary:** the gaps below are open, and no step has started.
+Written 2026-12-17, updated the same day with three more guides. **Status, 2026-12-18:** sections A to E and G are done, on `docs/x12-834-cross-validation-plan`; each step names its commits. Section F, steps 18 and 19, is left, as steps 7 and 8 of the [gaps roadmap](x12-834-gaps-roadmap.md). The roadmap also picks up what E left: counting Apex as guide-backed, and re-citing the 13 entries still pyx12-only.
 
 The spec in `packages/x12-834/src/spec.ts` rests on two sources: the HCA PEBB/SEBB companion guide v4.12, and pyx12's `834.5010.X220.A1.xml` map for structure. This plan checks it against independent guides and fixes what the checks found. The guides are listed in [the comparison](../external-sources/834-guide-comparison.md):
 
@@ -61,66 +61,66 @@ Every step below is one segment, one loop or one rule change, and gets its own c
 
 ### A. Groundwork
 
-0. **Docs:** add a row for this plan to RFC 00003's Follow-ups. The plan and the comparison doc's new rows are already committed on `docs/x12-834-cross-validation-plan`.
+0. **Docs:** add a row for this plan to RFC 00003's Follow-ups. The plan and the comparison doc's new rows are already committed on `docs/x12-834-cross-validation-plan`. Done 2026-12-17: `6b8cf48`.
 
 ### B. The missing segments in loop 2100A
 
 In the pyx12 map's order: NM1, PER, N3, N4, DMG, (EC), ICM, AMT, HLH, LUI. Step 1 writes the scenario and fixture, and steps 2 to 5 each add one segment to them.
 
 1. **PER** (phone and email): WAHBE pp. 33–35, Indiana p. 17, Idaho p. 13. The faker's only sender, `hcaPebb`, doesn't send PER, and RFC 00002, decision 3 takes each sender's rules from its own guide, so PER comes from a new `wahbe` sender:
-   - 1a. A thin `wahbe` sender profile, cited to WAHBE 2025, with no receivers yet.
-   - 1b. One `wahbe` receiver, with a line of business and a placeholder plan.
-   - 1c. PER in the faker's model and renderer, and a `wahbe` scenario and fixture, validated by pyx12. The expected output still shows `unknown-segment`.
-   - 1d. The 2100A PER spec entry. The fixture parses with no issues.
+   - 1a. A thin `wahbe` sender profile, cited to WAHBE 2025, with no receivers yet. Done 2026-12-17: `a52da1a`, `bcf83c6`.
+   - 1b. One `wahbe` receiver, with a line of business and a placeholder plan. Done 2026-12-17: `6f1e151`.
+   - 1c. PER in the faker's model and renderer, and a `wahbe` scenario and fixture, validated by pyx12. The expected output still shows `unknown-segment`. Done 2026-12-17: `5d5c711`.
+   - 1d. The 2100A PER spec entry. The fixture parses with no issues. Done 2026-12-17: `7e95525`.
 2. **ICM:** Indiana p. 18. No sender the faker has sends ICM, so it comes from a new `ihcp` sender, cited as `IHCP-6.8 p.N` by the footer page:
-   - 2a. A thin `ihcp` sender profile, with no receivers yet.
-   - 2b. One `ihcp` receiver, a placeholder managed care entity, with a line of business and a placeholder plan.
-   - 2c. ICM in the faker's model and renderer, and an `ihcp` scenario and fixture, validated by pyx12. The expected output still shows `unknown-segment`.
-   - 2d. The 2100A ICM spec entry. The fixture parses with no issues.
-3. **AMT:** Indiana p. 18.
-4. **HLH:** WAHBE.
-5. **LUI:** WAHBE, Indiana p. 19, IEHP.
-6. **Release:** a patch changeset (G4), and a README line, if "What it reads" needs one. Add EC to the follow-ups.
+   - 2a. A thin `ihcp` sender profile, with no receivers yet. Done 2026-12-17: `39c6144`.
+   - 2b. One `ihcp` receiver, a placeholder managed care entity, with a line of business and a placeholder plan. Done 2026-12-17: `423a99e`.
+   - 2c. ICM in the faker's model and renderer, and an `ihcp` scenario and fixture, validated by pyx12. The expected output still shows `unknown-segment`. Done 2026-12-18: `0c3e230`.
+   - 2d. The 2100A ICM spec entry. The fixture parses with no issues. Done 2026-12-18: `057f5c5`.
+3. **AMT:** Indiana p. 18. Done 2026-12-18: `9b544b1`, `c31828e`.
+4. **HLH:** WAHBE. Done 2026-12-18: `0ca8d32`, `30ebdc4`.
+5. **LUI:** WAHBE, Indiana p. 19, IEHP. Done 2026-12-18: `a5b8678`, `6667c6b`.
+6. **Release:** a patch changeset (G4), and a README line, if "What it reads" needs one. Add EC to the follow-ups. Done 2026-12-18: `379d2c6`.
 
 ### C. AMT in loop 2300
 
-7. **AMT\*FK** (faker, fixture, spec): Indiana p. 37, Idaho p. 18. Placed between DTP and REF, as the pyx12 map has it. Add it to the patch changeset, and IDC to the follow-ups.
+7. **AMT\*FK** (faker, fixture, spec): Indiana p. 37, Idaho p. 18. Placed between DTP and REF, as the pyx12 map has it. Add it to the patch changeset, and IDC to the follow-ups. Done 2026-12-18: `8d75f92`, `477296f`.
 
 ### D. Read loop 1000C in full
 
-8. **Faker and fixture:** a broker agency and a broker person (`N1*BO`; N103 `FI` or `94`), citing WAHBE pp. 30–31 and Idaho p. 9. The fixture's `.expected.json` still shows today's `unsupported-loop`.
-9. **Spec:** a full 1000C entry instead of the opener only, in the loop tree only. The fixture now parses with no issues.
+8. **Faker and fixture:** a broker agency and a broker person (`N1*BO`; N103 `FI` or `94`), citing WAHBE pp. 30–31 and Idaho p. 9. The fixture's `.expected.json` still shows today's `unsupported-loop`. Done 2026-12-18: `a40c684`.
+9. **Spec:** a full 1000C entry instead of the opener only, in the loop tree only. The fixture now parses with no issues. Done 2026-12-18: `a1f5bd1`.
 10. **1100C ACT:** nested inside 1000C, citing Idaho p. 9. Of the guides, only Idaho has ACT, so it comes from a new `bciGroup` sender, cited as `BCI-1.3 p.N` by the footer page:
-    - 10a. A thin `bciGroup` sender profile, an employer group, and one `bci` receiver, Blue Cross of Idaho, with a line of business and a placeholder plan.
-    - 10b. ACT in the faker's model and renderer, and a `bciGroup` scenario and fixture with a TPA or broker, validated by pyx12. The expected output still shows the `unsupported-loop` for 1100C.
-    - 10c. The 1100C spec entry. The fixture parses with no issues.
-11. **Model:** a `brokers` field, mapped from 1000C and 1100C, and a minor changeset.
-12. **Docs:** remove 1000C from "What v1 doesn't read" and from RFC 00003's Follow-ups row.
+    - 10a. A thin `bciGroup` sender profile, an employer group, and one `bci` receiver, Blue Cross of Idaho, with a line of business and a placeholder plan. Done 2026-12-18: `d7973ab`.
+    - 10b. ACT in the faker's model and renderer, and a `bciGroup` scenario and fixture with a TPA or broker, validated by pyx12. The expected output still shows the `unsupported-loop` for 1100C. Done 2026-12-18: `52f799f`.
+    - 10c. The 1100C spec entry. The fixture parses with no issues. Done 2026-12-18: `ea78393`.
+11. **Model:** a `brokers` field, mapped from 1000C and 1100C, and a minor changeset. Done 2026-12-18: `d3d2ed8`.
+12. **Docs:** remove 1000C from "What v1 doesn't read" and from RFC 00003's Follow-ups row. Done 2026-12-18: `905bcf5`.
 
 ### E. Citations (G1)
 
-13. **Test, citation forms:** `spec.test.ts` accepts `WAHBE-2025`, `IHCP-6.8`, `IEHP-2026` and `BCI-1.3 p.N`. Cite Indiana by its footer page.
-14. **Test, the count:** an entry cited to both pyx12 and a guide no longer counts as pyx12-only. Add a dated note like the ones already in `spec.test.ts`.
-15. **Re-cite** the header, 1000A and 1000B entries.
-16. **Re-cite** loops 2000 and 2100A to 2100C.
-17. **Re-cite** loops 2200, 2300 and 2700/2750. The count should end at about 18.
+13. **Test, citation forms:** `spec.test.ts` accepts `WAHBE-2025`, `IHCP-6.8`, `IEHP-2026` and `BCI-1.3 p.N`. Cite Indiana by its footer page. Done 2026-12-18: `47cc8bc`; `APEX-1.1` joined the forms in `a4fc726`.
+14. **Test, the count:** an entry cited to both pyx12 and a guide no longer counts as pyx12-only. Add a dated note like the ones already in `spec.test.ts`. Done 2026-12-17 to 18, a guide at a time as each was first cited: WAHBE in `7e95525`, IHCP in `057f5c5`, IEHP in `e374b83`. Apex isn't in the count's pattern yet: roadmap step 5.
+15. **Re-cite** the header, 1000A and 1000B entries. Done 2026-12-18: `57c7100`, the header's DTP and QTY; 1000A and 1000B already cited HCA.
+16. **Re-cite** loops 2000 and 2100A to 2100C. Done 2026-12-18: `f524fab`, loop 2100A, its NM1 and its DMG; 2000, 2100B and 2100C already cited HCA.
+17. **Re-cite** loops 2200, 2300 and 2700/2750. The count should end at about 18. Done 2026-12-18, with nothing to change: all three already cited HCA. Reading 1000C, 1100C, 2310, 2320 and 2330 with guide citations brought the count to 13, not about 18. The 13 are the openers of 2100D–H with their NM1s, and 2330's N3, N4 and PER: roadmap step 6.
 
 ### F. Verify
 
-18. **Re-run the check:** run the parser on the WAHBE examples again, locally. Expect only the guide's envelope mistakes and the ISA length issue the extraction causes. Expect nothing in 2100A or 1000C.
-19. **Next guide:** repeat the check with the WA Medicaid guide. It's independent of WAHBE but not of HCA: it's HCA's own guide for its Medicaid system, ProviderOne, written by Acentra Health, a different program and system from PEBB/SEBB.
+18. **Re-run the check** (open, roadmap step 7)**:** run the parser on the WAHBE examples again, locally. Expect only the guide's envelope mistakes and the ISA length issue the extraction causes. Expect nothing in 2100A or 1000C.
+19. **Next guide** (open, roadmap step 8)**:** repeat the check with the WA Medicaid guide. It's independent of WAHBE but not of HCA: it's HCA's own guide for its Medicaid system, ProviderOne, written by Acentra Health, a different program and system from PEBB/SEBB.
 
 ### G. Later, its own change (G6)
 
-20. **RFC:** amend RFC 00003, decision 6, to read 2310 and 2320/2330 in v1.
+20. **RFC:** amend RFC 00003, decision 6, to read 2310 and 2320/2330 in v1. Done 2026-12-18: `1f8fa65`.
 21. **2310** (faker, fixture, spec), in the loop tree only: Indiana p. 38, Idaho pp. 19–21.
-    - 21a. LX and NM1*P3 in the faker's model and renderer, added to the `ihcp` scenario and fixture, validated by pyx12. The expected output still shows the `unsupported-loop` for 2310.
-    - 21b. The 2310 spec entries. The fixture parses with no issues.
-22. **2310 model field.**
+    - 21a. LX and NM1*P3 in the faker's model and renderer, added to the `ihcp` scenario and fixture, validated by pyx12. The expected output still shows the `unsupported-loop` for 2310. Done 2026-12-18: `cffc4a0`.
+    - 21b. The 2310 spec entries. The fixture parses with no issues. Done 2026-12-18: `4d7afbb`.
+22. **2310 model field.** Done 2026-12-18: `f569570`.
 23. **2320/2330** (faker, fixture, spec), in the loop tree only: Indiana p. 39, Apex. Indiana sends 2320 only to Hoosier Healthwise, Hoosier Care Connect and PathWays, not in HIP 834s, and gives no element values. Apex gives COB02, `DTP*344`/`345` and the 2330 NM1 (p. 12), so the data comes from a new `apexGroup` sender, cited as `APEX-1.1 p.N` by the PDF page (its footers have no numbers):
-    - 23a. A thin `apexGroup` sender profile, an employer group, and one `apex` receiver, Apex Health Solutions, with a line of business and a placeholder plan.
-    - 23b. COB, DTP and the 2330 NM1 in the faker's model and renderer, and an `apexGroup` scenario and fixture whose member has other insurance, validated by pyx12. The expected output still shows the `unsupported-loop` for 2320.
-    - 23c. The 2320/2330 spec entries. The fixture parses with no issues.
-24. **2320/2330 model field,** and a minor changeset.
+    - 23a. A thin `apexGroup` sender profile, an employer group, and one `apex` receiver, Apex Health Solutions, with a line of business and a placeholder plan. Done 2026-12-18: `dff39e1`.
+    - 23b. COB, DTP and the 2330 NM1 in the faker's model and renderer, and an `apexGroup` scenario and fixture whose member has other insurance, validated by pyx12. The expected output still shows the `unsupported-loop` for 2320. Done 2026-12-18: `d9c89c5`.
+    - 23c. The 2320/2330 spec entries. The fixture parses with no issues. Done 2026-12-18: `a4fc726`.
+24. **2320/2330 model field,** and a minor changeset. Done 2026-12-18: `2fb8cc6`.
 
 WA Medicaid (step 19) sends 2310 and 2330 too (p. 23), and also 2100F, a newborn's mother, and 2100G, the head of household (p. 20). This plan doesn't read 2100F or 2100G: they stay unread with the rest of 2100D–H, under that row in RFC 00003's follow-ups, and would each need their own faker, spec and model steps like 2310's.
