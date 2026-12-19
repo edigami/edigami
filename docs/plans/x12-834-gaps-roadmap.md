@@ -51,7 +51,7 @@ Each step adds one model field, its TSDoc and glossary name, codes as sent, and 
 - [x] **12. 2100A HLH:** the member's health information. Done 2026-12-18: `Member.health`, HLH01–HLH03; the fixture compares HLH01, the only one the faker writes.
 - [x] **13. 2100A LUI:** the member's languages. Done 2026-12-18: `Member.languages`, LUI01–LUI04, each optional, since the guide allows a description in place of a code; the fixture compares LUI02 and LUI04, the faker's `code` and `use`.
 - [x] **14. 2300 AMT:** each coverage's amounts. Done 2026-12-18: `Coverage.amounts`, with step 11's `Amount` type.
-- [ ] **15. 2310 PER and PLA:** each provider's contacts and change reason.
+- [x] **15. 2310 PER and PLA:** each provider's contacts and change reason. Done 2026-12-18: `CoverageProvider.contact`, both PERs' pairs in file order, and `CoverageProvider.change`, PLA03 and PLA05; the spec now checks PLA03 is a real date. The faker writes neither, so parse tests are the evidence.
 - [ ] **16. 2320 REF and COB04:** the other insurance's references and service types.
 - [ ] **17. 2330 PER:** the other carrier's contacts.
 - [ ] **18. 2000 REF\*17 and the N406 county code,** which the cross-validation check found the model drops.

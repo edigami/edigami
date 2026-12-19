@@ -37,6 +37,7 @@ export type {
   OtherInsurer,
   Party,
   PersonName,
+  ProviderChange,
   ReportingCategory,
 } from './model.ts';
 export { parse, tryParse } from './parse.ts';

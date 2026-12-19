@@ -407,4 +407,26 @@ export interface CoverageProvider {
   readonly relationship: string;
   /** N3 and N4: the provider's address. */
   readonly address?: Address;
+  /**
+   * PER03–PER08 of each PER, up to two, in file order: ways to reach the
+   * provider; left out when PER isn't sent. PER01 is always `IC`
+   * (information contact), and PER02 isn't used.
+   */
+  readonly contact?: readonly Communication[];
+  /** PLA: why the member's provider changed; left out when PLA isn't sent. */
+  readonly change?: ProviderChange;
+}
+
+/**
+ * Loop 2310, PLA03 and PLA05. PLA01 is always `2` (change) and PLA02 always
+ * `1P` (provider); PLA04 isn't used.
+ */
+export interface ProviderChange {
+  /** PLA03: the date the change takes effect, as an ISO string. */
+  readonly date: string;
+  /**
+   * PLA05, as sent: for example `22` a plan change, `AH` the member moved
+   * or `AI` no reason given.
+   */
+  readonly reason: string;
 }

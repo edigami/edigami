@@ -35,6 +35,7 @@ import type {
   OtherInsurer,
   Party,
   PersonName,
+  ProviderChange,
   ReportingCategory,
 } from './model.ts';
 import { benefitEnrollmentSpec } from './spec.ts';
@@ -477,10 +478,14 @@ function coverageOf({ content }: Loop): Coverage {
   };
 }
 
-/** Loop 2310: its NM1, N3 and N4. */
+/** Loop 2310: its NM1, N3, N4, PERs and PLA. */
 function providerOf({ content }: Loop): CoverageProvider {
   const nm1 = segmentIn(content, 'NM1');
   const address = addressOf(content);
+  const contact = segmentsIn(content)
+    .filter((s) => s.id === 'PER')
+    .flatMap(contactOf);
+  const pla = segmentIn(content, 'PLA');
   return {
     role: element(nm1, 1),
     entityType: element(nm1, 2),
@@ -492,8 +497,16 @@ function providerOf({ content }: Loop): CoverageProvider {
     ...optional('id', element(nm1, 9)),
     relationship: element(nm1, 10),
     ...(address === undefined ? {} : { address }),
+    ...(contact.length === 0 ? {} : { contact }),
+    ...(pla === undefined ? {} : { change: providerChangeOf(pla) }),
   };
 }
+
+/** PLA03 and PLA05: when the provider changed, and why. */
+const providerChangeOf = (pla: PositionedSegment): ProviderChange => ({
+  date: dateOf('D8', element(pla, 3)),
+  reason: element(pla, 5),
+});
 
 /** Loop 2320: its COB, DTP*344 and DTP*345, and the 2330 loops. */
 function otherInsuranceOf({ content }: Loop): OtherInsurance {

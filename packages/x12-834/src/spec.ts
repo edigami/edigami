@@ -184,7 +184,14 @@ const provider2310: LoopSpec = {
     { segment: 'N3', max: 2, source: 'pyx12 2310 N3; BCI-1.3 p.20' },
     { segment: 'N4', max: 1, source: 'pyx12 2310 N4; BCI-1.3 p.20' },
     { segment: 'PER', max: 2, source: 'pyx12 2310 PER; BCI-1.3 p.20' },
-    { segment: 'PLA', max: 1, source: 'pyx12 2310 PLA; BCI-1.3 p.21' },
+    {
+      segment: 'PLA',
+      max: 1,
+      elements: [
+        { position: 3, type: 'DT', description: 'provider effective date' },
+      ],
+      source: 'pyx12 2310 PLA; BCI-1.3 p.21',
+    },
   ],
 };
 
