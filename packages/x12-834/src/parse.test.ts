@@ -114,6 +114,60 @@ describe('tryParse', () => {
     expect(none.value.transactionSets[0]).not.toHaveProperty('brokers');
   });
 
+  it('reads loop 2310, the providers under a coverage, in file order', () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber,
+        'LX*1',
+        'NM1*P3*2*CLINIC*****XX*NPI-1*72',
+        'LX*2',
+        'NM1*P3*1*LAST*FIRST*MIDDLE**JR*SV*SPN-1*25',
+        'N3*400 TEST ST*SUITE 2',
+        'N4*BOISE*ID*83702',
+        'PER*IC**TE*2085550100',
+        'PLA*2*1P*20270101**AI',
+      ]),
+    );
+    expect(issues).toEqual([]);
+    expect(
+      value.transactionSets[0]?.members[0]?.coverages[0]?.providers,
+    ).toEqual([
+      {
+        role: 'P3',
+        entityType: '2',
+        name: 'CLINIC',
+        idQualifier: 'XX',
+        id: 'NPI-1',
+        relationship: '72',
+      },
+      {
+        role: 'P3',
+        entityType: '1',
+        name: 'LAST',
+        first: 'FIRST',
+        middle: 'MIDDLE',
+        suffix: 'JR',
+        idQualifier: 'SV',
+        id: 'SPN-1',
+        relationship: '25',
+        address: {
+          lines: ['400 TEST ST', 'SUITE 2'],
+          city: 'BOISE',
+          state: 'ID',
+          zip: '83702',
+        },
+      },
+    ]);
+  });
+
+  it('leaves providers out of a coverage that sends no loop 2310', () => {
+    const { value } = tryParse(file834([...parties, ...subscriber]));
+    expect(
+      value.transactionSets[0]?.members[0]?.coverages[0],
+    ).not.toHaveProperty('providers');
+  });
+
   it('reads the situational values the guide allows when they are sent', () => {
     const { value, issues } = tryParse(
       file834([

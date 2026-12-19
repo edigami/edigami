@@ -197,6 +197,7 @@ interface KeyFacts {
       coverageLevel: string | undefined;
       start: unknown;
       end: unknown;
+      providers: object[] | undefined;
     }[];
   }[];
 }
@@ -230,12 +231,14 @@ const factsOfTruth = ({ model }: Truth834): KeyFacts => ({
       coverageLevel: c.coverageLevel,
       start: iso(c.start),
       end: c.end && iso(c.end),
+      providers: c.provider && [{ ...c.provider }],
     })),
   })),
 });
 
 /** The same key facts, from what `tryParse` read. */
-// The faker writes only N1*BO, so its truth has no `role`.
+// The faker writes only N1*BO and NM1*P3, so its truth has no `role`, and
+// one provider per coverage at most.
 const factsOfModel = (set: BenefitEnrollment): KeyFacts => ({
   reference: set.header.reference,
   action: set.header.action,
@@ -256,6 +259,15 @@ const factsOfModel = (set: BenefitEnrollment): KeyFacts => ({
       coverageLevel: c.coverageLevel,
       start: c.start,
       end: c.end,
+      providers: c.providers?.map(
+        ({ entityType, name, idQualifier, id, relationship }) => ({
+          entityType,
+          name,
+          idQualifier,
+          id,
+          relationship,
+        }),
+      ),
     })),
   })),
 });

@@ -18,6 +18,7 @@ import type {
   Broker,
   BrokerAccount,
   Coverage,
+  CoverageProvider,
   DateRange,
   Demographics,
   Disability,
@@ -387,6 +388,7 @@ function reportingCategoryOf({ content }: Loop): ReportingCategory {
 
 function coverageOf({ content }: Loop): Coverage {
   const hd = segmentIn(content, 'HD');
+  const providers = loopsIn(content, '2310').map(providerOf);
   return {
     maintenanceType: element(hd, 1),
     insuranceLine: element(hd, 3),
@@ -399,5 +401,24 @@ function coverageOf({ content }: Loop): Coverage {
       'clientReportingCategory',
       element(segmentIn(content, 'REF', '17'), 2),
     ),
+    ...(providers.length === 0 ? {} : { providers }),
+  };
+}
+
+/** Loop 2310: its NM1, N3 and N4. */
+function providerOf({ content }: Loop): CoverageProvider {
+  const nm1 = segmentIn(content, 'NM1');
+  const address = addressOf(content);
+  return {
+    role: element(nm1, 1),
+    entityType: element(nm1, 2),
+    ...optional('name', element(nm1, 3)),
+    ...optional('first', element(nm1, 4)),
+    ...optional('middle', element(nm1, 5)),
+    ...optional('suffix', element(nm1, 7)),
+    ...optional('idQualifier', element(nm1, 8)),
+    ...optional('id', element(nm1, 9)),
+    relationship: element(nm1, 10),
+    ...(address === undefined ? {} : { address }),
   };
 }
