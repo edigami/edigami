@@ -80,7 +80,17 @@
                 "insuranceLine": "HLT",
                 "plan": "EDIGAMI-IN-HIP-POTENTIAL-PLUS",
                 "coverageLevel": "IND",
-                "start": "2027-01-01"
+                "start": "2027-01-01",
+                "amounts": [
+                  {
+                    "qualifier": "FK",
+                    "amount": "1850"
+                  },
+                  {
+                    "qualifier": "P3",
+                    "amount": "20"
+                  }
+                ]
               }
             ]
           }

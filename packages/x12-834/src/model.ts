@@ -325,6 +325,11 @@ export interface Coverage {
   /** REF*17, as sent. */
   readonly clientReportingCategory?: string;
   /**
+   * Loop 2300, AMT: amounts tied to the coverage, one per AMT, in file
+   * order; left out when none is sent.
+   */
+  readonly amounts?: readonly Amount[];
+  /**
    * Loop 2310, one per LX, in file order: up to 30 providers; left out when
    * none is sent.
    */
