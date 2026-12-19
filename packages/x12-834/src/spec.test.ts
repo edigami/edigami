@@ -90,7 +90,6 @@ describe('the 005010X220A1 spec', () => {
       ({ entry }) => ('loop' in entry && entry.unsupported ? [entry] : []),
     );
     expect(unsupported.map(({ loop }) => loop)).toEqual([
-      '2100D',
       '2100E',
       '2100F',
       '2100G',
@@ -122,7 +121,8 @@ describe('the 005010X220A1 spec', () => {
   // 2320 and 2330, cited to IHCP and Apex but for 2330's N3, N4 and PER,
   // made it 13. Apex joined the list the same day, as IEHP had; every
   // entry citing it also cites IHCP, so the count stayed at 13. Citing loop
-  // 2100D and its NM1 to Apex made it 11.
+  // 2100D and its NM1 to Apex made it 11. Reading loop 2100D on 2026-12-19,
+  // its PER cited to Apex but its N3 and N4 to pyx12 alone, made it 13.
   it('rests on pyx12 alone for at most 35 entries', () => {
     const pyx12OnlyLimit = 35;
     const pyx12Only = entries(benefitEnrollmentSpec.content)
@@ -133,7 +133,7 @@ describe('the 005010X220A1 spec', () => {
           ),
       )
       .map(({ name }) => name);
-    expect(pyx12Only).toHaveLength(11);
+    expect(pyx12Only).toHaveLength(13);
     expect(
       pyx12Only.length,
       `${pyx12Only.length} spec entries cite pyx12 alone, more than ${pyx12OnlyLimit}: buy the TR3 (RFC 00003, decision 4) and cite it instead.\n${pyx12Only.join('\n')}`,
