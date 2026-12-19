@@ -7,6 +7,7 @@ Guidance for Claude Code when working in this repository.
 - [Architecture](docs/architecture/README.md) — start here for the tech stack and other architecture decisions
 - [Style](docs/STYLE.md) — conventions to follow, including commit message format
 - [RFCs](docs/rfc/README.md) — how RFCs are written, and what their statuses (DRAFT, ACCEPTED, DONE…) mean
+- [Ask subject-matter experts](docs/ASK-SUBJECT-MATTER-EXPERTS.md) — open questions about what an 834 means in business terms; add one here whenever a scenario or rule has to guess
 
 ## Test data: never commit third-party X12 files
 
