@@ -22,8 +22,8 @@
 //
 // It recognizes, but doesn't read, the loops no fixture uses (decision 6):
 // 2100D–H. Each holds only its opener, from the pyx12 map, as the HCA guide
-// has no rows for them; the parser reports each as `unsupported-loop` and
-// skips it.
+// has no rows for them; 2100D also cites Apex. The parser reports each as
+// `unsupported-loop` and skips it.
 //
 // Elements are listed only where something checks them (decision 6): the
 // code lists of BGN08, INS03, DMG03 and HD03, and the dates.
@@ -73,25 +73,30 @@ const dmgElements: readonly ElementSpec[] = [
   coded(3, genderCodes, 'gender code'),
 ];
 
-/** A loop recognized but not read: only its opener, from the pyx12 map. */
+/**
+ * A loop recognized but not read: only its opener, from the pyx12 map, and
+ * `guide`, the citation of a companion guide that shows the loop, if any.
+ */
 const unread = (
   loop: string,
   segment: string,
   values: readonly string[] | undefined,
-  ...children: readonly LoopSpec[]
-): LoopSpec => ({
-  loop,
-  unsupported: true,
-  source: `pyx12 ${loop}`,
-  content: [
-    {
-      segment,
-      ...(values === undefined ? {} : { qualifier: { position: 1, values } }),
-      source: `pyx12 ${loop} ${segment}`,
-    },
-    ...children,
-  ],
-});
+  guide?: string,
+): LoopSpec => {
+  const cite = guide === undefined ? '' : `; ${guide}`;
+  return {
+    loop,
+    unsupported: true,
+    source: `pyx12 ${loop}${cite}`,
+    content: [
+      {
+        segment,
+        ...(values === undefined ? {} : { qualifier: { position: 1, values } }),
+        source: `pyx12 ${loop} ${segment}${cite}`,
+      },
+    ],
+  };
+};
 
 /**
  * Loop 1100C: the broker's or TPA's account (ACT), at most one per broker.
@@ -124,9 +129,13 @@ const broker1000C: LoopSpec = {
   ],
 };
 
-/** Loops 2100D–H: the member's employer, school, custodial parent, responsible person and drop-off location. */
+/**
+ * Loops 2100D–H: the member's employer, school, custodial parent,
+ * responsible person and drop-off location. Apex asks for the member's
+ * employer, NM1*36 (APEX-1.1 p.11).
+ */
 const memberParties2100: readonly LoopSpec[] = [
-  unread('2100D', 'NM1', ['36']),
+  unread('2100D', 'NM1', ['36'], 'APEX-1.1 p.11'),
   unread('2100E', 'NM1', ['M8']),
   unread('2100F', 'NM1', ['S3']),
   unread('2100G', 'NM1', [
