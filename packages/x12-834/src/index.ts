@@ -28,6 +28,8 @@ export type {
   Header,
   IncorrectMember,
   Member,
+  OtherInsurance,
+  OtherInsurer,
   Party,
   PersonName,
   ReportingCategory,

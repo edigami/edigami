@@ -245,6 +245,52 @@ export interface Coverage {
    * none is sent.
    */
   readonly providers?: readonly CoverageProvider[];
+  /**
+   * Loop 2320, one per COB, in file order: up to five other policies the
+   * member holds; left out when none is sent.
+   */
+  readonly otherInsurance?: readonly OtherInsurance[];
+}
+
+/**
+ * Loop 2320: another policy the member holds, for coordination of
+ * benefits. Its REF and COB04 stay in the loop tree.
+ */
+export interface OtherInsurance {
+  /** COB01: `P` primary, `S` secondary, `T` tertiary, `U` unknown. */
+  readonly payerSequence: string;
+  /** COB02: the member's policy or group number with the other insurer. */
+  readonly policyNumber?: string;
+  /** COB03: `1` coordinated, `5` unknown, `6` not coordinated. */
+  readonly coordination: string;
+  /** DTP*344: when the other coverage began. */
+  readonly start?: string;
+  /** DTP*345: when the other coverage ended. */
+  readonly end?: string;
+  /**
+   * Loop 2330, one per NM1, in file order: up to three; left out when none
+   * is sent.
+   */
+  readonly insurers?: readonly OtherInsurer[];
+}
+
+/**
+ * Loop 2330: who provides the other insurance. Its PER stays in the loop
+ * tree.
+ */
+export interface OtherInsurer {
+  /** NM101: `36` an employer, `GW` a group, `IN` an insurer. */
+  readonly entity: string;
+  /** NM102: `2` an organization, the only value the guide allows. */
+  readonly entityType: string;
+  /** NM103: the name. */
+  readonly name?: string;
+  /** NM108: `FI` a tax ID, `NI` a NAIC code or `XV` a CMS plan ID. */
+  readonly idQualifier?: string;
+  /** NM109: the ID. */
+  readonly id?: string;
+  /** N3 and N4: the address. */
+  readonly address?: Address;
 }
 
 /**

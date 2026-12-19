@@ -53,7 +53,22 @@
                 "insuranceLine": "DEN",
                 "plan": "EDIGAMI-APEX-DEN-PLAN",
                 "coverageLevel": "EMP",
-                "start": "2027-01-01"
+                "start": "2027-01-01",
+                "otherInsurance": [
+                  {
+                    "payerSequence": "S",
+                    "policyNumber": "EDIGAMI-OTHER-POLICY",
+                    "coordination": "1",
+                    "start": "2025-01-01",
+                    "insurers": [
+                      {
+                        "entity": "IN",
+                        "entityType": "2",
+                        "name": "EDIGAMI TEST OTHER INSURER"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
