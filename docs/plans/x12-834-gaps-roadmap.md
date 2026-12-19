@@ -45,7 +45,7 @@ Written 2026-12-18. Collects, in one place, the open gaps in the RFC follow-ups,
 
 Each step adds one model field, its TSDoc and glossary name, codes as sent, and the truth adapter comparison where the faker's truth has the value. The `.expected.json` snapshots that change are reviewed by hand. One minor changeset covers the phase; each step adds a line to it.
 
-- [ ] **9. 2100A PER:** the member's contacts (phone, email), from the `wahbe` fixture.
+- [x] **9. 2100A PER:** the member's contacts (phone, email), from the `wahbe` fixture. Done 2026-12-18: `Member.contact`, each PER03–PER08 pair as `{ type, number }`; the phase's changeset is `834-loop-tree-data.md`.
 - [ ] **10. 2100A ICM:** the member's income, from the `ihcp` fixture.
 - [ ] **11. 2100A AMT:** the member's amounts, by qualifier.
 - [ ] **12. 2100A HLH:** the member's health information.

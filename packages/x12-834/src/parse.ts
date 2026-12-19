@@ -17,6 +17,7 @@ import type {
   BenefitEnrollment,
   Broker,
   BrokerAccount,
+  Communication,
   Coverage,
   CoverageProvider,
   DateRange,
@@ -279,6 +280,7 @@ function memberOf({ content }: Loop, component: string): Member {
   const ins = segmentIn(content, 'INS');
   const name = loopsIn(content, '2100A')[0]?.content ?? [];
   const nm1 = segmentIn(name, 'NM1');
+  const contact = contactOf(segmentIn(name, 'PER'));
   const address = addressOf(name);
   const demographics = demographicsOf(name);
   const incorrect = loopsIn(content, '2100B')[0];
@@ -307,6 +309,7 @@ function memberOf({ content }: Loop, component: string): Member {
     ...optional('medicareStart', dateIn(content, '338')),
     name: personNameOf(nm1),
     ...ssnOf(nm1),
+    ...(contact.length === 0 ? {} : { contact }),
     ...(address === undefined ? {} : { address }),
     ...(demographics === undefined ? {} : { demographics }),
     ...(incorrect === undefined
@@ -317,6 +320,13 @@ function memberOf({ content }: Loop, component: string): Member {
     coverages: loopsIn(content, '2300').map(coverageOf),
     ...(categories.length === 0 ? {} : { reportingCategories: categories }),
   };
+}
+
+/** PER03–PER08: each type and number pair sent, in file order. */
+function contactOf(per: PositionedSegment | undefined): Communication[] {
+  return [3, 5, 7]
+    .filter((at) => element(per, at) !== '')
+    .map((at) => ({ type: element(per, at), number: element(per, at + 1) }));
 }
 
 /** NM103–NM107: a person's name. */

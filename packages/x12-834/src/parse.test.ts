@@ -161,6 +161,31 @@ describe('tryParse', () => {
     ]);
   });
 
+  it("reads loop 2100A's PER into the member's contact, in file order", () => {
+    const [ins, ref, nm1, ...rest] = subscriber;
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ins ?? '',
+        ref ?? '',
+        nm1 ?? '',
+        'PER*IP**TE*2085550100*AP*2085550101*EM*test@example.com',
+        ...rest,
+      ]),
+    );
+    expect(issues).toEqual([]);
+    expect(value.transactionSets[0]?.members[0]?.contact).toEqual([
+      { type: 'TE', number: '2085550100' },
+      { type: 'AP', number: '2085550101' },
+      { type: 'EM', number: 'test@example.com' },
+    ]);
+  });
+
+  it('leaves contact out of a member that sends no PER', () => {
+    const { value } = tryParse(file834([...parties, ...subscriber]));
+    expect(value.transactionSets[0]?.members[0]).not.toHaveProperty('contact');
+  });
+
   it('leaves providers out of a coverage that sends no loop 2310', () => {
     const { value } = tryParse(file834([...parties, ...subscriber]));
     expect(

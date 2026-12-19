@@ -19,6 +19,7 @@ export type {
   BenefitEnrollment,
   Broker,
   BrokerAccount,
+  Communication,
   Coverage,
   CoverageProvider,
   DateRange,

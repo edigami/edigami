@@ -207,6 +207,7 @@ interface KeyFacts {
     benefitStatus: string;
     subscriberId: string;
     name: object;
+    contact: object[] | undefined;
     birthDate: string | undefined;
     coverages: {
       maintenanceType: string;
@@ -242,6 +243,7 @@ const factsOfTruth = ({ model }: Truth834): KeyFacts => ({
     benefitStatus: m.benefitStatus,
     subscriberId: m.subscriberId,
     name: m.name,
+    contact: m.contact && [...m.contact],
     birthDate: iso(m.demographics.birthDate),
     coverages: m.coverages.map((c) => ({
       maintenanceType: c.maintenanceType,
@@ -277,6 +279,7 @@ const factsOfModel = (set: BenefitEnrollment): KeyFacts => ({
     benefitStatus: m.benefitStatus,
     subscriberId: m.subscriberId,
     name: m.name,
+    contact: m.contact && [...m.contact],
     birthDate: m.demographics?.birthDate,
     coverages: m.coverages.map((c) => ({
       maintenanceType: c.maintenanceType,
