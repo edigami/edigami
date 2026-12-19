@@ -30,7 +30,7 @@ Written 2026-12-18. Collects, in one place, the open gaps in the RFC follow-ups,
 ### A. Housekeeping
 
 - [x] **1. Commit the subject-matter-expert list.** `docs/ASK-SUBJECT-MATTER-EXPERTS.md` and its `CLAUDE.md` link, both uncommitted on `docs/x12-834-cross-validation-plan`. Delete `bash.exe.stackdump` rather than committing it. Done 2026-12-18: `2c3b5e4`; the stackdump deleted.
-- [ ] **2. Refresh the cross-validation plan.** The status line says no step has started, but sections B, C, D and G are built (`git log`). Mark each step done with its date, and say which of E and F are left.
+- [x] **2. Refresh the cross-validation plan.** The status line says no step has started, but sections B, C, D and G are built (`git log`). Mark each step done with its date, and say which of E and F are left. Done 2026-12-18: A to E and G are done; F's two steps are this roadmap's steps 7 and 8.
 - [ ] **3. Refresh RFC 00001's follow-ups.** The `wahbe` row says no profile is planned, but `wahbe` exists. The Apex row says a generic `employer` profile and `TR3 (inferred)` citations, but `apexGroup` exists and cites `APEX-1.1`. Loops 2310 and 2320 are produced now. Rewrite both rows to name what's left: WAHBE's `025` and 2100G, Apex's 2100D.
 - [ ] **4. Refresh RFC 00002.** Decision 14.1 says the faker writes no phone or email, but `wahbe` writes PER. The reinstate row's trigger, a `wahbe` profile, is met: point it at phase D.
 
