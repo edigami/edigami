@@ -108,7 +108,7 @@ In the pyx12 map's order: NM1, PER, N3, N4, DMG, (EC), ICM, AMT, HLH, LUI. Step 
 ### F. Verify
 
 18. **Re-run the check:** run the parser on the WAHBE examples again, locally. Expect only the guide's envelope mistakes and the ISA length issue the extraction causes. Expect nothing in 2100A or 1000C.
-19. **Next guide:** repeat the check with the WA Medicaid guide, which is independent of HCA and WAHBE.
+19. **Next guide:** repeat the check with the WA Medicaid guide. It's independent of WAHBE but not of HCA: it's HCA's own guide for its Medicaid system, ProviderOne, written by Acentra Health, a different program and system from PEBB/SEBB.
 
 ### G. Later, its own change (G6)
 
@@ -122,3 +122,5 @@ In the pyx12 map's order: NM1, PER, N3, N4, DMG, (EC), ICM, AMT, HLH, LUI. Step 
     - 23b. COB, DTP and the 2330 NM1 in the faker's model and renderer, and an `apexGroup` scenario and fixture whose member has other insurance, validated by pyx12. The expected output still shows the `unsupported-loop` for 2320.
     - 23c. The 2320/2330 spec entries. The fixture parses with no issues.
 24. **2320/2330 model field,** and a minor changeset.
+
+WA Medicaid (step 19) sends 2310 and 2330 too (p. 23), and also 2100F, a newborn's mother, and 2100G, the head of household (p. 20). This plan doesn't read 2100F or 2100G: they stay unread with the rest of 2100D–H, under that row in RFC 00003's follow-ups, and would each need their own faker, spec and model steps like 2310's.
