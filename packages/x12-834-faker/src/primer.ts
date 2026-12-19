@@ -84,6 +84,7 @@ const maintenanceTypes: Codes = {
   '001': 'change',
   '021': 'addition',
   '024': 'cancellation or termination',
+  '025': 'reinstatement',
   '030': 'audit',
 };
 const maintenanceReasons: Codes = {

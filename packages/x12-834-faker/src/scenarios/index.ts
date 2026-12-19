@@ -28,6 +28,7 @@ import { terminateSpouseDeath } from './terminate-spouse-death.ts';
 import { terminateSpouseDivorce } from './terminate-spouse-divorce.ts';
 import { terminateSubscriber } from './terminate-subscriber.ts';
 import { wahbeAddSubscriber } from './wahbe-add-subscriber.ts';
+import { wahbeReinstateSubscriber } from './wahbe-reinstate-subscriber.ts';
 
 /** Every registered scenario. */
 export const scenarios: readonly Scenario[] = [
@@ -55,6 +56,7 @@ export const scenarios: readonly Scenario[] = [
   allAtOnce,
   allAtOnceDental,
   wahbeAddSubscriber,
+  wahbeReinstateSubscriber,
   ihcpAddSubscriber,
   bciAddSubscriber,
   apexAddSubscriber,

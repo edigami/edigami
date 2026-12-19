@@ -153,6 +153,20 @@ Medicare Part D (loop 2700) is sent only on a member with a Medicare plan code (
 - Source: HCA-4.12 #73, #212–239 (inferred)
 - Senders: `hcaPebb`
 
+## `no-reinstatement`
+
+HCA sends no reinstatement: its INS03 list has only `001`, `021`, `024` and `030`, so neither a member (INS03) nor a coverage (HD01) is `025`.
+
+- Source: HCA-4.12 #70
+- Senders: `hcaPebb`
+
+## `reinstatement-codes`
+
+A reinstated member (INS03 `025`) has INS04 `EC`, member benefit selection, and every coverage reinstated too (HD01 `025`), with a start date (`DTP*348`) and no end date (`DTP*349`).
+
+- Source: WAHBE-2025 pp.21, 43
+- Senders: `wahbe`
+
 ## Guessed from the TR3
 
 The TR3 isn’t purchased, so its situational rules and code values are guessed, and pyx12 accepts each guess. This is the list of those guesses ([RFC 00002](../../rfc/00002-x12-834-faker.md), decision 3): every rule and profile value whose source starts with `TR3`. The `(inferred)` rules above are inferred from a companion guide, not guessed from the TR3. Decision 3 says when to buy the TR3.

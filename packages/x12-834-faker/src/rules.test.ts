@@ -9,6 +9,7 @@ import { kpWa } from './profiles/kp-wa.ts';
 import type { SenderProfile } from './profiles/profile.ts';
 import { uhcMedicare } from './profiles/uhc-medicare.ts';
 import { ump } from './profiles/ump.ts';
+import { wahbe } from './profiles/wahbe.ts';
 import { rulesReference } from './reference.ts';
 import {
   appliesTo,
@@ -64,6 +65,61 @@ describe('rule()', () => {
   });
 });
 
+describe('no-reinstatement', () => {
+  const r = byId('no-reinstatement');
+
+  it('applies to hcaPebb only', () => {
+    expect(r.senders).toEqual(['hcaPebb']);
+  });
+
+  it('passes the maintenance types HCA sends', () => {
+    expect(r.check(sample)).toEqual([]);
+  });
+
+  it('flags INS03 and HD01 `025`', () => {
+    const model = withMember(
+      { maintenanceType: '025' },
+      { maintenanceType: '025' },
+    );
+    expect(r.check(model)).toEqual([
+      "member[0] INS03 is '025', which HCA doesn't send",
+      "member[0].coverage[0] HD01 is '025', which HCA doesn't send",
+    ]);
+  });
+});
+
+describe('reinstatement-codes', () => {
+  const r = byId('reinstatement-codes');
+
+  it('applies to wahbe only', () => {
+    expect(r.senders).toEqual(['wahbe']);
+  });
+
+  it('passes a reinstatement with INS04 `EC` and HD01 `025`', () => {
+    const model = withMember(
+      { maintenanceType: '025', maintenanceReason: 'EC' },
+      { maintenanceType: '025' },
+    );
+    expect(r.check(model)).toEqual([]);
+  });
+
+  it('ignores a member who isn’t reinstated', () => {
+    expect(r.check(sample)).toEqual([]);
+  });
+
+  it('flags another reason, another HD01 and an end date', () => {
+    const model = withMember(
+      { maintenanceType: '025', maintenanceReason: '28' },
+      { maintenanceType: '021', end: plainDate(2027, 12, 31) },
+    );
+    expect(r.check(model)).toEqual([
+      "member[0] is reinstated (INS03 '025'), but INS04 is '28', not 'EC'",
+      "member[0] is reinstated (INS03 '025'), but coverage[0] HD01 is '021', not '025'",
+      "member[0] is reinstated (INS03 '025'), but coverage[0] has an end date (DTP*349)",
+    ]);
+  });
+});
+
 describe('checkRules()', () => {
   const failing = rule(
     'always-fails',
@@ -111,7 +167,7 @@ describe('the rule list', () => {
   });
 
   it('names only senders that exist', () => {
-    const known = [hcaPebb.name];
+    const known = [hcaPebb.name, wahbe.name];
     for (const r of rules) {
       for (const s of r.senders ?? []) expect(known, r.id).toContain(s);
     }
