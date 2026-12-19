@@ -36,7 +36,7 @@ Written 2026-12-18. Collects, in one place, the open gaps in the RFC follow-ups,
 
 ### B. Finish the cross-validation
 
-- [ ] **5. Count Apex as guide-backed.** `spec.test.ts` accepts `APEX-1.1 p.N` as a citation, but the pyx12-only count leaves it out of its pattern. Add it, as `e374b83` did for IEHP, and a dated note. The count shouldn't change today: the test guards later Apex-only citations.
+- [x] **5. Count Apex as guide-backed.** `spec.test.ts` accepts `APEX-1.1 p.N` as a citation, but the pyx12-only count leaves it out of its pattern. Add it, as `e374b83` did for IEHP, and a dated note. The count shouldn't change today: the test guards later Apex-only citations. Done 2026-12-18: the count stays at 13, since all six Apex citations also cite IHCP.
 - [ ] **6. Re-cite what's left.** Walk the 13 entries the count lists and cite each one a guide we have shows (2330's N3, N4 and PER, for a start). One commit per loop; each lowers the expected count, with a dated note.
 - [ ] **7. Re-run the WAHBE check** (cross-validation step 18), locally and outside the repo. Expect only the guide's own envelope mistakes and the ISA length issue the extraction causes. Record the result in the cross-validation plan.
 - [ ] **8. Check against the WA Medicaid guide** (cross-validation step 19), by its tables only. This checks our spec, so it doesn't need Q14. Record what agrees and disagrees in the cross-validation plan. A disagreement that's a bug gets its own step there; 2100F stays out of scope.
