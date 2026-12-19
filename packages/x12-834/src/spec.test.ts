@@ -113,20 +113,21 @@ describe('the 005010X220A1 spec', () => {
   // QTY, which HCA doesn't send, made it 23 on 2026-12-17, and the limit was
   // raised to 35 that day, to leave room for the cross-validation plan's
   // segments. An entry that also cites a companion guide (HCA, WAHBE, IHCP,
-  // IEHP or BCI) doesn't count. Reading 1100C on 2026-12-18, cited to BCI,
+  // IEHP, BCI or Apex) doesn't count. Reading 1100C on 2026-12-18, cited to BCI,
   // made it 21. IEHP joined the list the same day, so that every guide the
   // citation test accepts counts here too; no entry cited it yet. Citing
   // the header's DTP and QTY to WAHBE and BCI, also that day, made it 19.
   // Citing loop 2100A, its NM1 and its DMG to WAHBE and BCI made it 16.
   // Reading loop 2310, cited to IHCP and BCI, made it 14. Reading loops
   // 2320 and 2330, cited to IHCP and Apex but for 2330's N3, N4 and PER,
-  // made it 13.
+  // made it 13. Apex joined the list the same day, as IEHP had; every
+  // entry citing it also cites IHCP, so the count stayed at 13.
   it('rests on pyx12 alone for at most 35 entries', () => {
     const pyx12OnlyLimit = 35;
     const pyx12Only = entries(benefitEnrollmentSpec.content)
       .filter(
         ({ entry }) =>
-          !/HCA-4\.12|WAHBE-2025|IHCP-6\.8|IEHP-2026|BCI-1\.3/.test(
+          !/HCA-4\.12|WAHBE-2025|IHCP-6\.8|IEHP-2026|BCI-1\.3|APEX-1\.1/.test(
             entry.source ?? '',
           ),
       )
