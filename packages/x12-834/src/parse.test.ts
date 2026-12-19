@@ -278,6 +278,26 @@ describe('tryParse', () => {
     expect(value.transactionSets[0]?.members[0]).not.toHaveProperty('contact');
   });
 
+  it("reads loop 2300's AMTs into the coverage's amounts, in file order", () => {
+    const { value, issues } = tryParse(
+      file834([...parties, ...subscriber, 'AMT*FK*1850', 'AMT*P3*20.50']),
+    );
+    expect(issues).toEqual([]);
+    const member = value.transactionSets[0]?.members[0];
+    expect(member).not.toHaveProperty('amounts');
+    expect(member?.coverages[0]?.amounts).toEqual([
+      { qualifier: 'FK', amount: '1850' },
+      { qualifier: 'P3', amount: '20.50' },
+    ]);
+  });
+
+  it('leaves amounts out of a coverage that sends no AMT', () => {
+    const { value } = tryParse(file834([...parties, ...subscriber]));
+    expect(
+      value.transactionSets[0]?.members[0]?.coverages[0],
+    ).not.toHaveProperty('amounts');
+  });
+
   it('leaves providers out of a coverage that sends no loop 2310', () => {
     const { value } = tryParse(file834([...parties, ...subscriber]));
     expect(

@@ -50,7 +50,7 @@ Each step adds one model field, its TSDoc and glossary name, codes as sent, and 
 - [x] **11. 2100A AMT:** the member's amounts, by qualifier. Done 2026-12-18: `Member.amounts`, AMT01 and AMT02 as `{ qualifier, amount }` in file order; step 14 reuses the `Amount` type.
 - [x] **12. 2100A HLH:** the member's health information. Done 2026-12-18: `Member.health`, HLH01–HLH03; the fixture compares HLH01, the only one the faker writes.
 - [x] **13. 2100A LUI:** the member's languages. Done 2026-12-18: `Member.languages`, LUI01–LUI04, each optional, since the guide allows a description in place of a code; the fixture compares LUI02 and LUI04, the faker's `code` and `use`.
-- [ ] **14. 2300 AMT:** each coverage's amounts.
+- [x] **14. 2300 AMT:** each coverage's amounts. Done 2026-12-18: `Coverage.amounts`, with step 11's `Amount` type.
 - [ ] **15. 2310 PER and PLA:** each provider's contacts and change reason.
 - [ ] **16. 2320 REF and COB04:** the other insurance's references and service types.
 - [ ] **17. 2330 PER:** the other carrier's contacts.

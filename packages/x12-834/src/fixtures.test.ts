@@ -220,6 +220,7 @@ interface KeyFacts {
       coverageLevel: string | undefined;
       start: unknown;
       end: unknown;
+      amounts: object[] | undefined;
       providers: object[] | undefined;
       otherInsurance: object[] | undefined;
     }[];
@@ -260,6 +261,7 @@ const factsOfTruth = ({ model }: Truth834): KeyFacts => ({
       coverageLevel: c.coverageLevel,
       start: iso(c.start),
       end: c.end && iso(c.end),
+      amounts: c.amounts?.map((a) => ({ ...a })),
       providers: c.provider && [{ ...c.provider }],
       otherInsurance: c.otherInsurance?.map(({ insurer, ...o }) => ({
         ...o,
@@ -305,6 +307,7 @@ const factsOfModel = (set: BenefitEnrollment): KeyFacts => ({
       coverageLevel: c.coverageLevel,
       start: c.start,
       end: c.end,
+      amounts: c.amounts?.map((a) => ({ ...a })),
       providers: c.providers?.map(
         ({ entityType, name, idQualifier, id, relationship }) => ({
           entityType,

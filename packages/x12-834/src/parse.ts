@@ -458,6 +458,7 @@ function coverageOf({ content }: Loop): Coverage {
   const hd = segmentIn(content, 'HD');
   const providers = loopsIn(content, '2310').map(providerOf);
   const otherInsurance = loopsIn(content, '2320').map(otherInsuranceOf);
+  const amounts = amountsOf(content);
   return {
     maintenanceType: element(hd, 1),
     insuranceLine: element(hd, 3),
@@ -470,6 +471,7 @@ function coverageOf({ content }: Loop): Coverage {
       'clientReportingCategory',
       element(segmentIn(content, 'REF', '17'), 2),
     ),
+    ...(amounts.length === 0 ? {} : { amounts }),
     ...(providers.length === 0 ? {} : { providers }),
     ...(otherInsurance.length === 0 ? {} : { otherInsurance }),
   };
