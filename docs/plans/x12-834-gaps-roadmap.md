@@ -61,7 +61,7 @@ Each step adds one model field, its TSDoc and glossary name, codes as sent, and 
 ### D. Reinstatement from WAHBE
 
 - [x] **20. Faker:** INS03 `025` allowed for the `wahbe` sender (WAHBE-2025 §5.4, by page), with its maintenance reason and dates from the same section, and a `wahbe-reinstate-subscriber` scenario and fixture, validated by pyx12. The parser already knows `025`, so the fixture should parse with no issues; if it doesn't, the fix is part of this step. Done 2026-12-19: the rule `reinstatement-codes` (`wahbe` only, WAHBE-2025 pp.21, 43) checks INS04 `EC`, HD01 `025` and no DTP\*349, and `no-reinstatement` refuses `025` from `hcaPebb` (HCA-4.12 #70). The `wahbe-reinstate-subscriber` fixture passes pyx12 and parses with no issues. Left out, as in `wahbe-add-subscriber`: the guide's loop 2700 (`SOURCE APPLICATION`, `REF*ZZ*DATAFIX` and the premium amounts) and DTP\*382, \*356 and \*357, which the faker doesn't write.
-- [ ] **21. Docs:** RFC 00002's reinstate row and its side decision in decision 8 done for `wahbe`; Q9 stays open for HCA.
+- [x] **21. Docs:** RFC 00002's reinstate row and its side decision in decision 8 done for `wahbe`; Q9 stays open for HCA. Done 2026-12-19: the follow-up row now covers HCA alone, triggered by Q9; RFC 00001's Coverage counts `025` as produced and its WAHBE follow-up row is gone, its 2100G note moved to the WA Medicaid row; Q9 now asks only about HCA and WA Medicaid.
 
 ### E. Loop 2100D
 

@@ -85,9 +85,9 @@ HCA-4.12 has no cancellation code.
 
 ### Q9. How is a reinstatement sent when the guide has no `025`?
 
-HCA-4.12's INS03 list has only `001`, `021`, `024` and `030`, so reinstatement waits on another profile ([RFC 00002](rfc/00002-x12-834-faker.md), follow-ups).
+HCA-4.12's INS03 list has only `001`, `021`, `024` and `030`, so no `hcaPebb` fixture reinstates anyone ([RFC 00002](rfc/00002-x12-834-faker.md), follow-ups). WAHBE's guide does define `025` (WAHBE-2025 pp.21–22, 43), and the `wahbe-reinstate-subscriber` fixture sends it with INS04 `EC` and HD01 `025`.
 
-- **Ask:** how HCA sends a termination that's reversed: a new `021` with the original start date, a `001`, or something else. And do the WA Medicaid and WAHBE guides use `025` the TR3 way?
+- **Ask:** how HCA sends a termination that's reversed: a new `021` with the original start date, a `001`, or something else. And does the WA Medicaid guide use `025` the way WAHBE's does?
 
 ### Q10. Does ending a household's coverage send a `024` for every member?
 
