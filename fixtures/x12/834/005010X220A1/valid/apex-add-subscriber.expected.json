@@ -76,5 +76,17 @@
       }
     ]
   },
-  "issues": []
+  "issues": [
+    {
+      "kind": "unsupported-loop",
+      "severity": "error",
+      "segment": "NM1",
+      "loop": "2100D",
+      "actual": "2100D",
+      "message": "Loop 2100D, opened by NM1, isn't read; its segments are skipped",
+      "offset": 537,
+      "segmentNumber": 15,
+      "transactionSetSegmentNumber": 13
+    }
+  ]
 }

@@ -2,11 +2,12 @@
   "schemaVersion": 1,
   "scenario": {
     "id": "apex-add-subscriber",
-    "description": "One employee enrolls in a dental plan, with other dental insurance through a spouse's employer (COB, loops 2320 and 2330), in a changes-only file.",
+    "description": "One employee enrolls in a dental plan, with their employer (loop 2100D) and other dental insurance through a spouse's employer (COB, loops 2320 and 2330), in a changes-only file.",
     "tags": [
       "addition",
       "subscriber",
       "dental",
+      "employer",
       "other-insurance",
       "changes-only"
     ]
@@ -79,6 +80,10 @@
             "day": 14
           },
           "gender": "F"
+        },
+        "employer": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "phone": "3145550163"
         },
         "coverages": [
           {
