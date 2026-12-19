@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "wahbe-reinstate-subscriber",
+    "description": "The Exchange takes back a subscriber's termination: their health coverage is reinstated from the day it first started, in a changes-only file.",
+    "tags": [
+      "reinstatement",
+      "subscriber",
+      "changes-only"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "wahbe",
+    "receiver": "wahbeHealth",
+    "overrides": {}
+  },
+  "model": {
+    "asOf": {
+      "year": 2026,
+      "month": 12,
+      "day": 18
+    },
+    "time": "1000",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-WAHBE",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-WA-HLTH",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-WAHBE",
+      "groupReceiverCode": "EDIGAMI-WA-HLTH"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-0026",
+      "action": "2",
+      "policyNumber": "EDIGAMI-WA-HLTH-PLAN"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "94",
+      "id": "EDIGAMI-WAHBE"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-WA-HLTH"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "025",
+        "maintenanceReason": "EC",
+        "benefitStatus": "A",
+        "employmentStatus": "AC",
+        "subscriberId": "900010026",
+        "groupNumber": "EDIGAMI-GROUP-1",
+        "name": {
+          "last": "TESTQUINN",
+          "first": "TESTHAZEL"
+        },
+        "ssn": "900010026",
+        "address": {
+          "lines": [
+            "418 TESTSPRUCE ST"
+          ],
+          "city": "TACOMA",
+          "state": "WA",
+          "zip": "98402"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1987,
+            "month": 9,
+            "day": 21
+          },
+          "gender": "F"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "025",
+            "insuranceLine": "HLT",
+            "plan": "EDIGAMI-WA-HLTH-SILVER",
+            "coverageLevel": "FAM",
+            "start": {
+              "year": 2026,
+              "month": 12,
+              "day": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "value": {
+    "transactionSets": [
+      {
+        "header": {
+          "purpose": "00",
+          "reference": "EDIGAMI-0026",
+          "date": "2026-12-18",
+          "time": "1000",
+          "action": "2",
+          "policyNumber": "EDIGAMI-WA-HLTH-PLAN"
+        },
+        "sponsor": {
+          "name": "EDIGAMI TEST SPONSOR",
+          "idQualifier": "94",
+          "id": "EDIGAMI-WAHBE"
+        },
+        "payer": {
+          "name": "EDIGAMI TEST PAYER",
+          "idQualifier": "FI",
+          "id": "EDIGAMI-WA-HLTH"
+        },
+        "members": [
+          {
+            "subscriber": true,
+            "relationship": "18",
+            "maintenanceType": "025",
+            "maintenanceReason": "EC",
+            "benefitStatus": "A",
+            "employmentStatus": "AC",
+            "subscriberId": "900010026",
+            "groupNumber": "EDIGAMI-GROUP-1",
+            "name": {
+              "last": "TESTQUINN",
+              "first": "TESTHAZEL"
+            },
+            "ssn": "900010026",
+            "address": {
+              "lines": [
+                "418 TESTSPRUCE ST"
+              ],
+              "city": "TACOMA",
+              "state": "WA",
+              "zip": "98402"
+            },
+            "demographics": {
+              "birthDate": "1987-09-21",
+              "gender": "F"
+            },
+            "coverages": [
+              {
+                "maintenanceType": "025",
+                "insuranceLine": "HLT",
+                "plan": "EDIGAMI-WA-HLTH-SILVER",
+                "coverageLevel": "FAM",
+                "start": "2026-12-01"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "issues": []
+}

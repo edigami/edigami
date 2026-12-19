@@ -64,6 +64,7 @@ const fixtureIds = [
   'terminate-spouse-divorce',
   'terminate-subscriber',
   'wahbe-add-subscriber',
+  'wahbe-reinstate-subscriber',
 ];
 
 it('lists every valid fixture on disk', async () => {

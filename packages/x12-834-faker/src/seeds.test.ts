@@ -23,6 +23,7 @@ const fullyPinned = [
   'add-subscriber-alone-delta-care',
   'add-subscriber-alone-udp',
   'wahbe-add-subscriber',
+  'wahbe-reinstate-subscriber',
   'ihcp-add-subscriber',
   'bci-add-subscriber',
   'apex-add-subscriber',

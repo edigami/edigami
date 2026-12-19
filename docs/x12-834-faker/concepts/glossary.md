@@ -130,7 +130,7 @@ A family member covered through a subscriber: INS01 `N`, with INS02 saying how t
 
 ### Maintenance type
 
-What happened to a member (INS03) or a coverage (HD01): `021` addition, `001` change, `024` cancellation or termination, `030` audit. A cancel is a `024` whose end date equals its start date: the coverage never started.
+What happened to a member (INS03) or a coverage (HD01): `021` addition, `001` change, `024` cancellation or termination, `025` reinstatement (WAHBE sends it to take back a termination or cancel it sent earlier), `030` audit. A cancel is a `024` whose end date equals its start date: the coverage never started.
 
 ### Maintenance reason
 

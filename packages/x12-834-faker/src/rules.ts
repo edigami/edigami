@@ -718,6 +718,66 @@ export const rules: readonly Rule[] = [
       return problems;
     },
   ),
+  rule(
+    'no-reinstatement',
+    {
+      source: 'HCA-4.12 #70',
+      description:
+        'HCA sends no reinstatement: its INS03 list has only `001`, `021`, `024` and `030`, so neither a member (INS03) nor a coverage (HD01) is `025`.',
+      senders: ['hcaPebb'],
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        const at = `member[${i}]`;
+        if (m.maintenanceType === '025') {
+          problems.push(`${at} INS03 is '025', which HCA doesn't send`);
+        }
+        m.coverages.forEach((c, j) => {
+          if (c.maintenanceType === '025') {
+            problems.push(
+              `${at}.coverage[${j}] HD01 is '025', which HCA doesn't send`,
+            );
+          }
+        });
+      });
+      return problems;
+    },
+  ),
+  rule(
+    'reinstatement-codes',
+    {
+      source: 'WAHBE-2025 pp.21, 43',
+      description:
+        'A reinstated member (INS03 `025`) has INS04 `EC`, member benefit selection, and every coverage reinstated too (HD01 `025`), with a start date (`DTP*348`) and no end date (`DTP*349`).',
+      senders: ['wahbe'],
+    },
+    (model) => {
+      const problems: string[] = [];
+      model.members.forEach((m, i) => {
+        if (m.maintenanceType !== '025') return;
+        const at = `member[${i}] is reinstated (INS03 '025')`;
+        if (m.maintenanceReason !== 'EC') {
+          problems.push(
+            `${at}, but INS04 is '${m.maintenanceReason}', not 'EC'`,
+          );
+        }
+        m.coverages.forEach((c, j) => {
+          if (c.maintenanceType !== '025') {
+            problems.push(
+              `${at}, but coverage[${j}] HD01 is '${c.maintenanceType}', not '025'`,
+            );
+          }
+          if (c.end !== undefined) {
+            problems.push(
+              `${at}, but coverage[${j}] has an end date (DTP*349)`,
+            );
+          }
+        });
+      });
+      return problems;
+    },
+  ),
 ];
 
 function sameAddress(a: Address, b: Address): boolean {
