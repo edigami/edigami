@@ -385,10 +385,7 @@ export interface ReferenceId {
   readonly id: string;
 }
 
-/**
- * Loop 2330: who provides the other insurance. Its PER stays in the loop
- * tree.
- */
+/** Loop 2330: who provides the other insurance. */
 export interface OtherInsurer {
   /** NM101: `36` an employer, `GW` a group, `IN` an insurer. */
   readonly entity: string;
@@ -402,11 +399,17 @@ export interface OtherInsurer {
   readonly id?: string;
   /** N3 and N4: the address. */
   readonly address?: Address;
+  /**
+   * PER03–PER04: the other insurer's phone number, as `TE`; left out when
+   * PER isn't sent. PER01 is always `CN` (general contact), and PER02 and
+   * PER05–PER09 aren't used.
+   */
+  readonly contact?: readonly Communication[];
 }
 
 /**
  * Loop 2310: a provider under one coverage, such as the member's primary
- * care provider. Its PER and PLA stay in the loop tree.
+ * care provider.
  */
 export interface CoverageProvider {
   /** NM101, for example `P3` primary care provider. */

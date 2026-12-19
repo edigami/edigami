@@ -557,10 +557,11 @@ function otherInsuranceOf(
   };
 }
 
-/** Loop 2330: its NM1, N3 and N4. */
+/** Loop 2330: its NM1, N3, N4 and PER. */
 function otherInsurerOf({ content }: Loop): OtherInsurer {
   const nm1 = segmentIn(content, 'NM1');
   const address = addressOf(content);
+  const contact = contactOf(segmentIn(content, 'PER'));
   return {
     entity: element(nm1, 1),
     entityType: element(nm1, 2),
@@ -568,5 +569,6 @@ function otherInsurerOf({ content }: Loop): OtherInsurer {
     ...optional('idQualifier', element(nm1, 8)),
     ...optional('id', element(nm1, 9)),
     ...(address === undefined ? {} : { address }),
+    ...(contact.length === 0 ? {} : { contact }),
   };
 }
