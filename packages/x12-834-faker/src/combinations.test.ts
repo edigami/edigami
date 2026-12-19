@@ -144,6 +144,7 @@ describe('withoutCarrierConstants', () => {
       'uhcMedicare',
       'wahbeHealth',
       'ihcpHip',
+      'apex',
     ]);
   });
 });

@@ -117,5 +117,8 @@ In the pyx12 map's order: NM1, PER, N3, N4, DMG, (EC), ICM, AMT, HLH, LUI. Step 
     - 21a. LX and NM1*P3 in the faker's model and renderer, added to the `ihcp` scenario and fixture, validated by pyx12. The expected output still shows the `unsupported-loop` for 2310.
     - 21b. The 2310 spec entries. The fixture parses with no issues.
 22. **2310 model field.**
-23. **2320/2330** (faker, fixture, spec), in the loop tree only: Indiana p. 39, Apex.
+23. **2320/2330** (faker, fixture, spec), in the loop tree only: Indiana p. 39, Apex. Indiana sends 2320 only to Hoosier Healthwise, Hoosier Care Connect and PathWays, not in HIP 834s, and gives no element values. Apex gives COB02, `DTP*344`/`345` and the 2330 NM1 (p. 12), so the data comes from a new `apexGroup` sender, cited as `APEX-1.1 p.N` by the PDF page (its footers have no numbers):
+    - 23a. A thin `apexGroup` sender profile, an employer group, and one `apex` receiver, Apex Health Solutions, with a line of business and a placeholder plan.
+    - 23b. COB, DTP and the 2330 NM1 in the faker's model and renderer, and an `apexGroup` scenario and fixture whose member has other insurance, validated by pyx12. The expected output still shows the `unsupported-loop` for 2320.
+    - 23c. The 2320/2330 spec entries. The fixture parses with no issues.
 24. **2320/2330 model field,** and a minor changeset.

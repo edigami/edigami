@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { addSubscriberAloneUmpModel } from '../sample-model.ts';
 import { addSubscriberAlone } from '../scenarios/add-subscriber-alone.ts';
+import { apex } from './apex.ts';
+import { apexGroup } from './apex-group.ts';
 import { base } from './base.ts';
 import { bci } from './bci.ts';
 import { bciGroup } from './bci-group.ts';
@@ -420,12 +422,12 @@ describe('the ihcp carriers', () => {
 });
 
 describe('the bciGroup carriers', () => {
-  it('registers bciGroup last, and bci last', () => {
-    expect(senders.at(-1)).toBe(bciGroup);
+  it('registers bciGroup after ihcp, and bci after ihcpHip', () => {
+    expect(senders.indexOf(bciGroup)).toBe(senders.indexOf(ihcp) + 1);
     expect(receivers.filter((r) => r.sender === 'bciGroup')).toStrictEqual([
       bci,
     ]);
-    expect(receivers.at(-1)).toBe(bci);
+    expect(receivers.indexOf(bci)).toBe(receivers.indexOf(ihcpHip) + 1);
   });
 
   it("resolves bci's own IDs on top of bciGroup", () => {
@@ -463,6 +465,63 @@ describe('the bciGroup carriers', () => {
     for (const plan of bci.plans) {
       expect(plan.line).toBe('HLT');
       expect(plan.source).toMatch(/^BCI-1\.3 p\.\d+/);
+    }
+  });
+});
+
+describe('the apexGroup carriers', () => {
+  it('registers apexGroup last, and apex last', () => {
+    expect(senders.at(-1)).toBe(apexGroup);
+    expect(receivers.filter((r) => r.sender === 'apexGroup')).toStrictEqual([
+      apex,
+    ]);
+    expect(receivers.at(-1)).toBe(apex);
+  });
+
+  it("resolves apex's own IDs on top of apexGroup", () => {
+    const resolved = resolveProfile({
+      base,
+      sender: apexGroup,
+      receiver: apex,
+    });
+    expect(resolved.values).toMatchObject({
+      senderQualifier: 'ZZ',
+      senderId: 'EDIGAMI-SENDER',
+      receiverId: 'EDIGAMI-RCVR',
+      groupSenderCode: 'EDIGAMI-SENDER',
+      groupReceiverCode: 'EDIGAMI-RCVR',
+      sponsorName: 'EDIGAMI TEST SPONSOR',
+      sponsorIdQualifier: 'FI',
+      sponsorId: 'EDIGAMI-APEX-GRP',
+      payerName: 'EDIGAMI TEST PAYER',
+      payerIdQualifier: 'FI',
+      payerId: 'EDIGAMI-APEX',
+      groupNumber: 'EDIGAMI-APEX-DIVISION',
+      employmentStatus: 'FT',
+      masterPolicyNumber: 'EDIGAMI-APEX-GROUP',
+    });
+  });
+
+  it('refuses apex on top of another sender', () => {
+    expect(() =>
+      resolveProfile({
+        base,
+        sender: bciGroup as SenderProfile,
+        receiver: apex,
+      }),
+    ).toThrow();
+  });
+
+  it('cites the Apex guide for every sender and receiver value', () => {
+    for (const profile of [apexGroup, apex]) {
+      for (const cited of Object.values(profile.values)) {
+        expect(cited.source).toMatch(/^APEX-1\.1 p\.\d+/);
+      }
+    }
+    expect(apex.lines.source).toMatch(/^APEX-1\.1 p\.\d+/);
+    for (const plan of apex.plans) {
+      expect(plan.line).toBe('DEN');
+      expect(plan.source).toMatch(/^APEX-1\.1 p\.\d+/);
     }
   });
 });

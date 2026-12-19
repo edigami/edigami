@@ -311,3 +311,29 @@ Lines of business: `HLT` (BCI-1.3 p.16).
 | Plan (HD04) | Line (HD03) | Name | Medicare only | Source |
 | --- | --- | --- | --- | --- |
 | `EDIGAMI-BCI-HLT-PLAN` | `HLT` | Health plan |  | BCI-1.3 p.16 (placeholder) |
+
+## `apexGroup`
+
+Sender. Authority: Apex Health Solutions 834 companion guide v1.1 (February 2024).
+
+| Value | Element | Sets | Source |
+| --- | --- | --- | --- |
+| `sponsorIdQualifier` | `1000A N103` | `FI` | APEX-1.1 p.8 |
+| `sponsorId` | `1000A N104` | `EDIGAMI-APEX-GRP` | APEX-1.1 p.8 (placeholder) |
+| `groupNumber` | `2000 REF*1L` | `EDIGAMI-APEX-DIVISION` | APEX-1.1 p.9 (placeholder) |
+
+Receivers: [`apex`](#apex).
+
+### `apex`
+
+Lines of business: `DEN` (APEX-1.1 p.11).
+
+| Value | Element | Sets | Source |
+| --- | --- | --- | --- |
+| `masterPolicyNumber` | `REF*38 (after BGN)` | `EDIGAMI-APEX-GROUP` | APEX-1.1 p.8 (placeholder) |
+| `payerIdQualifier` | `1000B N103` | `FI` | APEX-1.1 p.8 |
+| `payerId` | `1000B N104` | `EDIGAMI-APEX` | APEX-1.1 p.8 (placeholder) |
+
+| Plan (HD04) | Line (HD03) | Name | Medicare only | Source |
+| --- | --- | --- | --- | --- |
+| `EDIGAMI-APEX-DEN-PLAN` | `DEN` | Dental plan |  | APEX-1.1 p.11 (placeholder) |
