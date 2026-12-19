@@ -1,0 +1,89 @@
+# Plan: roadmap for the 834 gaps that wait on no one
+
+Written 2026-12-18. Collects, in one place, the open gaps in the RFC follow-ups, the [cross-validation plan](x12-834-cross-validation.md) and the README's "What v1 doesn't read", keeps only the ones we can close ourselves, and splits them into small steps.
+
+## How to use this plan
+
+- Each step is one small commit or pull request that leaves `main` green.
+- Once a step is merged, tick its box and add the date, as in `Done 2026-12-19: …`.
+- Phases can run in any order unless a step says otherwise. Within a phase, go in order.
+- A "faker, fixture, spec" step goes test-first, as the cross-validation plan describes: faker and fixture first (validated by pyx12, its `.expected.json` still showing the issue), then the spec entry, then the model field.
+- A step that changes `x12-834` or `x12-core` adds its changeset in the same commit: a patch for newly accepted segments, a minor for new model fields. The private faker gets none.
+- Every value is cited to a guide we have, by the citation forms `spec.test.ts` accepts. No value or fixture is taken from a guide's examples (see CLAUDE.md).
+
+## Scope
+
+**In scope:** gaps whose answer is in a guide we already have, or is an engineering choice that's ours to make.
+
+**Out of scope**, because each waits on someone outside the repo:
+
+- Every question in [Ask subject-matter experts](../ASK-SUBJECT-MATTER-EXPERTS.md), and the scenarios its last section says they block (household termination, aging out, end of employment, death with survivors, COBRA event, HCA reinstatement, audit with terminated members).
+- `hcaMedicaid` (Milestone 4), and so loop 2100F, which only the WA Medicaid guide shows: waits on Q14.
+- `hcaSebb` (Milestone 3): waits on an HCA spec that shows how SEBB differs.
+- Moving citations off HCA v4.12: waits on a final v4.x.
+- Buying the TR3, and what only it would bring: BGN08 `RX`, BGN01 `15`, RD8 rows in the catalog, loops 2100E and 2100H, the every-loop file.
+- EC in 2100A and IDC in 2300: no guide we have sends them.
+- Parser follow-ups whose trigger is a user or sender we don't have: `00401`, other guide versions, 999/TA1, warnings, wider code lists, `delimiter-in-data`.
+
+## Steps
+
+### A. Housekeeping
+
+- [ ] **1. Commit the subject-matter-expert list.** `docs/ASK-SUBJECT-MATTER-EXPERTS.md` and its `CLAUDE.md` link, both uncommitted on `docs/x12-834-cross-validation-plan`. Delete `bash.exe.stackdump` rather than committing it.
+- [ ] **2. Refresh the cross-validation plan.** The status line says no step has started, but sections B, C, D and G are built (`git log`). Mark each step done with its date, and say which of E and F are left.
+- [ ] **3. Refresh RFC 00001's follow-ups.** The `wahbe` row says no profile is planned, but `wahbe` exists. The Apex row says a generic `employer` profile and `TR3 (inferred)` citations, but `apexGroup` exists and cites `APEX-1.1`. Loops 2310 and 2320 are produced now. Rewrite both rows to name what's left: WAHBE's `025` and 2100G, Apex's 2100D.
+- [ ] **4. Refresh RFC 00002.** Decision 14.1 says the faker writes no phone or email, but `wahbe` writes PER. The reinstate row's trigger, a `wahbe` profile, is met: point it at phase D.
+
+### B. Finish the cross-validation
+
+- [ ] **5. Count Apex as guide-backed.** `spec.test.ts` accepts `APEX-1.1 p.N` as a citation, but the pyx12-only count leaves it out of its pattern. Add it, as `e374b83` did for IEHP, and a dated note. The count shouldn't change today: the test guards later Apex-only citations.
+- [ ] **6. Re-cite what's left.** Walk the 13 entries the count lists and cite each one a guide we have shows (2330's N3, N4 and PER, for a start). One commit per loop; each lowers the expected count, with a dated note.
+- [ ] **7. Re-run the WAHBE check** (cross-validation step 18), locally and outside the repo. Expect only the guide's own envelope mistakes and the ISA length issue the extraction causes. Record the result in the cross-validation plan.
+- [ ] **8. Check against the WA Medicaid guide** (cross-validation step 19), by its tables only. This checks our spec, so it doesn't need Q14. Record what agrees and disagrees in the cross-validation plan. A disagreement that's a bug gets its own step there; 2100F stays out of scope.
+
+### C. Map the loop-tree-only data into the model (cross-validation G3)
+
+Each step adds one model field, its TSDoc and glossary name, codes as sent, and the truth adapter comparison where the faker's truth has the value. The `.expected.json` snapshots that change are reviewed by hand. One minor changeset covers the phase; each step adds a line to it.
+
+- [ ] **9. 2100A PER:** the member's contacts (phone, email), from the `wahbe` fixture.
+- [ ] **10. 2100A ICM:** the member's income, from the `ihcp` fixture.
+- [ ] **11. 2100A AMT:** the member's amounts, by qualifier.
+- [ ] **12. 2100A HLH:** the member's health information.
+- [ ] **13. 2100A LUI:** the member's languages.
+- [ ] **14. 2300 AMT:** each coverage's amounts.
+- [ ] **15. 2310 PER and PLA:** each provider's contacts and change reason.
+- [ ] **16. 2320 REF and COB04:** the other insurance's references and service types.
+- [ ] **17. 2330 PER:** the other carrier's contacts.
+- [ ] **18. 2000 REF\*17 and the N406 county code,** which the cross-validation check found the model drops.
+- [ ] **19. Docs:** shorten "Some member and coverage data" in `x12-834`'s README to what's still unmapped (EC and IDC).
+
+### D. Reinstatement from WAHBE
+
+- [ ] **20. Faker:** INS03 `025` allowed for the `wahbe` sender (WAHBE-2025 §5.4, by page), with its maintenance reason and dates from the same section, and a `wahbe-reinstate-subscriber` scenario and fixture, validated by pyx12. The parser already knows `025`, so the fixture should parse with no issues; if it doesn't, the fix is part of this step.
+- [ ] **21. Docs:** RFC 00002's reinstate row done for `wahbe`; Q9 stays open for HCA.
+
+### E. Loops 2100D and 2100G
+
+Each loop is read in full in place of its opener, as 2310 was. Each needs the RFC 00003 follow-up row narrowed and the README's "Some loops" line shortened when it's done.
+
+- [ ] **22. 2100G faker:** the responsible person (`NM1*QD` and the other qualifiers WAHBE uses), from WAHBE's tables, in the `wahbe` scenario or a new one, validated by pyx12. The expected output still shows `unsupported-loop`.
+- [ ] **23. 2100G spec,** cited to `WAHBE-2025`. The fixture parses with no issues.
+- [ ] **24. 2100G model field** and its changeset line.
+- [ ] **25. 2100D faker:** the member's employer (`NM1*36`), from Apex's tables, in the `apexGroup` scenario, validated by pyx12.
+- [ ] **26. 2100D spec,** cited to `APEX-1.1`.
+- [ ] **27. 2100D model field** and its changeset line.
+
+### F. Streaming API (RFC 00003, decision 7)
+
+Its trigger, the thin slice, is met. Decision 7 leaves the design open, so it starts with an RFC; the steps after it are a sketch until that RFC is accepted.
+
+- [ ] **28. RFC 00004, streaming parser.** Decide the input (`ReadableStream` or `AsyncIterable<string>`), the output (the header once, then one member at a time), and how issues found at SE, GE and IEA reach a caller who has already received the members. Include the faker's streaming output (RFC 00002, decision 11).
+- [ ] **29. Plan:** split the accepted RFC into steps in its own plan, and point RFC 00003's streaming rows at it.
+- [ ] **30. First step of that plan:** an async reader over the existing generator, with the chunk-boundary guard reused on real streams.
+
+## Checks for every step
+
+- `pnpm lint && pnpm typecheck && pnpm build && pnpm test` pass.
+- `pnpm fixtures` leaves `fixtures/` and the generated docs unchanged after commit (drift check).
+- `pnpm fixtures:check` passes, and the many-seed check passes for seeds 1–500.
+- No fixture or value from an outside source's examples enters the repo.
