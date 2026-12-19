@@ -352,6 +352,17 @@ export interface OtherInsurance {
   readonly policyNumber?: string;
   /** COB03: `1` coordinated, `5` unknown, `6` not coordinated. */
   readonly coordination: string;
+  /**
+   * COB04, each repetition as sent: the services the other policy covers,
+   * up to nine, for example `1` medical care, `35` dental care or `89`
+   * prescription drugs; left out when COB04 isn't sent.
+   */
+  readonly serviceTypes?: readonly string[];
+  /**
+   * REF, one per REF, in file order: up to four more IDs the member has
+   * with the other insurer; left out when none is sent.
+   */
+  readonly references?: readonly ReferenceId[];
   /** DTP*344: when the other coverage began. */
   readonly start?: string;
   /** DTP*345: when the other coverage ended. */
@@ -361,6 +372,17 @@ export interface OtherInsurance {
    * is sent.
    */
   readonly insurers?: readonly OtherInsurer[];
+}
+
+/** Loop 2320, REF01–REF02: one more ID the member has with the other insurer. */
+export interface ReferenceId {
+  /**
+   * REF01, as sent: `6P` a group number, `SY` an SSN, `60` an account
+   * suffix code or `ZZ` one the sender and receiver agree on.
+   */
+  readonly qualifier: string;
+  /** REF02: the ID. */
+  readonly id: string;
 }
 
 /**

@@ -38,6 +38,7 @@ export type {
   Party,
   PersonName,
   ProviderChange,
+  ReferenceId,
   ReportingCategory,
 } from './model.ts';
 export { parse, tryParse } from './parse.ts';

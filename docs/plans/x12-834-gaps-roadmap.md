@@ -52,7 +52,7 @@ Each step adds one model field, its TSDoc and glossary name, codes as sent, and 
 - [x] **13. 2100A LUI:** the member's languages. Done 2026-12-18: `Member.languages`, LUI01–LUI04, each optional, since the guide allows a description in place of a code; the fixture compares LUI02 and LUI04, the faker's `code` and `use`.
 - [x] **14. 2300 AMT:** each coverage's amounts. Done 2026-12-18: `Coverage.amounts`, with step 11's `Amount` type.
 - [x] **15. 2310 PER and PLA:** each provider's contacts and change reason. Done 2026-12-18: `CoverageProvider.contact`, both PERs' pairs in file order, and `CoverageProvider.change`, PLA03 and PLA05; the spec now checks PLA03 is a real date. The faker writes neither, so parse tests are the evidence.
-- [ ] **16. 2320 REF and COB04:** the other insurance's references and service types.
+- [x] **16. 2320 REF and COB04:** the other insurance's references and service types. Done 2026-12-18: `OtherInsurance.serviceTypes`, COB04 split on ISA11, which the parser now keeps beside ISA16, and `OtherInsurance.references`, REF01 and REF02. The faker writes neither, so parse tests are the evidence.
 - [ ] **17. 2330 PER:** the other carrier's contacts.
 - [ ] **18. 2000 REF\*17 and the N406 county code,** which the cross-validation check found the model drops.
 - [ ] **18a. 2000 and 2300 dates:** DTP\*303, the maintenance effective date, in both loops, and in 2000 DTP\*473 and \*474, the Medicaid begin and end dates, which the WA Medicaid check found the model drops (cross-validation step 19). HCA's files send 303 too. The spec already reads all three, since neither DTP limits its qualifiers. No profile sends them, so a parse test is the evidence. Numbered 18a so later step numbers don't change.
