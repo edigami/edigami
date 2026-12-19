@@ -140,12 +140,12 @@ The base profile guesses six values from the TR3: ISA05 and ISA07 `ZZ`, 1000A an
 
 The scenarios planned to close the lifecycle gaps depend on these answers:
 
-| Planned scenario | Waits on |
-| --- | --- |
-| End coverage for a whole household | Q10 |
-| A child aging out at 26, or losing student status | Q11 |
-| Termination because employment ended | Q1 |
-| The subscriber dying, with dependents continuing as survivors | Q1, Q10 |
-| The COBRA qualifying event | Q1, Q12 |
-| Reinstatement | Q9 |
-| An audit file that includes terminated members | Q6 |
+| Planned scenario                                              | Waits on |
+| ------------------------------------------------------------- | -------- |
+| End coverage for a whole household                            | Q10      |
+| A child aging out at 26, or losing student status             | Q11      |
+| Termination because employment ended                          | Q1       |
+| The subscriber dying, with dependents continuing as survivors | Q1, Q10  |
+| The COBRA qualifying event                                    | Q1, Q12  |
+| Reinstatement                                                 | Q9       |
+| An audit file that includes terminated members                | Q6       |
