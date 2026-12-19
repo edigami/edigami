@@ -142,6 +142,11 @@ export interface Member {
   /** Loop 2100A, ICM: the member's income; left out when ICM isn't sent. */
   readonly income?: Income;
   /**
+   * Loop 2100A, AMT: amounts tied to the member's policy, one per AMT, in
+   * file order; left out when none is sent.
+   */
+  readonly amounts?: readonly Amount[];
+  /**
    * Loop 2100B: what the member was known as before a correction, for
    * example the last name before a marriage. When it is sent, 2100A's
    * NM101 is `74` (corrected insured).
@@ -173,6 +178,17 @@ export interface Income {
   readonly location?: string;
   /** ICM05: the member's salary grade. */
   readonly salaryGrade?: string;
+}
+
+/** AMT01–AMT02: one amount, such as a premium or a contribution. */
+export interface Amount {
+  /**
+   * AMT01, as sent: for example `D2` a contribution the member pays, `B9`
+   * an outstanding debt, `FK` income or `P3` a premium contribution.
+   */
+  readonly qualifier: string;
+  /** AMT02: the amount, in dollars, as sent, such as `20` or `20.50`. */
+  readonly amount: string;
 }
 
 /** One type and number pair of a PER segment: PER03–PER04, 05–06 or 07–08. */

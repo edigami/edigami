@@ -16,6 +16,7 @@ export {
 } from './codes.ts';
 export type {
   Address,
+  Amount,
   BenefitEnrollment,
   Broker,
   BrokerAccount,
