@@ -29,6 +29,7 @@ import type {
   HealthInformation,
   Income,
   IncorrectMember,
+  Language,
   Member,
   OtherInsurance,
   OtherInsurer,
@@ -287,6 +288,9 @@ function memberOf({ content }: Loop, component: string): Member {
   const address = addressOf(name);
   const demographics = demographicsOf(name);
   const amounts = amountsOf(name);
+  const languages = segmentsIn(name)
+    .filter((s) => s.id === 'LUI')
+    .map(languageOf);
   const incorrect = loopsIn(content, '2100B')[0];
   const mailing = loopsIn(content, '2100C')[0];
   const mailingAddress = mailing && addressOf(mailing.content);
@@ -319,6 +323,7 @@ function memberOf({ content }: Loop, component: string): Member {
     ...incomeOf(segmentIn(name, 'ICM')),
     ...(amounts.length === 0 ? {} : { amounts }),
     ...healthOf(segmentIn(name, 'HLH')),
+    ...(languages.length === 0 ? {} : { languages }),
     ...(incorrect === undefined
       ? {}
       : { incorrect: incorrectOf(incorrect.content) }),
@@ -358,6 +363,14 @@ function healthOf(hlh: PositionedSegment | undefined): {
     },
   };
 }
+
+/** LUI01–LUI04: one of the member's languages. */
+const languageOf = (lui: PositionedSegment): Language => ({
+  ...optional('qualifier', element(lui, 1)),
+  ...optional('code', element(lui, 2)),
+  ...optional('description', element(lui, 3)),
+  ...optional('use', element(lui, 4)),
+});
 
 /** AMT01–AMT02 of each AMT directly in `content`, in file order. */
 const amountsOf = (content: readonly LoopContent[]): Amount[] =>

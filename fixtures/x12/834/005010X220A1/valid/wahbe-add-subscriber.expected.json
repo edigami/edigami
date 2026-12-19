@@ -78,6 +78,18 @@
             "health": {
               "code": "N"
             },
+            "languages": [
+              {
+                "qualifier": "LE",
+                "code": "eng",
+                "use": "6"
+              },
+              {
+                "qualifier": "LE",
+                "code": "spa",
+                "use": "7"
+              }
+            ],
             "coverages": [
               {
                 "maintenanceType": "021",
