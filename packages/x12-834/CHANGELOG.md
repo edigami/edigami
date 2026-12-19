@@ -1,5 +1,18 @@
 # @edigami/x12-834
 
+## 0.4.0
+
+### Minor Changes
+
+- ef38bb2: Add `brokers` to `BenefitEnrollment`: each broker or TPA in loop 1000C, with its `role` (N101 `BO` or `TV`), `name`, `idQualifier` and `id`, and, when loop 1100C sends one, its `account` (ACT01 `number`, ACT06 `secondNumber`). It is left out when the file sends no broker. The new types `Broker` and `BrokerAccount` are exported.
+- 46a78e3: Add `providers` to `Coverage`: each provider in loop 2310, in file order, with its `role` (NM101, for example `P3` primary care provider), `entityType` (NM102), `relationship` (NM110), and, when the file sends them, its `name`, `first`, `middle` and `suffix` (NM103–NM107), `idQualifier` and `id` (NM108–NM109), and `address` (N3 and N4). It is left out when the coverage sends no provider. The new type `CoverageProvider` is exported. The provider's PER and PLA stay in the loop tree.
+- 7837ebe: Add `otherInsurance` to `Coverage`: each other policy the member holds, from loop 2320, in file order, with its `payerSequence` (COB01, for example `P` primary), `coordination` (COB03), and, when the file sends them, its `policyNumber` (COB02), `start` (DTP*344) and `end` (DTP*345), and its `insurers`: each loop 2330 inside it, with its `entity` (NM101: `36`, `GW` or `IN`), `entityType` (NM102) and, when sent, `name` (NM103), `idQualifier` and `id` (NM108–NM109) and `address` (N3 and N4). Each is left out when the file sends none. The new types `OtherInsurance` and `OtherInsurer` are exported. The REF and COB04 of loop 2320 and the PER of loop 2330 stay in the loop tree.
+
+### Patch Changes
+
+- fbec0eb: Accept the member segments loop 2100A was missing, so files that send them no longer parse with `unknown-segment` issues: PER (phone and email) after the name, ICM (income) after DMG, then up to 7 AMT (policy amounts), at most one HLH (health information) and any number of LUI (languages). Accept up to 9 AMT (coverage amounts) in loop 2300 too, after the DTPs. Read loop 1000C, up to two brokers or TPAs (`N1*BO`, `N1*TV`), with its 1100C, the broker's account (`ACT`), instead of skipping them with an `unsupported-loop` issue. Read loop 2310, a coverage's provider (`LX`, then `NM1`, with up to two `N3`, an `N4`, up to two `PER` and a `PLA`), into the loop tree instead of skipping it with an `unsupported-loop` issue. Read loop 2320, the member's other insurance (`COB`, then up to four `REF` and two `DTP`), with up to three 2330 loops inside it, who provides that insurance (`NM1*36`, `*GW` or `*IN`, with an `N3`, an `N4` and a `PER`), the same way.
+- @edigami/x12-core@0.4.0
+
 ## 0.3.3
 
 ### Patch Changes
