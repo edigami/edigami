@@ -642,6 +642,55 @@ describe('tryParse', () => {
       zip: '98512',
     });
     expect(member).not.toHaveProperty('incorrect');
+    expect(member).not.toHaveProperty('employers');
+  });
+
+  it("reads loop 2100D, the member's employers, in file order", () => {
+    const [ins, ref, nm1, dmg, ...rest] = subscriber;
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ins ?? '',
+        ref ?? '',
+        nm1 ?? '',
+        dmg ?? '',
+        'NM1*36*2*TEST EMPLOYER*****24*000000001',
+        'PER*EP*PAT TEST*TE*3605550100*EM*hr@example.com',
+        'N3*200 TEST ST*SUITE 4',
+        'N4*OLYMPIA*WA*98501',
+        'NM1*36*1*SECOND*SAM*Q**JR',
+        'NM1*36*2',
+        ...rest,
+      ]),
+    );
+    expect(issues).toEqual([]);
+    expect(value.transactionSets[0]?.members[0]?.employers).toEqual([
+      {
+        entityType: '2',
+        name: 'TEST EMPLOYER',
+        idQualifier: '24',
+        id: '000000001',
+        contactName: 'PAT TEST',
+        contact: [
+          { type: 'TE', number: '3605550100' },
+          { type: 'EM', number: 'hr@example.com' },
+        ],
+        address: {
+          lines: ['200 TEST ST', 'SUITE 4'],
+          city: 'OLYMPIA',
+          state: 'WA',
+          zip: '98501',
+        },
+      },
+      {
+        entityType: '1',
+        name: 'SECOND',
+        first: 'SAM',
+        middle: 'Q',
+        suffix: 'JR',
+      },
+      { entityType: '2' },
+    ]);
   });
 
   it('reads INS10 and loop 2200, a disabled member and their disabilities', () => {

@@ -47,6 +47,18 @@
               "birthDate": "1988-06-14",
               "gender": "F"
             },
+            "employers": [
+              {
+                "entityType": "2",
+                "name": "EDIGAMI TEST SPONSOR",
+                "contact": [
+                  {
+                    "type": "TE",
+                    "number": "3145550163"
+                  }
+                ]
+              }
+            ],
             "coverages": [
               {
                 "maintenanceType": "021",

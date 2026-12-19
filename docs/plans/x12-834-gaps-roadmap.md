@@ -72,7 +72,7 @@ The loop is read in full in place of its opener, as 2310 was. It needs the RFC 0
 - [x] ~~**24. 2100G model field** and its changeset line.~~ Dropped, as step 22.
 - [x] **25. 2100D faker:** the member's employer (`NM1*36`), from Apex's tables, in the `apexGroup` scenario, validated by pyx12. Done 2026-12-19: `Member.employer`, NM103 and a PER\*EP phone (APEX-1.1 p.11), subscribers only; `apex-add-subscriber` sends the group's placeholder name and a 555-01xx phone, and passes pyx12. It parses with one `unsupported-loop` issue for 2100D, listed in `fixtures.test.ts` until step 26. RFC 00001's Coverage counts 2100D as produced, and its Apex follow-up row is gone.
 - [x] **26. 2100D spec,** cited to `APEX-1.1`. Done 2026-12-19: the spec reads up to three 2100D loops into the loop tree, NM1\*36 and PER cited to Apex (p.11), N3 and N4 to pyx12 alone, so the pyx12-only count rises from 11 to 13. The apex fixture parses with no issues, so `fixtures.test.ts`'s not-yet-read list is gone; an in-memory test sends all four segments and a second employer. RFC 00003's unread list and follow-up row, the README and the pending patch changeset now name 2100E–H only. The model doesn't map 2100D yet; that is step 27.
-- [ ] **27. 2100D model field** and its changeset line.
+- [x] **27. 2100D model field** and its changeset line. Done 2026-12-19: `Member.employers`, up to three, each a `MemberEmployer` with NM102–NM109, PER02 as `contactName`, the PER's pairs as `contact` and N3 and N4 as `address`. The fixture test now compares the apex fixture's employer, its name and phone, with the faker's truth; a parse test covers the rest. The README's "Some member and coverage data" again names only EC and IDC.
 
 ### F. Streaming API (RFC 00003, decision 7)
 
