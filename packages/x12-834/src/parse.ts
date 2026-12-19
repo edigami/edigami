@@ -26,6 +26,8 @@ import type {
   Header,
   IncorrectMember,
   Member,
+  OtherInsurance,
+  OtherInsurer,
   Party,
   PersonName,
   ReportingCategory,
@@ -389,6 +391,7 @@ function reportingCategoryOf({ content }: Loop): ReportingCategory {
 function coverageOf({ content }: Loop): Coverage {
   const hd = segmentIn(content, 'HD');
   const providers = loopsIn(content, '2310').map(providerOf);
+  const otherInsurance = loopsIn(content, '2320').map(otherInsuranceOf);
   return {
     maintenanceType: element(hd, 1),
     insuranceLine: element(hd, 3),
@@ -402,6 +405,7 @@ function coverageOf({ content }: Loop): Coverage {
       element(segmentIn(content, 'REF', '17'), 2),
     ),
     ...(providers.length === 0 ? {} : { providers }),
+    ...(otherInsurance.length === 0 ? {} : { otherInsurance }),
   };
 }
 
@@ -419,6 +423,34 @@ function providerOf({ content }: Loop): CoverageProvider {
     ...optional('idQualifier', element(nm1, 8)),
     ...optional('id', element(nm1, 9)),
     relationship: element(nm1, 10),
+    ...(address === undefined ? {} : { address }),
+  };
+}
+
+/** Loop 2320: its COB, DTP*344 and DTP*345, and the 2330 loops. */
+function otherInsuranceOf({ content }: Loop): OtherInsurance {
+  const cob = segmentIn(content, 'COB');
+  const insurers = loopsIn(content, '2330').map(otherInsurerOf);
+  return {
+    payerSequence: element(cob, 1),
+    ...optional('policyNumber', element(cob, 2)),
+    coordination: element(cob, 3),
+    ...optional('start', dateIn(content, '344')),
+    ...optional('end', dateIn(content, '345')),
+    ...(insurers.length === 0 ? {} : { insurers }),
+  };
+}
+
+/** Loop 2330: its NM1, N3 and N4. */
+function otherInsurerOf({ content }: Loop): OtherInsurer {
+  const nm1 = segmentIn(content, 'NM1');
+  const address = addressOf(content);
+  return {
+    entity: element(nm1, 1),
+    entityType: element(nm1, 2),
+    ...optional('name', element(nm1, 3)),
+    ...optional('idQualifier', element(nm1, 8)),
+    ...optional('id', element(nm1, 9)),
     ...(address === undefined ? {} : { address }),
   };
 }

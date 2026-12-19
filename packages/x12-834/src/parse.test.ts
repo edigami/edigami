@@ -168,6 +168,61 @@ describe('tryParse', () => {
     ).not.toHaveProperty('providers');
   });
 
+  it("reads loop 2320, the member's other insurance, with its 2330 loops", () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber,
+        'COB*P*POLICY-1*1',
+        'REF*6P*GROUP-1',
+        'DTP*344*D8*20250101',
+        'DTP*345*D8*20261231',
+        'NM1*IN*2*OTHER PAYER*****NI*NAIC-1',
+        'N3*300 TEST ST',
+        'N4*INDIANAPOLIS*IN*46204',
+        'PER*IC**TE*3175550100',
+        'NM1*36*2*OTHER EMPLOYER',
+        'COB*U**5',
+      ]),
+    );
+    expect(issues).toEqual([]);
+    expect(
+      value.transactionSets[0]?.members[0]?.coverages[0]?.otherInsurance,
+    ).toEqual([
+      {
+        payerSequence: 'P',
+        policyNumber: 'POLICY-1',
+        coordination: '1',
+        start: '2025-01-01',
+        end: '2026-12-31',
+        insurers: [
+          {
+            entity: 'IN',
+            entityType: '2',
+            name: 'OTHER PAYER',
+            idQualifier: 'NI',
+            id: 'NAIC-1',
+            address: {
+              lines: ['300 TEST ST'],
+              city: 'INDIANAPOLIS',
+              state: 'IN',
+              zip: '46204',
+            },
+          },
+          { entity: '36', entityType: '2', name: 'OTHER EMPLOYER' },
+        ],
+      },
+      { payerSequence: 'U', coordination: '5' },
+    ]);
+  });
+
+  it('leaves otherInsurance out of a coverage that sends no loop 2320', () => {
+    const { value } = tryParse(file834([...parties, ...subscriber]));
+    expect(
+      value.transactionSets[0]?.members[0]?.coverages[0],
+    ).not.toHaveProperty('otherInsurance');
+  });
+
   it('reads the situational values the guide allows when they are sent', () => {
     const { value, issues } = tryParse(
       file834([
