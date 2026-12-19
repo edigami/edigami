@@ -65,21 +65,6 @@ const fixtureIds = [
   'wahbe-add-subscriber',
 ];
 
-/**
- * Valid fixtures with loops the parser doesn't read yet, by fixture: each
- * parses with one unsupported-loop issue for each, and no other. The
- * cross-validation plan's step 21b reads loop 2310 and empties this.
- */
-const notYetRead: Readonly<Record<string, readonly string[]>> = {
-  'ihcp-add-subscriber': ['2310'],
-};
-
-/** The issues a fixture or scenario `id` parses with: none, or the above. */
-const expectedIssues = (id: string) =>
-  (notYetRead[id] ?? []).map((loop) =>
-    expect.objectContaining({ kind: 'unsupported-loop', loop }),
-  );
-
 it('lists every valid fixture on disk', async () => {
   const onDisk = (await readdir(validFolder))
     .filter((name) => name.endsWith('.x12'))
@@ -116,8 +101,8 @@ const withAdded = (
     .join('\n');
 };
 
-// Decision 6: these add loops v1 recognizes but doesn't read, in memory, to
-// the first member of a valid fixture. Each is one
+// Decision 6: no fixture has a loop v1 recognizes but doesn't read, so these
+// add some, in memory, to the first member of a valid fixture. Each is one
 // unsupported-loop issue, and the model is the same as without it.
 describe('a valid fixture with loops it does not read, added in memory', () => {
   const id = 'add-subscriber-with-dependents';
@@ -139,12 +124,10 @@ describe('a valid fixture with loops it does not read, added in memory', () => {
       ],
     },
     {
-      loops: ['2310', '2320'],
+      loops: ['2320'],
       after: 'HD*',
       before: ['HD', 'LS', 'INS', 'SE'],
       added: [
-        'LX*1',
-        'NM1*P3*1*TESTNAME*TESTEPSILON',
         'COB*P*EDIGAMI-OTHER-POLICY*1',
         'REF*6P*EDIGAMI-OTHER-GROUP',
         // Loop 2330, inside 2320: skipped with it, so no issue of its own.
@@ -165,6 +148,32 @@ describe('a valid fixture with loops it does not read, added in memory', () => {
       expect(value).toEqual(tryParse(x12).value);
     },
   );
+});
+
+// Loop 2310 with every segment the spec allows, in memory: the ihcp fixture
+// sends only LX and NM1*P3, while Idaho also lists N3, N4, PER and PLA
+// (BCI-1.3 pp.19–21).
+it('reads a loop 2310 with all its segments, added in memory', async () => {
+  const x12 = await readFile(
+    `${validFolder}add-subscriber-with-dependents.x12`,
+    'utf8',
+  );
+  const { issues } = tryParse(
+    withAdded(
+      x12,
+      'HD*',
+      ['HD', 'LS', 'INS', 'SE'],
+      [
+        'LX*1',
+        'NM1*P3*1*TESTNAME*TESTEPSILON****XX*EDIGAMI-NPI*25',
+        'N3*400 TEST ST',
+        'N4*BOISE*ID*83702',
+        'PER*IC**TE*2085550100',
+        'PLA*2*1P*20270101**AI',
+      ],
+    ),
+  );
+  expect(issues).toEqual([]);
 });
 
 /** The facts of one file that the truth and the parsed model must share. */
@@ -262,7 +271,7 @@ describe.each(fixtureIds)('valid fixture %s', (id) => {
 
   it('parses with no issue, into one transaction set that matches its truth', async () => {
     const { result, truth } = await read();
-    expect(result.issues).toEqual(expectedIssues(id));
+    expect(result.issues).toEqual([]);
     expect(result.value.transactionSets).toHaveLength(1);
     const [set] = result.value.transactionSets;
     if (set === undefined) throw new Error('no transaction set');
@@ -352,10 +361,7 @@ describe.each(scenarios)('scenario $id, built with many seeds', (scenario) => {
         linePerSegment,
       );
       const { value, issues } = tryParse(x12);
-      expect({ seed, issues }).toEqual({
-        seed,
-        issues: expectedIssues(scenario.id),
-      });
+      expect({ seed, issues }).toEqual({ seed, issues: [] });
       expect(value.transactionSets).toHaveLength(1);
       const [set] = value.transactionSets;
       if (set === undefined)
