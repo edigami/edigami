@@ -30,6 +30,7 @@ import type {
   Income,
   IncorrectMember,
   Language,
+  Location,
   Member,
   OtherInsurance,
   OtherInsurer,
@@ -304,6 +305,11 @@ function memberOf({ content }: Loop, separators: Separators): Member {
   const languages = segmentsIn(name)
     .filter((s) => s.id === 'LUI')
     .map(languageOf);
+  const references = segmentsIn(content)
+    .filter(
+      (s) => s.id === 'REF' && !['0F', '1L', 'F6'].includes(element(s, 1)),
+    )
+    .map(referenceOf);
   const incorrect = loopsIn(content, '2100B')[0];
   const mailing = loopsIn(content, '2100C')[0];
   const mailingAddress = mailing && addressOf(mailing.content);
@@ -329,6 +335,7 @@ function memberOf({ content }: Loop, separators: Separators): Member {
       'medicareClaimNumber',
       element(segmentIn(content, 'REF', 'F6'), 2),
     ),
+    ...(references.length === 0 ? {} : { references }),
     ...optional('retirementDate', dateIn(content, '286')),
     ...optional('medicareStart', dateIn(content, '338')),
     name: personNameOf(nm1),
@@ -449,7 +456,20 @@ function addressOf(content: readonly LoopContent[]): Address | undefined {
     city: element(n4, 1),
     ...optional('state', element(n4, 2)),
     ...optional('zip', element(n4, 3)),
+    ...locationOf(n4),
   };
+}
+
+function locationOf(n4: PositionedSegment | undefined): {
+  readonly location?: Location;
+} {
+  const qualifier = element(n4, 5);
+  const id = element(n4, 6);
+  return qualifier === '' && id === '' ? {} : { location: { qualifier, id } };
+}
+
+function referenceOf(ref: PositionedSegment): ReferenceId {
+  return { qualifier: element(ref, 1), id: element(ref, 2) };
 }
 
 function disabilityOf({ content }: Loop): Disability {
@@ -538,12 +558,7 @@ function otherInsuranceOf(
     .filter((code) => code !== '');
   const references = segmentsIn(content)
     .filter((s) => s.id === 'REF')
-    .map(
-      (ref): ReferenceId => ({
-        qualifier: element(ref, 1),
-        id: element(ref, 2),
-      }),
-    );
+    .map(referenceOf);
   const insurers = loopsIn(content, '2330').map(otherInsurerOf);
   return {
     payerSequence: element(cob, 1),
