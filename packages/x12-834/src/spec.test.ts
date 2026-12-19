@@ -94,7 +94,6 @@ describe('the 005010X220A1 spec', () => {
       '2100F',
       '2100G',
       '2100H',
-      '2310',
       '2320',
       '2330',
     ]);
@@ -120,6 +119,7 @@ describe('the 005010X220A1 spec', () => {
   // citation test accepts counts here too; no entry cited it yet. Citing
   // the header's DTP and QTY to WAHBE and BCI, also that day, made it 19.
   // Citing loop 2100A, its NM1 and its DMG to WAHBE and BCI made it 16.
+  // Reading loop 2310, cited to IHCP and BCI, made it 14.
   it('rests on pyx12 alone for at most 35 entries', () => {
     const pyx12OnlyLimit = 35;
     const pyx12Only = entries(benefitEnrollmentSpec.content)
@@ -130,7 +130,7 @@ describe('the 005010X220A1 spec', () => {
           ),
       )
       .map(({ name }) => name);
-    expect(pyx12Only).toHaveLength(16);
+    expect(pyx12Only).toHaveLength(14);
     expect(
       pyx12Only.length,
       `${pyx12Only.length} spec entries cite pyx12 alone, more than ${pyx12OnlyLimit}: buy the TR3 (RFC 00003, decision 4) and cite it instead.\n${pyx12Only.join('\n')}`,

@@ -13,12 +13,12 @@
 // Blue Cross of Idaho 834 companion guide v1.3, cited alongside the others.
 //
 // It reads the loops the fixtures use: the header, 1000A, 1000B, 1000C with
-// its 1100C, and in loop 2000 the loops 2100A, 2100B, 2100C, 2200, 2300, 2700 and 2750. The
-// header also allows the DTP and QTY the guide defines, from the pyx12 map,
-// though HCA sends neither.
+// its 1100C, and in loop 2000 the loops 2100A, 2100B, 2100C, 2200, 2300
+// with its 2310, 2700 and 2750. The header also allows the DTP and QTY the
+// guide defines, from the pyx12 map, though HCA sends neither.
 //
 // It recognizes, but doesn't read, the loops no fixture uses (decision 6):
-// 2100D–H, 2310, 2320 and 2330. Each holds only its opener, from the
+// 2100D–H, 2320 and 2330. Each holds only its opener, from the
 // pyx12 map, as the HCA guide has no rows for them; the parser reports each
 // as `unsupported-loop` and skips it.
 //
@@ -145,11 +145,41 @@ const memberParties2100: readonly LoopSpec[] = [
 ];
 
 /**
- * Loops 2310, a provider, opened by LX, and 2320, a coordination of
- * benefits, opened by COB, with its 2330, a related entity (NM1*36, *GW,
- * *IN).
+ * Loop 2310: a provider of the coverage, such as the member's primary care
+ * provider, opened by LX. Indiana sends the primary medical provider, NM1*P3
+ * (IHCP-6.8 p.38); Idaho also accepts its address, phone and change reason.
+ * NM101 takes every code pyx12 lists, though both guides send only `P3`.
  */
-const provider2310 = unread('2310', 'LX', undefined);
+const provider2310: LoopSpec = {
+  loop: '2310',
+  max: 30,
+  source: 'pyx12 2310; IHCP-6.8 p.38; BCI-1.3 pp.19–21',
+  content: [
+    {
+      segment: 'LX',
+      max: 1,
+      source: 'pyx12 2310 LX; IHCP-6.8 p.38; BCI-1.3 p.19',
+    },
+    {
+      segment: 'NM1',
+      max: 1,
+      qualifier: {
+        position: 1,
+        values: ['1X', '3D', '80', 'FA', 'OD', 'P3', 'QA', 'QN', 'Y2'],
+      },
+      source: 'pyx12 2310 NM1; IHCP-6.8 p.38; BCI-1.3 p.19',
+    },
+    { segment: 'N3', max: 2, source: 'pyx12 2310 N3; BCI-1.3 p.20' },
+    { segment: 'N4', max: 1, source: 'pyx12 2310 N4; BCI-1.3 p.20' },
+    { segment: 'PER', max: 2, source: 'pyx12 2310 PER; BCI-1.3 p.20' },
+    { segment: 'PLA', max: 1, source: 'pyx12 2310 PLA; BCI-1.3 p.21' },
+  ],
+};
+
+/**
+ * Loop 2320, a coordination of benefits, opened by COB, with its 2330, a
+ * related entity (NM1*36, *GW, *IN).
+ */
 const coordination2320 = unread(
   '2320',
   'COB',
