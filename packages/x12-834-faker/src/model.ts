@@ -228,6 +228,12 @@ export interface Member {
    */
   readonly mailingAddress?: Address;
   /**
+   * Loop 2100D (NM1*36, PER): the member's employer. Apex asks for its name
+   * and, if available, a phone number (APEX-1.1 p.11); HCA, WAHBE and
+   * Indiana don't send it. Default: left out.
+   */
+  readonly employer?: MemberEmployer;
+  /**
    * Loop 2200, one each (HCA-4.12 #180–187): sent on a member with INS10
    * `Y` (rule `disability-on-a-disabled-member`).
    */
@@ -251,6 +257,17 @@ export interface IncorrectMember {
   readonly ssn?: string;
   /** DMG: the previous birth date and gender, if either changed. */
   readonly demographics?: Demographics;
+}
+
+/** Loop 2100D: the member's employer, an organization (NM102 `2`). */
+export interface MemberEmployer {
+  /** NM103: the employer's name (APEX-1.1 p.11). */
+  readonly name: string;
+  /**
+   * PER04, with PER01 `EP` (employer contact) and PER03 `TE`: the
+   * employer's phone number, if available (APEX-1.1 p.11). Default: no PER.
+   */
+  readonly phone?: string;
 }
 
 /**

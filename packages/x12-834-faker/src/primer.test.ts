@@ -141,6 +141,23 @@ describe('annotate', () => {
     );
   });
 
+  it("reads NM1*36 and its PER*EP as loop 2100D, the member's employer", () => {
+    const apex = scenarios.find((s) => s.id === 'apex-add-subscriber');
+    if (apex === undefined) throw new Error('no apex scenario');
+    const named = annotate(scenarioFixture(apex).content);
+    const at = named.findIndex((r) => r.name === 'NM1*36');
+    expect(named.slice(at, at + 2).map((r) => `${r.name} ${r.loop}`)).toEqual([
+      'NM1*36 2100D',
+      'PER 2100D',
+    ]);
+    expect(named[at]?.meaning).toBe(
+      "The member's employer (NM101 `36`): `EDIGAMI TEST SPONSOR` (NM103), an organization (NM102 `2`).",
+    );
+    expect(named[at + 1]?.meaning).toContain(
+      "How to reach the member's employer, the employer contact (PER01 `EP`): telephone `3145550163`",
+    );
+  });
+
   it('reads INS02 53 and 10 as a domestic partner and a foster child', () => {
     const family = scenarios.find(
       (s) => s.id === 'add-subscriber-with-partner-and-foster-child',

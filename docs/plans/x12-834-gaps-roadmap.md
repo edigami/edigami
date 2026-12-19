@@ -70,7 +70,7 @@ The loop is read in full in place of its opener, as 2310 was. It needs the RFC 0
 - [x] ~~**22. 2100G faker:** the responsible person (`NM1*QD` and the other qualifiers WAHBE uses), from WAHBE's tables, in the `wahbe` scenario or a new one, validated by pyx12. The expected output still shows `unsupported-loop`.~~ Dropped 2026-12-18: WAHBE doesn't use 2100G (WAHBE-2025 p.23, and p.21 of the 2021 guide); only the WA Medicaid guide does, so it waits with 2100F on `hcaMedicaid`.
 - [x] ~~**23. 2100G spec,** cited to `WAHBE-2025`. The fixture parses with no issues.~~ Dropped, as step 22.
 - [x] ~~**24. 2100G model field** and its changeset line.~~ Dropped, as step 22.
-- [ ] **25. 2100D faker:** the member's employer (`NM1*36`), from Apex's tables, in the `apexGroup` scenario, validated by pyx12.
+- [x] **25. 2100D faker:** the member's employer (`NM1*36`), from Apex's tables, in the `apexGroup` scenario, validated by pyx12. Done 2026-12-19: `Member.employer`, NM103 and a PER\*EP phone (APEX-1.1 p.11), subscribers only; `apex-add-subscriber` sends the group's placeholder name and a 555-01xx phone, and passes pyx12. It parses with one `unsupported-loop` issue for 2100D, listed in `fixtures.test.ts` until step 26. RFC 00001's Coverage counts 2100D as produced, and its Apex follow-up row is gone.
 - [ ] **26. 2100D spec,** cited to `APEX-1.1`.
 - [ ] **27. 2100D model field** and its changeset line.
 

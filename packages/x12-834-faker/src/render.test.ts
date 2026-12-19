@@ -279,6 +279,37 @@ describe('render834Body', () => {
     expect(lines[14]).toMatch(/^HD\*/);
   });
 
+  it('writes loop 2100D after 2100C, with NM1*36 and PER*EP', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        mailingAddress: {
+          lines: ['PO BOX 100'],
+          city: 'LACEY',
+          state: 'WA',
+          zip: '98503',
+        },
+        employer: { name: 'EDIGAMI TEST SPONSOR', phone: '3605550163' },
+      }),
+    );
+    const at = lines.indexOf('NM1*36*2*EDIGAMI TEST SPONSOR');
+    expect(lines.slice(at - 1, at + 2)).toEqual([
+      'N4*LACEY*WA*98503',
+      'NM1*36*2*EDIGAMI TEST SPONSOR',
+      'PER*EP**TE*3605550163',
+    ]);
+    expect(lines[at + 2]).toMatch(/^HD\*/);
+  });
+
+  it('writes loop 2100D without a PER when the employer has no phone', () => {
+    const lines = body(
+      withMember({ ...subscriber, employer: { name: 'EDIGAMI TEST SPONSOR' } }),
+    );
+    const at = lines.indexOf('NM1*36*2*EDIGAMI TEST SPONSOR');
+    expect(at).toBeGreaterThan(0);
+    expect(lines[at + 1]).toMatch(/^HD\*/);
+  });
+
   it('writes the previous SSN and demographics in loop 2100B', () => {
     const lines = body(
       withMember({

@@ -51,6 +51,7 @@ import type {
   MedicarePlan,
   Member,
   MemberAmount,
+  MemberEmployer,
   MemberLanguage,
   OtherInsurance,
   PersonName,
@@ -158,6 +159,11 @@ export interface SubscriberInput
    * (HCA-4.12 #167–178). Default: none.
    */
   readonly mailingAddress?: Address;
+  /**
+   * Loop 2100D: the subscriber's employer, its name and phone
+   * (APEX-1.1 p.11). Default: left out.
+   */
+  readonly employer?: MemberEmployer;
   /** Loop 2200, one each (HCA-4.12 #180–187). Default: none. */
   readonly disabilities?: readonly Disability[];
 }
@@ -681,6 +687,9 @@ function subscriber(
       : {
           mailingAddress: cleanAddress(input.mailingAddress, 'mailingAddress'),
         }),
+    ...(input.employer === undefined
+      ? {}
+      : { employer: cleanEmployer(input.employer) }),
     ...copyDisabilities(input.disabilities),
     coverages,
     ...copyMedicarePartD(input.medicarePartD),
@@ -795,7 +804,7 @@ function copyAddress(a: Address): Address {
 }
 
 /**
- * Adds loop 2100B to a built member, placed before its 2100C, 2200 and coverages
+ * Adds loop 2100B to a built member, placed before its 2100C, 2100D, 2200 and coverages
  * so the model's keys follow file order. Fields the input leaves out are the
  * member's current ones; a left-out name gets a generated, different last
  * name.
@@ -806,7 +815,7 @@ function withIncorrect(
   member: Member,
 ): Member {
   if (input === undefined) return member;
-  const { mailingAddress, disabilities, coverages, ...rest } = member;
+  const { mailingAddress, employer, disabilities, coverages, ...rest } = member;
   const current = member.name;
   const given = cleanName(input.name ?? {}, 'incorrect.name');
   const last =
@@ -838,6 +847,7 @@ function withIncorrect(
     ...rest,
     incorrect,
     ...(mailingAddress === undefined ? {} : { mailingAddress }),
+    ...(employer === undefined ? {} : { employer }),
     ...(disabilities === undefined ? {} : { disabilities }),
     coverages,
   };
@@ -1001,6 +1011,26 @@ function cleanContact(contact: Contact): Contact {
     type: c.type,
     number: cleanText(c.number, `contact[${i}].number (PER0${4 + 2 * i})`),
   })) as readonly Communication[] as Contact;
+}
+
+/**
+ * A copy of a 2100D employer with its name and phone folded to ASCII, as
+ * `cleanName` does. Throws a `RangeError` if one can't be, or if the name is
+ * longer than NM103 allows.
+ */
+function cleanEmployer(employer: MemberEmployer): MemberEmployer {
+  const name = cleanText(employer.name, 'employer.name (NM103)');
+  if (name.length > nameMaxLengths.last) {
+    throw new RangeError(
+      `employer.name (NM103) can be at most ${nameMaxLengths.last} characters, got ${name.length}: '${name}'`,
+    );
+  }
+  return {
+    name,
+    ...(employer.phone === undefined
+      ? {}
+      : { phone: cleanText(employer.phone, 'employer.phone (PER04)') }),
+  };
 }
 
 /** `value` folded to ASCII; throws if a character has no ASCII form. */

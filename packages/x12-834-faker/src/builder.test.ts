@@ -874,6 +874,18 @@ describe('seeded defaults', () => {
       }),
     ).toThrow("contact[1].number (PER06) has 'ł'");
     expect(() =>
+      build(3, { ...minimal, employer: { name: 'EDIGAMI TESTŁ' } }),
+    ).toThrow("employer.name (NM103) has 'Ł'");
+    expect(() =>
+      build(3, {
+        ...minimal,
+        employer: { name: 'EDIGAMI TEST SPONSOR', phone: '314555ł0163' },
+      }),
+    ).toThrow("employer.phone (PER04) has 'ł'");
+    expect(() =>
+      build(3, { ...minimal, employer: { name: 'E'.repeat(61) } }),
+    ).toThrow('employer.name (NM103) can be at most 60 characters, got 61');
+    expect(() =>
       build(3, { ...minimal, income: { frequency: '4', amount: '1,850' } }),
     ).toThrow('income.amount (ICM02) must be dollars');
     expect(() =>
@@ -1056,6 +1068,41 @@ describe('addDependent', () => {
       relationship: '72',
     });
     expect(m?.coverages[1]).not.toHaveProperty('provider');
+  });
+
+  it('carries a given 2100D employer on the subscriber', () => {
+    const [m] = apexAddSubscriber.build().members;
+    expect(m?.employer).toEqual({
+      name: 'EDIGAMI TEST SPONSOR',
+      phone: '3145550163',
+    });
+    const [plain] = addSubscriberAlone.build().members;
+    expect(plain).not.toHaveProperty('employer');
+  });
+
+  it('keeps the 2100D employer after 2100B and 2100C, in file order', () => {
+    const [m] = builder()
+      .file(file)
+      .addSubscriber({
+        ...person,
+        maintenanceType: '001',
+        mailingAddress: {
+          lines: ['PO BOX 100'],
+          city: 'LACEY',
+          state: 'WA',
+          zip: '98503',
+        },
+        employer: { name: 'EDIGAMI TEST SPONSOR' },
+        incorrect: {},
+      })
+      .build().members;
+    expect(m?.employer).toEqual({ name: 'EDIGAMI TEST SPONSOR' });
+    const keys = Object.keys(m ?? {});
+    expect(keys.indexOf('incorrect')).toBeLessThan(keys.indexOf('employer'));
+    expect(keys.indexOf('mailingAddress')).toBeLessThan(
+      keys.indexOf('employer'),
+    );
+    expect(keys.indexOf('employer')).toBeLessThan(keys.indexOf('coverages'));
   });
 
   it('carries the given other insurance on the coverage', () => {

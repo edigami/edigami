@@ -117,9 +117,13 @@ const nameEntities: Codes = {
   '74': 'corrected insured',
   '70': 'prior incorrect insured',
   '31': 'postal mailing address',
+  '36': 'employer',
   P3: 'primary care provider',
 };
-const contactFunctions: Codes = { IP: 'insured party' };
+const contactFunctions: Codes = {
+  IP: 'insured party',
+  EP: 'employer contact',
+};
 const communicationTypes: Codes = {
   TE: 'telephone',
   AP: 'alternate telephone',
@@ -374,6 +378,14 @@ export function annotate(content: string): Annotation[] {
           meaning = `Who provides the other insurance: the ${code(otherInsurers, 1)} (${ref(1)}) ${c(e(3))} (NM103), an organization (NM102 \`2\`).`;
           break;
         }
+        if (e(1) === '36') {
+          loop = '2100D';
+          if (e(2) !== '2') {
+            code({}, 2);
+          }
+          meaning = `The member's ${code(nameEntities, 1)} (${ref(1)}): ${c(e(3))} (NM103), an organization (NM102 \`2\`).`;
+          break;
+        }
         if (e(1) === 'P3') {
           loop = '2310';
           meaning = `The member's ${code(nameEntities, 1)} (${ref(1)}): ${c(e(3))} (NM103), ${code(providerTypes, 2)} (${ref(2)}), with ID ${c(e(9))} (NM109), a ${code(providerIdQualifiers, 8)} (${ref(8)}); ${code(patientRelationships, 10)} (${ref(10)}). A real file has a real ID here; fixtures use placeholders.`;
@@ -405,7 +417,8 @@ export function annotate(content: string): Annotation[] {
             `${code(communicationTypes, n)} ${c(e(n + 1))} (${ref(n)}, PER${String(n + 1).padStart(2, '0')})`,
           );
         }
-        meaning = `How to reach the member, the ${code(contactFunctions, 1)} (${ref(1)}): ${ways.join(', ')}. Fixtures use 555-01xx phone numbers and example.com addresses.`;
+        const whom = e(1) === 'EP' ? "the member's employer" : 'the member';
+        meaning = `How to reach ${whom}, the ${code(contactFunctions, 1)} (${ref(1)}): ${ways.join(', ')}. Fixtures use 555-01xx phone numbers and example.com addresses.`;
         break;
       }
       case 'N3':

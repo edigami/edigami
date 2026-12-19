@@ -172,6 +172,7 @@ function renderMember(member: Member): Segment[] {
     languages,
     incorrect,
     mailingAddress,
+    employer,
   } = member;
   out.push({
     id: 'NM1',
@@ -227,6 +228,14 @@ function renderMember(member: Member): Segment[] {
       { id: 'NM1', elements: ['31', '1'] },
       ...renderAddress(mailingAddress),
     );
+  }
+  if (employer !== undefined) {
+    // Loop 2100D: NM1*36 with NM102 `2`, an organization, then PER*EP with
+    // the phone, if there is one (APEX-1.1 p.11).
+    out.push({ id: 'NM1', elements: ['36', '2', employer.name] });
+    if (employer.phone !== undefined) {
+      out.push({ id: 'PER', elements: ['EP', '', 'TE', employer.phone] });
+    }
   }
   out.push(...(member.disabilities ?? []).flatMap(renderDisability));
   out.push(...member.coverages.flatMap(renderCoverage));
