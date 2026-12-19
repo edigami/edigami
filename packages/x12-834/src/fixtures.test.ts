@@ -208,6 +208,7 @@ interface KeyFacts {
     subscriberId: string;
     name: object;
     contact: object[] | undefined;
+    income: object | undefined;
     birthDate: string | undefined;
     coverages: {
       maintenanceType: string;
@@ -244,6 +245,7 @@ const factsOfTruth = ({ model }: Truth834): KeyFacts => ({
     subscriberId: m.subscriberId,
     name: m.name,
     contact: m.contact && [...m.contact],
+    income: m.income && { ...m.income },
     birthDate: iso(m.demographics.birthDate),
     coverages: m.coverages.map((c) => ({
       maintenanceType: c.maintenanceType,
@@ -266,7 +268,8 @@ const factsOfTruth = ({ model }: Truth834): KeyFacts => ({
 /** The same key facts, from what `tryParse` read. */
 // The faker writes only N1*BO and NM1*P3, so its truth has no `role`, and
 // one provider per coverage at most. Its other insurer is always an
-// organization with no ID or address, and one per policy at most.
+// organization with no ID or address, and one per policy at most. Its ICM
+// has only ICM01 and ICM02.
 const factsOfModel = (set: BenefitEnrollment): KeyFacts => ({
   reference: set.header.reference,
   action: set.header.action,
@@ -280,6 +283,10 @@ const factsOfModel = (set: BenefitEnrollment): KeyFacts => ({
     subscriberId: m.subscriberId,
     name: m.name,
     contact: m.contact && [...m.contact],
+    income: m.income && {
+      frequency: m.income.frequency,
+      amount: m.income.amount,
+    },
     birthDate: m.demographics?.birthDate,
     coverages: m.coverages.map((c) => ({
       maintenanceType: c.maintenanceType,

@@ -25,6 +25,7 @@ import type {
   Disability,
   Enrollment834File,
   Header,
+  Income,
   IncorrectMember,
   Member,
   OtherInsurance,
@@ -312,6 +313,7 @@ function memberOf({ content }: Loop, component: string): Member {
     ...(contact.length === 0 ? {} : { contact }),
     ...(address === undefined ? {} : { address }),
     ...(demographics === undefined ? {} : { demographics }),
+    ...incomeOf(segmentIn(name, 'ICM')),
     ...(incorrect === undefined
       ? {}
       : { incorrect: incorrectOf(incorrect.content) }),
@@ -319,6 +321,22 @@ function memberOf({ content }: Loop, component: string): Member {
     ...(disabilities.length === 0 ? {} : { disabilities }),
     coverages: loopsIn(content, '2300').map(coverageOf),
     ...(categories.length === 0 ? {} : { reportingCategories: categories }),
+  };
+}
+
+/** ICM01–ICM05: the member's income, or `{}` when ICM isn't sent. */
+function incomeOf(icm: PositionedSegment | undefined): {
+  readonly income?: Income;
+} {
+  if (icm === undefined) return {};
+  return {
+    income: {
+      frequency: element(icm, 1),
+      amount: element(icm, 2),
+      ...optional('hours', element(icm, 3)),
+      ...optional('location', element(icm, 4)),
+      ...optional('salaryGrade', element(icm, 5)),
+    },
   };
 }
 

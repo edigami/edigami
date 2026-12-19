@@ -181,6 +181,30 @@ describe('tryParse', () => {
     ]);
   });
 
+  it("reads loop 2100A's ICM into the member's income", () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber.slice(0, 4),
+        'ICM*7*900.50*40*LOC-1*G5',
+        ...subscriber.slice(4),
+      ]),
+    );
+    expect(issues).toEqual([]);
+    expect(value.transactionSets[0]?.members[0]?.income).toEqual({
+      frequency: '7',
+      amount: '900.50',
+      hours: '40',
+      location: 'LOC-1',
+      salaryGrade: 'G5',
+    });
+  });
+
+  it('leaves income out of a member that sends no ICM', () => {
+    const { value } = tryParse(file834([...parties, ...subscriber]));
+    expect(value.transactionSets[0]?.members[0]).not.toHaveProperty('income');
+  });
+
   it('leaves contact out of a member that sends no PER', () => {
     const { value } = tryParse(file834([...parties, ...subscriber]));
     expect(value.transactionSets[0]?.members[0]).not.toHaveProperty('contact');
