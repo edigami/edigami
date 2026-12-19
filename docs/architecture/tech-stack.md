@@ -16,7 +16,7 @@ The tools and platforms chosen for the `@edigami` packages.
 | Test framework               | Vitest                      |                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | CI                           | GitHub Actions              |                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Versioning and releases      | Changesets                  | Every published package is in one fixed group (`fixed` in `.changeset/config.json`), so they always share a version: a release publishes all of them, even one with no change, and a caller never has to work out which versions go together. Revisit at 1.0, where one package's breaking change would force a major version on all of them. Changesets only updates `package.json`, so the version in `jsr.json` needs a sync step before JSR publish |
-| Registries                   | npm and JSR                 | Every package is published to both                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Registries                   | npm and JSR                 | Every library is published to both; an app only to npm (see [Apps](#apps))                                                                                                                                                                                                                                                                                                                                                                              |
 | Source hosting               | GitHub                      | Org `edigami`                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 ## Repository layout
@@ -72,13 +72,28 @@ cd packages/x12-core && pnpm pack && npm publish edigami-x12-core-<version>.tgz
 
 ## Target execution environments
 
-Every published package must run on all of these:
+Every published library must run on all of these. An app is the exception (see [Apps](#apps)).
 
 - Node.js
 - Deno
 - Bun
 - Web browsers
 
+
+## Apps
+
+An app is a package people run as a command rather than import: it has a `bin`, and it may use a terminal or a browser. The first is `@edigami/x12-viewer` ([RFC 00005](../rfc/00005-x12-viewer.md)). An app can't meet the libraries' rules above, so it follows these instead.
+
+- **Runtime:** Node.js only, the version in the root `engines`. Deno and Bun are a later step, so the rules below keep them close.
+- **Registry:** npm only, with no `jsr.json`. `scripts/sync-jsr-versions.mjs` already skips a package without one, and the JSR step of `release.yml` lists the packages it publishes.
+- **Versioning:** in the `fixed` group with every other package, so it shares their version.
+- **Hard rules,** checked by a convention test, because each is expensive to undo:
+  1. No native addons and no install scripts, in the app or in its dependencies. Bun skips untrusted install scripts, Deno runs them only with `--allow-scripts`, and Deno supports native addons poorly.
+  2. Only `node:`-prefixed built-ins, as few as possible.
+  3. Every input and output goes through one adapter module (files, the terminal, the local server, opening a browser), so another runtime needs one new adapter, not changes throughout.
+- **Softer rules:** prefer web-standard APIs where every runtime has them (`TextDecoder`, web streams, `URL`), and fall back to plain output instead of failing when there's no terminal.
+- **The portable logic goes in a library,** which keeps the libraries' rules. The app only reads input, draws, and writes output. For the viewer, the library is `@edigami/x12-view-model`.
+- **Deno and Bun in CI:** an informational job runs the app under both. It may fail without failing the build, and promises nothing.
 
 ## Future additions
 
