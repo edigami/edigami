@@ -32,6 +32,7 @@ import type {
   Language,
   Location,
   Member,
+  MemberEmployer,
   OtherInsurance,
   OtherInsurer,
   Party,
@@ -313,6 +314,7 @@ function memberOf({ content }: Loop, separators: Separators): Member {
   const incorrect = loopsIn(content, '2100B')[0];
   const mailing = loopsIn(content, '2100C')[0];
   const mailingAddress = mailing && addressOf(mailing.content);
+  const employers = loopsIn(content, '2100D').map(employerOf);
   const disabled = element(ins, 10);
   const disabilities = loopsIn(content, '2200').map(disabilityOf);
   const categories = loopsIn(content, '2700').map(reportingCategoryOf);
@@ -354,6 +356,7 @@ function memberOf({ content }: Loop, separators: Separators): Member {
       ? {}
       : { incorrect: incorrectOf(incorrect.content) }),
     ...(mailingAddress === undefined ? {} : { mailingAddress }),
+    ...(employers.length === 0 ? {} : { employers }),
     ...(disabilities.length === 0 ? {} : { disabilities }),
     coverages: loopsIn(content, '2300').map((loop) =>
       coverageOf(loop, separators),
@@ -573,6 +576,26 @@ function otherInsuranceOf(
     ...optional('start', dateIn(content, '344')),
     ...optional('end', dateIn(content, '345')),
     ...(insurers.length === 0 ? {} : { insurers }),
+  };
+}
+
+/** Loop 2100D: its NM1, PER, N3 and N4. */
+function employerOf({ content }: Loop): MemberEmployer {
+  const nm1 = segmentIn(content, 'NM1');
+  const per = segmentIn(content, 'PER');
+  const contact = contactOf(per);
+  const address = addressOf(content);
+  return {
+    entityType: element(nm1, 2),
+    ...optional('name', element(nm1, 3)),
+    ...optional('first', element(nm1, 4)),
+    ...optional('middle', element(nm1, 5)),
+    ...optional('suffix', element(nm1, 7)),
+    ...optional('idQualifier', element(nm1, 8)),
+    ...optional('id', element(nm1, 9)),
+    ...optional('contactName', element(per, 2)),
+    ...(contact.length === 0 ? {} : { contact }),
+    ...(address === undefined ? {} : { address }),
   };
 }
 

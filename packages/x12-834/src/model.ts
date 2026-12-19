@@ -173,6 +173,11 @@ export interface Member {
   readonly incorrect?: IncorrectMember;
   /** Loop 2100C, N3 and N4: where mail goes, when not to `address`. */
   readonly mailingAddress?: Address;
+  /**
+   * Loop 2100D, up to three, in file order: who employs the member; left
+   * out when none is sent.
+   */
+  readonly employers?: readonly MemberEmployer[];
   /** Loop 2200, one per DSB, in file order; left out when none is sent. */
   readonly disabilities?: readonly Disability[];
   /** Loop 2300, one per HD, in file order. */
@@ -183,6 +188,33 @@ export interface Member {
    * out when none is sent.
    */
   readonly reportingCategories?: readonly ReportingCategory[];
+}
+
+/** Loop 2100D: one of the member's employers. NM101 is always `36` (employer). */
+export interface MemberEmployer {
+  /** NM102: `1` a person, `2` an organization. */
+  readonly entityType: string;
+  /** NM103: the organization's name, or the person's last name. */
+  readonly name?: string;
+  /** NM104: a person's first name. */
+  readonly first?: string;
+  /** NM105: a person's middle name. */
+  readonly middle?: string;
+  /** NM107: a person's generational suffix, such as `JR`. */
+  readonly suffix?: string;
+  /** NM108: `24` an employer ID (EIN) or `34` a Social Security number. */
+  readonly idQualifier?: string;
+  /** NM109: the employer's ID. */
+  readonly id?: string;
+  /** PER02: the name of the person to contact; left out when not sent. */
+  readonly contactName?: string;
+  /**
+   * PER03–PER08: up to three ways to reach the employer, in file order; left
+   * out when PER isn't sent. PER01 is always `EP` (employer contact).
+   */
+  readonly contact?: readonly Communication[];
+  /** N3 and N4: the employer's address. */
+  readonly address?: Address;
 }
 
 /** Loop 2100A, ICM: what the member earns. */

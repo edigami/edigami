@@ -34,6 +34,7 @@ export type {
   Language,
   Location,
   Member,
+  MemberEmployer,
   OtherInsurance,
   OtherInsurer,
   Party,

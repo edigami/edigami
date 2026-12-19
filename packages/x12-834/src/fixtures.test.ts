@@ -234,6 +234,7 @@ interface KeyFacts {
     amounts: object[] | undefined;
     health: object | undefined;
     languages: object[] | undefined;
+    employers: object[] | undefined;
     birthDate: string | undefined;
     coverages: {
       maintenanceType: string;
@@ -275,6 +276,12 @@ const factsOfTruth = ({ model }: Truth834): KeyFacts => ({
     amounts: m.amounts?.map((a) => ({ ...a })),
     health: m.health && { ...m.health },
     languages: m.languages?.map((l) => ({ ...l })),
+    employers: m.employer && [
+      {
+        name: m.employer.name,
+        contact: m.employer.phone && [{ type: 'TE', number: m.employer.phone }],
+      },
+    ],
     birthDate: iso(m.demographics.birthDate),
     coverages: m.coverages.map((c) => ({
       maintenanceType: c.maintenanceType,
@@ -300,7 +307,8 @@ const factsOfTruth = ({ model }: Truth834): KeyFacts => ({
 // one provider per coverage at most. Its other insurer is always an
 // organization with no ID or address, and one per policy at most. Its ICM
 // has only ICM01 and ICM02, its HLH only HLH01, and its LUI only LUI01
-// `LE`, LUI02 and LUI04.
+// `LE`, LUI02 and LUI04. Its employer is one organization, with a name and
+// at most a phone number.
 const factsOfModel = (set: BenefitEnrollment): KeyFacts => ({
   reference: set.header.reference,
   action: set.header.action,
@@ -321,6 +329,7 @@ const factsOfModel = (set: BenefitEnrollment): KeyFacts => ({
     amounts: m.amounts?.map((a) => ({ ...a })),
     health: m.health && { code: m.health.code },
     languages: m.languages?.map(({ code, use }) => ({ code, use })),
+    employers: m.employers?.map(({ name, contact }) => ({ name, contact })),
     birthDate: m.demographics?.birthDate,
     coverages: m.coverages.map((c) => ({
       maintenanceType: c.maintenanceType,
