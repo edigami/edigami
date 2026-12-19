@@ -69,6 +69,8 @@ A group of segments that repeats as a unit. The 834 loops the faker writes:
 | 2200  | `DSB`         | one disability and its dates                             |
 | 2300  | `HD`          | one coverage and its dates                               |
 | 2310  | `LX`          | the member's primary care provider under a coverage      |
+| 2320  | `COB`         | other insurance the member has, under a coverage         |
+| 2330  | `NM1`         | who provides that other insurance                        |
 
 ### BGN
 
@@ -193,6 +195,10 @@ One plan for one member: loop 2300. HD03 is the line of business, HD04 the plan,
 ### Coverage provider
 
 The member's primary care provider under one coverage: loop 2310, after the rest of loop 2300. `LX*1` opens it and `NM1*P3` names the provider: NM102 a person (`1`) or an organization (`2`), NM103 the name, NM108–109 the ID, and NM110 whether the member is already their patient. Indiana sends the member's primary medical provider (PMP), an organization by its NPI (NM108 `XX`) (IHCP-6.8 p.38); Blue Cross of Idaho sends the primary care physician (BCI-1.3 p.19). The faker writes only those two segments. HCA and WAHBE don't send it.
+
+### Other insurance
+
+Coordination of benefits: insurance the member has besides this coverage, one loop 2320 for each, at most five, after loop 2310. `COB` opens it: COB01 whether the other insurer pays first (`P`), second (`S`), third (`T`) or in an unknown order (`U`), COB02 the member's policy or group number there, and COB03 whether benefits are coordinated. `DTP*344` and `DTP*345` say when the other coverage began and ended, if known, and loop 2330's `NM1` names the other insurer, an organization (NM102 `2`). Apex Health Solutions asks for COB02, the dates and the insurer's name (APEX-1.1 p.12), but not for COB01 or COB03; it processes every contract holder as Apex being primary (APEX-1.1 p.18). Indiana sends up to five for HHW, HCC and PATH members, not for HIP (IHCP-6.8 p.39). The faker writes only those segments. HCA, WAHBE and Blue Cross of Idaho don't send it.
 
 ### Regence
 

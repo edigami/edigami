@@ -52,6 +52,7 @@ import type {
   Member,
   MemberAmount,
   MemberLanguage,
+  OtherInsurance,
   PersonName,
 } from './model.ts';
 import { base } from './profiles/base.ts';
@@ -284,7 +285,8 @@ export class MemberBuilder {
 
   /**
    * Adds one coverage: loop 2300, HD plus DTP*348 (and DTP*349 with `end`),
-   * and its loop 2310 if it has a `provider`.
+   * its loop 2310 if it has a `provider`, and a loop 2320 for each
+   * `otherInsurance`.
    *
    * `insuranceLine` (HD03) defaults to the receiver's line, if it offers only
    * one; `plan` (HD04) defaults to the receiver's first plan under that line.
@@ -295,7 +297,9 @@ export class MemberBuilder {
    * business or the plan, if `insuranceLine` is left out and the receiver
    * offers several lines, or if the plan is for Medicare members only and
    * the member has no INS06 (`medicarePlan`). Throws an `Error` if the
-   * provider's name or ID has a character with no ASCII form.
+   * provider's name or ID, or another insurance's policy number or insurer
+   * name, has a character with no ASCII form, if there are more than five
+   * other insurances, or if one ends before it begins.
    */
   addCoverage(input: CoverageInput): this {
     const receiver = this.#receiver;
@@ -322,7 +326,7 @@ export class MemberBuilder {
         `receiver '${receiver.name}' plan '${code}' is for Medicare members; the member has no INS06`,
       );
     }
-    const { amounts, provider, ...rest } = input;
+    const { amounts, provider, otherInsurance, ...rest } = input;
     const at = `coverages[${this.#coverages.length}].provider`;
     this.#coverages.push({
       ...rest,
@@ -339,6 +343,14 @@ export class MemberBuilder {
               name: cleanText(provider.name, `${at}.name (NM103)`),
               id: cleanText(provider.id, `${at}.id (NM109)`),
             },
+          }),
+      ...(otherInsurance === undefined || otherInsurance.length === 0
+        ? {}
+        : {
+            otherInsurance: checkOtherInsurance(
+              otherInsurance,
+              `coverages[${this.#coverages.length}].otherInsurance`,
+            ),
           }),
     });
     return this;
@@ -359,6 +371,9 @@ export class MemberBuilder {
       ...(c.familyHsa === undefined ? {} : { familyHsa: c.familyHsa }),
       ...(c.amounts === undefined ? {} : { amounts: c.amounts }),
       ...(c.provider === undefined ? {} : { provider: c.provider }),
+      ...(c.otherInsurance === undefined
+        ? {}
+        : { otherInsurance: c.otherInsurance }),
     }));
   }
 }
@@ -911,6 +926,50 @@ function checkAmounts<A extends MemberAmount | CoverageAmount>(
       );
     }
     return { ...a };
+  });
+}
+
+/**
+ * A copy of a coverage's other insurances (loop 2320, at most five), with
+ * their text cleaned; `at` names them in errors.
+ */
+function checkOtherInsurance(
+  list: readonly OtherInsurance[],
+  at: string,
+): readonly OtherInsurance[] {
+  if (list.length > 5) {
+    throw new Error(
+      `${at} has ${list.length} entries: loop 2320 repeats at most 5 times`,
+    );
+  }
+  return list.map((o, i) => {
+    const here = `${at}[${i}]`;
+    if (
+      o.start !== undefined &&
+      o.end !== undefined &&
+      compare(o.end, o.start) < 0
+    ) {
+      throw new Error(`${here}.end (DTP*345) is before its start (DTP*344)`);
+    }
+    return {
+      ...o,
+      ...(o.policyNumber === undefined
+        ? {}
+        : {
+            policyNumber: cleanText(
+              o.policyNumber,
+              `${here}.policyNumber (COB02)`,
+            ),
+          }),
+      ...(o.insurer === undefined
+        ? {}
+        : {
+            insurer: {
+              ...o.insurer,
+              name: cleanText(o.insurer.name, `${here}.insurer.name (NM103)`),
+            },
+          }),
+    };
   });
 }
 

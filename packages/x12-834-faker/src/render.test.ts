@@ -529,6 +529,43 @@ describe('render834Body', () => {
     ]);
   });
 
+  it('writes loop 2320, COB and its dates, then loop 2330, after loop 2310', () => {
+    const lines = body(
+      withMember({
+        ...subscriber,
+        coverages: subscriber.coverages.map((c) => ({
+          ...c,
+          provider: {
+            entityType: '2',
+            name: 'TEST CLINIC',
+            idQualifier: 'XX',
+            id: 'EDIGAMI-PMP',
+            relationship: '72',
+          },
+          otherInsurance: [
+            {
+              payerSequence: 'S',
+              policyNumber: 'EDIGAMI-OTHER',
+              coordination: '1',
+              start: plainDate(2025, 1, 1),
+              end: plainDate(2026, 12, 31),
+              insurer: { entity: 'IN', name: 'TEST INSURER' },
+            },
+            { payerSequence: 'U', coordination: '5' },
+          ],
+        })),
+      }),
+    );
+    expect(lines.slice(-6)).toEqual([
+      'NM1*P3*2*TEST CLINIC*****XX*EDIGAMI-PMP*72',
+      'COB*S*EDIGAMI-OTHER*1',
+      'DTP*344*D8*20250101',
+      'DTP*345*D8*20261231',
+      'NM1*IN*2*TEST INSURER',
+      'COB*U**5',
+    ]);
+  });
+
   it('writes members and coverages in model order', () => {
     const dental = {
       ...(subscriber.coverages[0] as Member['coverages'][number]),

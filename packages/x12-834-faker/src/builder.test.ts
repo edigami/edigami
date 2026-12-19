@@ -24,6 +24,7 @@ import { willamette } from './profiles/willamette.ts';
 import { addSubscriberAloneUmpModel } from './sample-model.ts';
 import { addSubscriberAlone } from './scenarios/add-subscriber-alone.ts';
 import { addSubscriberSignatureDate } from './scenarios/add-subscriber-signature-date.ts';
+import { apexAddSubscriber } from './scenarios/apex-add-subscriber.ts';
 import { changeDependentDisability } from './scenarios/change-dependent-disability.ts';
 import { changeSubscriberCobra } from './scenarios/change-subscriber-cobra.ts';
 import { changeSubscriberRetire } from './scenarios/change-subscriber-retire.ts';
@@ -324,6 +325,69 @@ describe('Transaction834Builder', () => {
         b.addCoverage({ ...health, provider: { ...provider, id: '✓' } }),
       ),
     ).toThrow('coverages[0].provider.id (NM109)');
+  });
+
+  it("cleans another insurance's policy number and insurer name", () => {
+    const other = {
+      payerSequence: 'S',
+      policyNumber: 'EDIGAMI-PÓLICY',
+      coordination: '1',
+      insurer: { entity: 'IN', name: 'EDIGAMI TEST ÍNSURER' },
+    } as const;
+    const [m] = builder()
+      .file(file)
+      .addSubscriber(person, (b) =>
+        b.addCoverage({ ...health, otherInsurance: [other] }),
+      )
+      .build().members;
+    expect(m?.coverages[0]?.otherInsurance).toEqual([
+      {
+        ...other,
+        policyNumber: 'EDIGAMI-POLICY',
+        insurer: { entity: 'IN', name: 'EDIGAMI TEST INSURER' },
+      },
+    ]);
+    expect(() =>
+      builder().addSubscriber(person, (b) =>
+        b.addCoverage({
+          ...health,
+          otherInsurance: [{ ...other, policyNumber: '✓' }],
+        }),
+      ),
+    ).toThrow('coverages[0].otherInsurance[0].policyNumber (COB02)');
+  });
+
+  it('refuses more than five other insurances, or one that ends before it begins', () => {
+    const other = { payerSequence: 'U', coordination: '5' } as const;
+    expect(() =>
+      builder().addSubscriber(person, (b) =>
+        b.addCoverage({ ...health, otherInsurance: Array(6).fill(other) }),
+      ),
+    ).toThrow('coverages[0].otherInsurance has 6 entries');
+    expect(() =>
+      builder().addSubscriber(person, (b) =>
+        b.addCoverage({
+          ...health,
+          otherInsurance: [
+            {
+              ...other,
+              start: plainDate(2026, 2, 1),
+              end: plainDate(2026, 1, 31),
+            },
+          ],
+        }),
+      ),
+    ).toThrow('coverages[0].otherInsurance[0].end (DTP*345) is before');
+  });
+
+  it('leaves out an empty list of other insurances', () => {
+    const [m] = builder()
+      .file(file)
+      .addSubscriber(person, (b) =>
+        b.addCoverage({ ...health, otherInsurance: [] }),
+      )
+      .build().members;
+    expect(m?.coverages[0]).not.toHaveProperty('otherInsurance');
   });
 
   it('refuses a plan the receiver does not have', () => {
@@ -992,6 +1056,19 @@ describe('addDependent', () => {
       relationship: '72',
     });
     expect(m?.coverages[1]).not.toHaveProperty('provider');
+  });
+
+  it('carries the given other insurance on the coverage', () => {
+    const [m] = apexAddSubscriber.build().members;
+    expect(m?.coverages[0]?.otherInsurance).toEqual([
+      {
+        payerSequence: 'S',
+        policyNumber: 'EDIGAMI-OTHER-POLICY',
+        coordination: '1',
+        start: plainDate(2025, 1, 1),
+        insurer: { entity: 'IN', name: 'EDIGAMI TEST OTHER INSURER' },
+      },
+    ]);
   });
 
   it('carries a given HLH health code on the subscriber', () => {

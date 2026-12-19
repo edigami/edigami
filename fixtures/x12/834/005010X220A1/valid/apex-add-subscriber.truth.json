@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "scenario": {
+    "id": "apex-add-subscriber",
+    "description": "One employee enrolls in a dental plan, with other dental insurance through a spouse's employer (COB, loops 2320 and 2330), in a changes-only file.",
+    "tags": [
+      "addition",
+      "subscriber",
+      "dental",
+      "other-insurance",
+      "changes-only"
+    ]
+  },
+  "seed": 0,
+  "profiles": {
+    "sender": "apexGroup",
+    "receiver": "apex",
+    "overrides": {}
+  },
+  "model": {
+    "asOf": {
+      "year": 2026,
+      "month": 12,
+      "day": 18
+    },
+    "time": "0800",
+    "interchange": {
+      "senderQualifier": "ZZ",
+      "senderId": "EDIGAMI-SENDER",
+      "receiverQualifier": "ZZ",
+      "receiverId": "EDIGAMI-RCVR",
+      "usage": "T",
+      "groupSenderCode": "EDIGAMI-SENDER",
+      "groupReceiverCode": "EDIGAMI-RCVR"
+    },
+    "header": {
+      "purpose": "00",
+      "reference": "EDIGAMI-0025",
+      "action": "2",
+      "policyNumber": "EDIGAMI-APEX-GROUP"
+    },
+    "sponsor": {
+      "name": "EDIGAMI TEST SPONSOR",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-APEX-GRP"
+    },
+    "payer": {
+      "name": "EDIGAMI TEST PAYER",
+      "idQualifier": "FI",
+      "id": "EDIGAMI-APEX"
+    },
+    "members": [
+      {
+        "subscriber": true,
+        "relationship": "18",
+        "maintenanceType": "021",
+        "maintenanceReason": "28",
+        "benefitStatus": "A",
+        "employmentStatus": "FT",
+        "subscriberId": "900010025",
+        "groupNumber": "EDIGAMI-APEX-DIVISION",
+        "name": {
+          "last": "TESTCEDAR",
+          "first": "TESTMORGAN"
+        },
+        "ssn": "900010025",
+        "address": {
+          "lines": [
+            "740 TESTOAK AVE"
+          ],
+          "city": "TESTVILLE",
+          "state": "MO",
+          "zip": "63101"
+        },
+        "demographics": {
+          "birthDate": {
+            "year": 1988,
+            "month": 6,
+            "day": 14
+          },
+          "gender": "F"
+        },
+        "coverages": [
+          {
+            "maintenanceType": "021",
+            "insuranceLine": "DEN",
+            "plan": "EDIGAMI-APEX-DEN-PLAN",
+            "coverageLevel": "EMP",
+            "start": {
+              "year": 2027,
+              "month": 1,
+              "day": 1
+            },
+            "otherInsurance": [
+              {
+                "payerSequence": "S",
+                "policyNumber": "EDIGAMI-OTHER-POLICY",
+                "coordination": "1",
+                "start": {
+                  "year": 2025,
+                  "month": 1,
+                  "day": 1
+                },
+                "insurer": {
+                  "entity": "IN",
+                  "name": "EDIGAMI TEST OTHER INSURER"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
