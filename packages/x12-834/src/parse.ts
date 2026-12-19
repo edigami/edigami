@@ -26,6 +26,7 @@ import type {
   Disability,
   Enrollment834File,
   Header,
+  HealthInformation,
   Income,
   IncorrectMember,
   Member,
@@ -317,6 +318,7 @@ function memberOf({ content }: Loop, component: string): Member {
     ...(demographics === undefined ? {} : { demographics }),
     ...incomeOf(segmentIn(name, 'ICM')),
     ...(amounts.length === 0 ? {} : { amounts }),
+    ...healthOf(segmentIn(name, 'HLH')),
     ...(incorrect === undefined
       ? {}
       : { incorrect: incorrectOf(incorrect.content) }),
@@ -339,6 +341,20 @@ function incomeOf(icm: PositionedSegment | undefined): {
       ...optional('hours', element(icm, 3)),
       ...optional('location', element(icm, 4)),
       ...optional('salaryGrade', element(icm, 5)),
+    },
+  };
+}
+
+/** HLH01–HLH03: the member's health information, or `{}` when HLH isn't sent. */
+function healthOf(hlh: PositionedSegment | undefined): {
+  readonly health?: HealthInformation;
+} {
+  if (hlh === undefined) return {};
+  return {
+    health: {
+      code: element(hlh, 1),
+      ...optional('height', element(hlh, 2)),
+      ...optional('weight', element(hlh, 3)),
     },
   };
 }
