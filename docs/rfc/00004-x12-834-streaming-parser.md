@@ -1,6 +1,6 @@
 # 00004 — Streaming the 834 parser
 
-> **Status: DRAFT** (2026-12-19). Each decision has a recommendation and no question is open; it waits for review before it is accepted and split into a plan ([RFC statuses](README.md#status)).
+> **Status: ACCEPTED** (2026-12-19). The design is settled; the work is split into steps in the [streaming plan](../plans/x12-834-streaming.md), and what is still ahead is in [Follow-ups](#follow-ups) ([RFC statuses](README.md#status)).
 
 The streaming API that [RFC 00003](00003-x12-834-parser.md), decision 7, left as a follow-up: reading an 834 whose text arrives in pieces, and handing the caller one member at a time, so a file of any size takes memory for one member, not for the whole file. It also settles the faker's chunked output, which [RFC 00002](00002-x12-834-faker.md), decision 11, deferred until this API exists, and the streamed large files of [RFC 00001](00001-fixtures-as-test-data-source.md#large-files).
 
@@ -109,14 +109,14 @@ The SE count, the GE and IEA counts and control numbers, and `truncated` can onl
 
 ## Open questions
 
-None. Each decision has a recommendation; review may change any of them before this RFC is accepted.
+None. Each decision was proposed with a recommendation and accepted as written on 2026-12-19.
 
 ## Follow-ups
 
 Work this RFC describes that is still ahead ([RFC statuses](README.md#moving-between-states)).
 
-| Follow-up                                                                   | Trigger                               | Tracked in |
-| --------------------------------------------------------------------------- | ------------------------------------- | ---------- |
-| Split this RFC into steps in its own plan                                   | This RFC is accepted                  | —          |
-| A faker builder that generates members lazily, for files too large to hold  | A test needs a file too large to hold | —          |
-| A strict streaming variant that throws, if callers ask for one (decision 4) | A user asks for it                    | —          |
+| Follow-up                                                                   | Trigger                               | Tracked in                            |
+| --------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------- |
+| Build decisions 1–7                                                         | This RFC is accepted                  | [Plan](../plans/x12-834-streaming.md) |
+| A faker builder that generates members lazily, for files too large to hold  | A test needs a file too large to hold | —                                     |
+| A strict streaming variant that throws, if callers ask for one (decision 4) | A user asks for it                    | —                                     |
