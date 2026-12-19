@@ -193,12 +193,13 @@ const payer1000B: LoopSpec = {
 const memberName2100A: LoopSpec = {
   loop: '2100A',
   max: 1,
-  source: 'pyx12 2100A',
+  source: 'pyx12 2100A; WAHBE-2025 pp.34–35; BCI-1.3 pp.13–14',
   content: [
     {
       segment: 'NM1',
       qualifier: { position: 1, values: ['IL', '74'] },
-      source: 'pyx12 2100A NM1',
+      // WAHBE describes the corrected member, NM101 74, on p.39.
+      source: 'pyx12 2100A NM1; WAHBE-2025 p.34; WAHBE-2025 p.39; BCI-1.3 p.13',
     },
     // HCA doesn't send PER; WAHBE sends it on the subscriber.
     {
@@ -212,7 +213,7 @@ const memberName2100A: LoopSpec = {
       segment: 'DMG',
       max: 1,
       elements: dmgElements,
-      source: 'pyx12 2100A DMG',
+      source: 'pyx12 2100A DMG; WAHBE-2025 p.35; BCI-1.3 p.14',
     },
     // HCA and WAHBE don't send ICM; Indiana sends it for HIP members.
     {
