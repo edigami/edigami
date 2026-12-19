@@ -146,6 +146,8 @@ export interface Member {
    * file order; left out when none is sent.
    */
   readonly amounts?: readonly Amount[];
+  /** Loop 2100A, HLH: the member's health information; left out when HLH isn't sent. */
+  readonly health?: HealthInformation;
   /**
    * Loop 2100B: what the member was known as before a correction, for
    * example the last name before a marriage. When it is sent, 2100A's
@@ -178,6 +180,19 @@ export interface Income {
   readonly location?: string;
   /** ICM05: the member's salary grade. */
   readonly salaryGrade?: string;
+}
+
+/** Loop 2100A, HLH01–HLH03; HLH04–HLH07 aren't used. */
+export interface HealthInformation {
+  /**
+   * HLH01, as sent: for example `T` tobacco use, `S` substance abuse, `U`
+   * both, `X` pregnancy or `N` none of them.
+   */
+  readonly code: string;
+  /** HLH02: the member's height, in inches, as sent. */
+  readonly height?: string;
+  /** HLH03: the member's weight, in pounds, as sent. */
+  readonly weight?: string;
 }
 
 /** AMT01–AMT02: one amount, such as a premium or a contribution. */

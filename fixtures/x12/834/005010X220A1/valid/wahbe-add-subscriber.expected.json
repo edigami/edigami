@@ -75,6 +75,9 @@
               "birthDate": "1991-03-04",
               "gender": "M"
             },
+            "health": {
+              "code": "N"
+            },
             "coverages": [
               {
                 "maintenanceType": "021",

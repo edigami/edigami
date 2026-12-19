@@ -127,7 +127,7 @@ export function readStrictly(
   | `brokers` | loop 1000C, `N1*BO` or `N1*TV`, and its 1100C account (`ACT`), when sent |
   | `members` | loop 2000, one entry per `INS`                                           |
 
-  Each member has its relationship, maintenance type and reason, IDs, name, address and demographics (2100A), and, when the file sends them, its `contact` phone numbers and email (2100A PER), its `income` (2100A ICM) and `amounts` (2100A AMT), its `incorrect` name and IDs (2100B), `mailingAddress` (2100C), `disabilities` (2200) and `reportingCategories` (2700 and 2750). Its `coverages` (2300) hold each plan with its dates and, when the file sends them, its `providers` (2310): each provider's role, name, ID and address, and its `otherInsurance` (2320): each other policy's payer order, policy number, coordination and dates, with its `insurers` (2330).
+  Each member has its relationship, maintenance type and reason, IDs, name, address and demographics (2100A), and, when the file sends them, its `contact` phone numbers and email (2100A PER), its `income` (2100A ICM), `amounts` (2100A AMT) and `health` (2100A HLH), its `incorrect` name and IDs (2100B), `mailingAddress` (2100C), `disabilities` (2200) and `reportingCategories` (2700 and 2750). Its `coverages` (2300) hold each plan with its dates and, when the file sends them, its `providers` (2310): each provider's role, name, ID and address, and its `otherInsurance` (2320): each other policy's payer order, policy number, coordination and dates, with its `insurers` (2330).
 
   Field names follow the [glossary](https://github.com/edigami/edigami/blob/main/docs/x12-834-faker/concepts/glossary.md): `maintenanceType`, `insuranceLine`, `coverageLevel` and so on.
 - **Codes stay as sent:** `'021'`, not `'addition'`, so the model never loses information to an interpretation. The tables `actionCodes` (BGN08), `maintenanceTypeCodes` (INS03), `genderCodes` (DMG03) and `insuranceLineCodes` (HD03) give each code's name: `insuranceLineCodes.HLT` is `'Health'`.
@@ -166,7 +166,7 @@ The issue's `actual` is the mark as its UTF-8 bytes, `EF BB BF`, whichever way t
 ## What v1 doesn't read
 
 - **Some loops:** 2100D–H (the member's employer, school, custodial parent, responsible person and drop-off location). Each is recognized by its opening segment, reported once as `unsupported-loop`, and skipped up to the next segment that opens a loop at its level or higher. The message says the gap is the parser's, not the file's.
-- **Some member and coverage data:** HLH and LUI in loop 2100A, AMT in loop 2300, PER and PLA in loop 2310, REF and COB04 in loop 2320, and PER in loop 2330 are kept in the loop tree, but the model doesn't map them. EC (employment class) in loop 2100A and IDC (identification card) in loop 2300 aren't accepted yet, so each is an `unknown-segment` issue.
+- **Some member and coverage data:** LUI in loop 2100A, AMT in loop 2300, PER and PLA in loop 2310, REF and COB04 in loop 2320, and PER in loop 2330 are kept in the loop tree, but the model doesn't map them. EC (employment class) in loop 2100A and IDC (identification card) in loop 2300 aren't accepted yet, so each is an `unknown-segment` issue.
 - **Other versions:** interchange version `00401`, and other 834 guides.
 - **More code lists:** only BGN08, INS03, DMG03 and HD03 are checked against their codes, besides the qualifiers that tell loops apart.
 - **A delimiter inside data:** X12 has no escape character, so this is the sender's mistake. Such an element reaches the model unsplit, with no issue.

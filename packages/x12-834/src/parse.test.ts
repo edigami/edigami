@@ -217,6 +217,28 @@ describe('tryParse', () => {
     ]);
   });
 
+  it("reads loop 2100A's HLH into the member's health", () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber.slice(0, 4),
+        'HLH*T*70*180',
+        ...subscriber.slice(4),
+      ]),
+    );
+    expect(issues).toEqual([]);
+    expect(value.transactionSets[0]?.members[0]?.health).toEqual({
+      code: 'T',
+      height: '70',
+      weight: '180',
+    });
+  });
+
+  it('leaves health out of a member that sends no HLH', () => {
+    const { value } = tryParse(file834([...parties, ...subscriber]));
+    expect(value.transactionSets[0]?.members[0]).not.toHaveProperty('health');
+  });
+
   it('leaves amounts out of a member that sends no AMT', () => {
     const { value } = tryParse(file834([...parties, ...subscriber]));
     expect(value.transactionSets[0]?.members[0]).not.toHaveProperty('amounts');
