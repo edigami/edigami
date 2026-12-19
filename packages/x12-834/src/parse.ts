@@ -14,6 +14,7 @@ import {
 } from '@edigami/x12-core';
 import type {
   Address,
+  Amount,
   BenefitEnrollment,
   Broker,
   BrokerAccount,
@@ -284,6 +285,7 @@ function memberOf({ content }: Loop, component: string): Member {
   const contact = contactOf(segmentIn(name, 'PER'));
   const address = addressOf(name);
   const demographics = demographicsOf(name);
+  const amounts = amountsOf(name);
   const incorrect = loopsIn(content, '2100B')[0];
   const mailing = loopsIn(content, '2100C')[0];
   const mailingAddress = mailing && addressOf(mailing.content);
@@ -314,6 +316,7 @@ function memberOf({ content }: Loop, component: string): Member {
     ...(address === undefined ? {} : { address }),
     ...(demographics === undefined ? {} : { demographics }),
     ...incomeOf(segmentIn(name, 'ICM')),
+    ...(amounts.length === 0 ? {} : { amounts }),
     ...(incorrect === undefined
       ? {}
       : { incorrect: incorrectOf(incorrect.content) }),
@@ -339,6 +342,12 @@ function incomeOf(icm: PositionedSegment | undefined): {
     },
   };
 }
+
+/** AMT01–AMT02 of each AMT directly in `content`, in file order. */
+const amountsOf = (content: readonly LoopContent[]): Amount[] =>
+  segmentsIn(content)
+    .filter((s) => s.id === 'AMT')
+    .map((amt) => ({ qualifier: element(amt, 1), amount: element(amt, 2) }));
 
 /** PER03–PER08: each type and number pair sent, in file order. */
 function contactOf(per: PositionedSegment | undefined): Communication[] {

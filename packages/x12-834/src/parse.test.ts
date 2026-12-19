@@ -200,6 +200,28 @@ describe('tryParse', () => {
     });
   });
 
+  it("reads loop 2100A's AMTs into the member's amounts, in file order", () => {
+    const { value, issues } = tryParse(
+      file834([
+        ...parties,
+        ...subscriber.slice(0, 4),
+        'AMT*D2*20',
+        'AMT*B9*125.50',
+        ...subscriber.slice(4),
+      ]),
+    );
+    expect(issues).toEqual([]);
+    expect(value.transactionSets[0]?.members[0]?.amounts).toEqual([
+      { qualifier: 'D2', amount: '20' },
+      { qualifier: 'B9', amount: '125.50' },
+    ]);
+  });
+
+  it('leaves amounts out of a member that sends no AMT', () => {
+    const { value } = tryParse(file834([...parties, ...subscriber]));
+    expect(value.transactionSets[0]?.members[0]).not.toHaveProperty('amounts');
+  });
+
   it('leaves income out of a member that sends no ICM', () => {
     const { value } = tryParse(file834([...parties, ...subscriber]));
     expect(value.transactionSets[0]?.members[0]).not.toHaveProperty('income');
