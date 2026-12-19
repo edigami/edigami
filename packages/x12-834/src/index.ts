@@ -20,6 +20,7 @@ export type {
   Broker,
   BrokerAccount,
   Coverage,
+  CoverageProvider,
   DateRange,
   Demographics,
   Disability,

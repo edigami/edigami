@@ -197,7 +197,7 @@ export interface PersonName {
   readonly suffix?: string;
 }
 
-/** A member's address, from the N3 and N4 segments. */
+/** An address, from the N3 and N4 segments. */
 export interface Address {
   /** N301 and, if sent, N302. */
   readonly lines: readonly string[];
@@ -240,4 +240,36 @@ export interface Coverage {
   // in an HSA/CDHP health plan.
   /** REF*17, as sent. */
   readonly clientReportingCategory?: string;
+  /**
+   * Loop 2310, one per LX, in file order: up to 30 providers; left out when
+   * none is sent.
+   */
+  readonly providers?: readonly CoverageProvider[];
+}
+
+/**
+ * Loop 2310: a provider under one coverage, such as the member's primary
+ * care provider. Its PER and PLA stay in the loop tree.
+ */
+export interface CoverageProvider {
+  /** NM101, for example `P3` primary care provider. */
+  readonly role: string;
+  /** NM102: `1` a person, `2` an organization. */
+  readonly entityType: string;
+  /** NM103: the organization's name, or the person's last name. */
+  readonly name?: string;
+  /** NM104: a person's first name. */
+  readonly first?: string;
+  /** NM105: a person's middle name. */
+  readonly middle?: string;
+  /** NM107: a person's generational suffix, such as `JR`. */
+  readonly suffix?: string;
+  /** NM108, for example `XX` the NPI or `SV` a service provider number. */
+  readonly idQualifier?: string;
+  /** NM109: the provider's ID. */
+  readonly id?: string;
+  /** NM110, for example `25` an established patient or `72` unknown. */
+  readonly relationship: string;
+  /** N3 and N4: the provider's address. */
+  readonly address?: Address;
 }

@@ -53,7 +53,17 @@
                 "insuranceLine": "HLT",
                 "plan": "EDIGAMI-IN-HIP-PLUS",
                 "coverageLevel": "IND",
-                "start": "2027-01-01"
+                "start": "2027-01-01",
+                "providers": [
+                  {
+                    "role": "P3",
+                    "entityType": "2",
+                    "name": "EDIGAMI TEST CLINIC",
+                    "idQualifier": "XX",
+                    "id": "EDIGAMI-PMP-NPI",
+                    "relationship": "72"
+                  }
+                ]
               },
               {
                 "maintenanceType": "030",
